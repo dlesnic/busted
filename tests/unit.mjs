@@ -1,8 +1,21 @@
 // Unit tests for the pure modules behind Insights (no browser needed).
 // usage: npm run test:unit
+import fs from "node:fs";
+import * as i18n from "../extension/lib/i18n.js";
 import { CATALOG, kindOf, siteOf } from "../extension/lib/categories.js";
 import { PRESET_GROUPS } from "../extension/lib/presets.js";
+import * as ins from "../extension/lib/insights.js";
+import * as lockLib from "../extension/lib/lock.js";
+import * as backup from "../extension/lib/backup.js";
+import * as shared from "../extension/lib/shared.js";
 import { addSpan, addTime, addVisit, badgeText, BADGE_COLOR, countable, fmt, hostOf, insights, lastDays, mood, MOOD_LEVEL, peakWindow, siteHours, spanText, suggestBlocks, suggestLimit, summarize } from "../extension/lib/insights.js";
+
+// Outside the browser: chrome.i18n, reading the real message files.
+const LOCALES = new URL("../extension/_locales/", import.meta.url);
+const messagesOf = (l) => JSON.parse(fs.readFileSync(new URL(`${l}/messages.json`, LOCALES), "utf8"));
+const languages = fs.existsSync(LOCALES) ? fs.readdirSync(LOCALES).filter((l) => !l.startsWith(".")).sort() : [];
+let current = languages.includes("en") ? messagesOf("en") : {};
+globalThis.chrome = { i18n: { getMessage: (key, subs = []) => (current[key]?.message || "").replace(/\$(\d)/g, (_, n) => subs[n - 1] ?? "") } };
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -251,6 +264,319 @@ test("suggestBlocks: skips work sites, sites already on the list and small ones,
   eq(suggestBlocks(cur, {}, ["b.com"]).map((s) => s.site), ["a.com", "c.com", "d.com", "e.com"]);
   eq(suggestBlocks(period([big("tiny.com", 5)]), {}, []), []);
 });
+
+// ---- the one-minute check ----
+const ticks = (st = {}, now = new Date()) => shared.needsTick({ sites: [], passes: {}, focus: null, ...st }, now);
+const entry = (extra = {}) => ({ domain: "a.com", enabled: true, schedule: null, ...extra });
+const hours = { days: [1], start: "09:00", end: "17:00" };
+test("needsTick: not needed with an empty list or sites that are always blocked", () => {
+  eq(ticks(), false);
+  eq(ticks({ sites: [entry()] }), false);
+});
+test("needsTick: needed for an enabled schedule", () => eq(ticks({ sites: [entry({ schedule: hours })] }), true));
+test("needsTick: needed for an enabled daily limit, so it can count and reset at midnight", () => eq(ticks({ sites: [entry({ limit: 30 })] }), true));
+test("needsTick: a paused schedule or limit does not need it", () => eq(ticks({ sites: [entry({ schedule: hours, enabled: false }), entry({ limit: 30, enabled: false })] }), false));
+test("needsTick: needed during a focus session, not after it", () => {
+  const now = new Date();
+  eq(ticks({ focus: { until: now.getTime() + 1000, mode: "all" } }, now), true);
+  eq(ticks({ focus: { until: now.getTime() - 1000, mode: "all" } }, now), false);
+});
+test("needsTick: needed while a pass is running, not after it", () => {
+  const now = new Date();
+  eq(ticks({ passes: { "a.com": now.getTime() + 1000 } }, now), true);
+  eq(ticks({ passes: { "a.com": now.getTime() - 1000 } }, now), false);
+});
+// ---- how often to check, and how much time a step counts ----
+const every = (st = {}, counting = false, now = new Date()) => shared.tickMinutes({ sites: [], passes: {}, focus: null, ...st }, counting, now);
+test("tickMinutes: 0 when nothing needs a check", () => eq(every({ sites: [entry()] }), 0));
+test("tickMinutes: 5 when only Insights is counting", () => eq(every({ sites: [entry()] }, true), 5));
+test("tickMinutes: 1 for schedules, limits, focus sessions and passes, also while Insights is counting", () => {
+  const now = new Date(), later = now.getTime() + 1000;
+  for (const counting of [false, true]) {
+    eq(every({ sites: [entry({ schedule: hours })] }, counting), 1, "schedule");
+    eq(every({ sites: [entry({ limit: 30 })] }, counting), 1, "limit");
+    eq(every({ focus: { until: later, mode: "all" } }, counting, now), 1, "focus");
+    eq(every({ passes: { "a.com": later } }, counting, now), 1, "pass");
+  }
+});
+test("tickMinutes: something paused or finished doesn't speed it up", () => {
+  const now = new Date(), before = now.getTime() - 1000;
+  eq(every({ sites: [entry({ schedule: hours, enabled: false }), entry({ limit: 30, enabled: false })], focus: { until: before, mode: "all" }, passes: { "a.com": before } }, true, now), 5);
+});
+test("stepSeconds: the one-minute check counts up to 70 s, as before", () => {
+  eq([ins.stepSeconds(12.5, 1), ins.stepSeconds(60, 1), ins.stepSeconds(70, 1), ins.stepSeconds(3600, 1)], [12.5, 60, 70, 70]);
+});
+test("stepSeconds: the 5-minute check counts a full step, and a late first one", () => {
+  eq([ins.stepSeconds(3, 5), ins.stepSeconds(300, 5), ins.stepSeconds(331, 5)], [3, 300, 331]);
+});
+test("stepSeconds: after a longer gap (the computer slept) it counts 70 s at most", () => {
+  eq([ins.stepSeconds(600, 5), ins.stepSeconds(28800, 5), ins.stepSeconds(28800, 0)], [70, 70, 70]);
+});
+test("stepSeconds: a clock that moved back counts nothing", () => eq([ins.stepSeconds(-30, 1), ins.stepSeconds(-30, 5)], [0, 0]));
+test("stepStart: time is saved under the day and hour it started in", () => {
+  eq(ins.stepStart(new Date(2026, 10, 3, 14, 0, 0), 300), { day: "2026-11-03", hour: 13, from: 835 });
+  eq(ins.stepStart(new Date(2026, 10, 4, 0, 0, 0), 300), { day: "2026-11-03", hour: 23, from: 1435 });
+  eq(ins.stepStart(new Date(2026, 10, 4, 9, 30, 30), 30), { day: "2026-11-04", hour: 9, from: 570 });
+});
+
+// ---- why a site is blocked ----
+const at = (d, h, m = 0) => new Date(2026, 10, d, h, m); // 2026-11-02 is a Monday
+const sched = (days, start, end) => ({ domain: "a.com", enabled: true, schedule: { days, start, end } });
+const hhmm = (d) => d && `${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+test("scheduleEnd: the end of today's window", () => eq(hhmm(shared.scheduleEnd(sched([1, 2, 3, 4, 5], "09:00", "18:00"), at(2, 10))), "2 18:00"));
+test("scheduleEnd: an overnight window ends the next morning", () => {
+  const s = sched([1], "23:00", "07:00");
+  eq(hhmm(shared.scheduleEnd(s, at(2, 23, 30))), "3 07:00");
+  eq(hhmm(shared.scheduleEnd(s, at(3, 2))), "3 07:00");
+});
+test("scheduleEnd: all-day windows in a row end after the last day", () => eq(hhmm(shared.scheduleEnd(sched([6, 0], "00:00", "00:00"), at(7, 12))), "9 00:00"));
+test("scheduleEnd: null when the window never ends or is not active", () => {
+  eq(shared.scheduleEnd(sched([0, 1, 2, 3, 4, 5, 6], "00:00", "00:00"), at(2, 10)), null);
+  eq(shared.scheduleEnd(sched([1], "09:00", "18:00"), at(2, 20)), null);
+});
+const reason = (entries, extra = {}, now = at(2, 10)) => shared.blockReason("a.com", { sites: entries, passes: {}, usage: {}, focus: null, allow: [], ...extra }, now)?.kind;
+test("blockReason: always, schedule and used-up limit", () => {
+  eq(reason([{ domain: "a.com", enabled: true, schedule: null }]), "always");
+  eq(reason([sched([1], "09:00", "18:00")]), "schedule");
+  eq(reason([{ domain: "a.com", enabled: true, schedule: null, limit: 30 }], { usage: { key: "2026-11-02", secs: { "a.com": 1800 } } }), "limit");
+});
+test("blockReason: a focus session comes first, also for sites that are not on the list", () => {
+  const focus = { until: at(2, 10, 20).getTime(), mode: "all" };
+  eq(reason([], { focus }), "focus");
+  eq(reason([sched([1], "09:00", "18:00")], { focus }), "focus");
+});
+test("blockReason: null when the site is not blocked now", () => {
+  eq(shared.blockReason("a.com", { sites: [], passes: {}, usage: {}, focus: null, allow: [] }, at(2, 10)), null);
+});
+
+// ---- charts on the blocked page ----
+const since = (d) => at(d, 8).getTime();
+test("turnOn: keeps the first start date and forgets that the offer was hidden", () => {
+  eq(ins.turnOn({ hidden: true }, 500), { on: true, since: 500 });
+  eq(ins.turnOn({ on: false, since: 100 }, 500), { on: true, since: 100 });
+});
+test("addTry: counts per day and site, and drops days older than we keep", () => {
+  const t = ins.addTry({ "2020-01-01": { "a.com": 4 }, "2026-11-01": { "a.com": 2 } }, "a.com", at(2, 10));
+  eq(t, { "2026-11-01": { "a.com": 2 }, "2026-11-02": { "a.com": 1 } });
+  eq(ins.addTry(t, "a.com", at(2, 11))["2026-11-02"], { "a.com": 2 });
+});
+test("siteCharts: 7 days of minutes, and no value for days before Insights was on", () => {
+  const c = ins.siteCharts({ days: { "2026-11-07": { s: { "a.com": 600 } }, "2026-11-08": { s: { "a.com": 1800, "b.com": 999 } } }, since: since(7), site: "a.com", key: "a.com", now: at(8, 20) });
+  eq(c.time.values, [null, null, null, null, null, 10, 30]);
+  eq(c.time.total, 40);
+  eq(c.time.change, null, "no comparison without 7 earlier days");
+});
+test("siteCharts: compares with the 7 days before only when Insights covered them all", () => {
+  const days = { "2026-11-12": { s: { "a.com": 3600 } }, "2026-11-18": { s: { "a.com": 1200 } } };
+  eq(ins.siteCharts({ days, since: since(8), site: "a.com", key: "a.com", now: at(21, 20) }).time.change, -40);
+  eq(ins.siteCharts({ days, since: since(9), site: "a.com", key: "a.com", now: at(21, 20) }).time.change, null);
+});
+test("siteCharts: tries use the exact entry and start with the first saved day", () => {
+  const c = ins.siteCharts({ days: {}, tries: { "2026-11-07": { "a.com/shorts": 3, "a.com": 9 }, "2026-11-08": { "a.com/shorts": 1 } }, since: since(1), site: "a.com", key: "a.com/shorts", now: at(8, 20) });
+  eq(c.tries.values, [null, null, null, null, null, 3, 1]);
+  eq(c.tries.total, 4);
+});
+test("siteCharts: minutes by hour and the busiest 2 hours", () => {
+  const c = ins.siteCharts({ days: { "2026-11-08": { t: { "a.com": [[1260, 1310], [1330, 1370]] } } }, since: since(1), site: "a.com", key: "a.com", now: at(8, 23) });
+  eq([c.hours.values[21], c.hours.values[22], c.hours.values[9]], [50, 40, 0]);
+  eq(c.hours.peak, 21);
+  eq(ins.siteCharts({ days: {}, since: since(1), site: "a.com", key: "a.com", now: at(8, 23) }).hours.peak, null);
+});
+test("niceMax: a round number at or above the tallest bar", () => {
+  eq([ins.niceMax([null, 0], "min"), ins.niceMax([61, 30], "min"), ins.niceMax([9], "count"), ins.niceMax([130], "count")], [5, 90, 10, 200]);
+});
+
+// ---- several time windows, and a limit during set hours ----
+const split = { domain: "a.com", enabled: true, schedule: { days: [1, 2, 3, 4, 5], start: "09:00", end: "12:00", more: [{ start: "13:00", end: "18:00" }] } };
+test("windows: active in each window, not between them or on other days", () => {
+  eq([at(2, 9), at(2, 11, 59), at(2, 12), at(2, 12, 59), at(2, 13), at(2, 18), at(7, 10)].map((t) => shared.isActive(split, t)), [true, true, false, false, true, false, false]);
+});
+test("windows: an extra overnight window belongs to the day it starts", () => {
+  const s = { ...split, schedule: { ...split.schedule, days: [1], more: [{ start: "23:00", end: "07:00" }] } };
+  eq([at(2, 23, 30), at(3, 6), at(3, 8), at(4, 6)].map((t) => shared.isActive(s, t)), [true, true, false, false]);
+});
+test("windows: the block ends with the current window, or after windows that touch", () => {
+  eq(hhmm(shared.scheduleEnd(split, at(2, 10))), "2 12:00");
+  eq(hhmm(shared.scheduleEnd(split, at(2, 14))), "2 18:00");
+  eq(hhmm(shared.scheduleEnd({ ...split, schedule: { ...split.schedule, more: [{ start: "12:00", end: "18:00" }] } }, at(2, 10))), "2 18:00");
+});
+test("windows: described in one line; one window reads as before", () => {
+  eq(shared.describeSchedule(split.schedule), "Weekdays, 09:00-12:00, 13:00-18:00");
+  eq(shared.describeSchedule({ ...split.schedule, more: undefined }), "Weekdays, 09:00-12:00");
+  eq(shared.describeSchedule({ ...split.schedule, more: [{ start: "08:00", end: "08:00" }] }), "Weekdays, all day");
+});
+const both = { domain: "a.com", enabled: true, limit: 30, schedule: { days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" } };
+const stOf = (site, secs) => ({ sites: [site], passes: {}, focus: null, allow: [], usage: { key: "2026-11-02", secs: { "a.com": secs } } });
+test("limit + schedule: the limit works only during the hours", () => {
+  eq(shared.siteStatus(both, stOf(both, 0), at(2, 10)), "limit");
+  eq(shared.siteStatus(both, stOf(both, 1800), at(2, 10)), "blocked");
+  eq(shared.siteStatus(both, stOf(both, 1800), at(2, 20)), "idle");
+  eq(shared.siteStatus({ ...both, schedule: null }, stOf(both, 1800), at(2, 20)), "blocked", "a limit on its own works all day, as before");
+});
+test("limit + schedule: a used-up limit opens at the end of the hours or at midnight, whichever is first", () => {
+  eq(hhmm(shared.limitEnd(both, at(2, 10))), "2 18:00");
+  eq(hhmm(shared.limitEnd({ ...both, schedule: null }, at(2, 10))), "3 00:00");
+  eq(hhmm(shared.limitEnd({ ...both, schedule: { days: [1], start: "20:00", end: "02:00" } }, at(2, 21))), "3 00:00");
+});
+
+// ---- the lock ----
+const T = 1_000_000_000_000, MIN = 60000;
+const L = (extra = {}) => ({ mode: "wait", minutes: 5, ...extra });
+test("lock: off, locked, waiting, open for 5 minutes, then locked again", () => {
+  eq([lockLib.lockState(null, T), lockLib.lockState({}, T), lockLib.lockState(L(), T)], ["off", "off", "locked"]);
+  const asked = lockLib.askToOpen(L(), T);
+  eq([T, T + 5 * MIN - 1, T + 5 * MIN, T + 10 * MIN - 1, T + 10 * MIN].map((t) => lockLib.lockState(asked, t)), ["waiting", "waiting", "open", "open", "locked"]);
+  eq([T, T + 5 * MIN].map((t) => lockLib.changesLocked(asked, t)), [true, false]);
+});
+test("lock: no lock means changes are allowed", () => eq(lockLib.changesLocked(undefined, T), false));
+test("lock: asking again doesn't shorten or restart the wait, and closing it locks at once", () => {
+  const asked = lockLib.askToOpen(L(), T);
+  eq(lockLib.askToOpen(asked, T + MIN), asked);
+  eq(lockLib.closeLock(asked), L());
+});
+test("lock: the code lock can't be opened by asking, only with the right code", () => {
+  const c = { mode: "code" };
+  eq(lockLib.askToOpen(c, T), c);
+  eq(lockLib.lockState(lockLib.openWithCode(c, "ABCD-EFGH", " abcd efgh ", T), T), "open");
+  eq(lockLib.openWithCode(c, "ABCD-EFGH", "ABCD-EFGX", T), null);
+  eq(lockLib.openWithCode(L(), "ABCD", "ABCD", T), null, "not for the waiting lock");
+  eq(lockLib.openWithCode(c, "", "", T), null);
+});
+test("lock: a clock moved back doesn't leave it waiting for longer than the wait", () => {
+  eq(lockLib.lockState(L({ openFrom: T + 60 * MIN }), T), "locked");
+});
+test("lock: random codes are 24 easy characters in groups of four, and differ", () => {
+  const a = lockLib.randomCode(), b = lockLib.randomCode();
+  ok(/^([A-HJKMNP-Z2-9]{4}-){5}[A-HJKMNP-Z2-9]{4}$/.test(a), a);
+  ok(a !== b, "two codes differ");
+});
+
+// ---- backup ----
+const full = {
+  sites: [{ id: "x", domain: "youtube.com", path: "/shorts", enabled: true, schedule: null }, { id: "y", domain: "a.com", enabled: false, limit: 30, schedule: split.schedule }],
+  focusAllow: ["docs.google.com", "localhost"], focusPrefs: { minutes: 50, mode: "all" }, siteKinds: { "a.com": "work" },
+  stats: { x: 1 }, tries: { d: {} }, "act:2026-11-02": { s: {} }, insights: { on: true }, usage: { key: "k" }, passes: { "a.com": 9 }, spins: {}, lock: { mode: "wait", minutes: 5 }, focus: { until: 9 },
+};
+test("backup: holds the list and settings, and none of the activity, passes or lock", () => {
+  const b = JSON.parse(backup.makeBackup(full));
+  eq(Object.keys(b).sort(), ["app", "focusAllow", "focusPrefs", "siteKinds", "sites", "version"]);
+  ok(!/act:|stats|tries|insights|usage|passes|"id"/.test(JSON.stringify(b)), "nothing private");
+});
+test("backup: what is saved loads back the same, with new ids", () => {
+  const got = backup.readBackup(backup.makeBackup(full));
+  const strip = (l) => l.map(({ id, ...s }) => s);
+  eq(strip(got.sites), strip(full.sites).map((s) => ({ domain: s.domain, ...(s.path ? { path: s.path } : {}), enabled: s.enabled, schedule: s.schedule, ...(s.limit ? { limit: s.limit } : {}) })));
+  ok(got.sites.every((s) => s.id && !["x", "y"].includes(s.id)), "new ids");
+  eq([got.focusAllow, got.focusPrefs, got.siteKinds], [full.focusAllow, full.focusPrefs, full.siteKinds]);
+});
+const load = (x) => { try { return backup.readBackup(typeof x === "string" ? x : JSON.stringify({ app: "busted", version: 1, sites: [], ...x })); } catch (e) { return e.message; } };
+test("backup: other files and newer versions are refused with a clear message", () => {
+  eq(load("hello"), "This isn't a Busted backup file.");
+  eq(load("null"), "This isn't a Busted backup file.");
+  eq(load({ app: "other" }), "This isn't a Busted backup file.");
+  eq(load({ version: 2 }), "This backup is from a newer version of Busted. Update Busted first.");
+});
+test("backup: one bad entry refuses the whole file, so a list is never half loaded", () => {
+  const bad = (s) => load({ sites: [{ domain: "a.com", enabled: true, schedule: null }, s] });
+  const sch = (x) => ({ domain: "b.com", enabled: true, schedule: { days: [1], start: "09:00", end: "10:00", ...x } });
+  for (const s of [null, {}, { domain: "not a domain" }, { domain: "b.com", path: "/<x>" }, { domain: "b.com", limit: 0 }, { domain: "b.com", limit: 601 }, { domain: "b.com", limit: 1.5 },
+    sch({ days: [7] }), sch({ days: "1" }), sch({ start: "25:00" }), sch({ end: "9" }), sch({ more: {} }), sch({ more: [{ start: "09:00" }] }), sch({ more: Array(9).fill({ start: "09:00", end: "10:00" }) })]) {
+    eq(bad(s), "This backup has a site Busted can't read, so nothing was changed.", JSON.stringify(s));
+  }
+});
+test("backup: repeated sites load once, and unknown settings are ignored", () => {
+  const got = load({ sites: [{ domain: "a.com" }, { domain: "A.com" }], focusPrefs: { minutes: 9999, mode: "x" }, focusAllow: ["<b>", 5], siteKinds: { "a.com": "evil", "b.com": "work" }, insights: { on: false }, lock: null });
+  eq([got.sites.length, got.sites[0].enabled, got.focusPrefs, got.focusAllow, got.siteKinds], [1, true, undefined, [], { "b.com": "work" }]);
+  eq(["insights" in got, "lock" in got], [false, false]);
+});
+
+// ---- languages ----
+const ALL = ["de", "en", "es", "he", "it", "pt_BR", "ro", "ru", "sv", "vi", "zh_CN"];
+const src = (f) => fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), "utf8");
+const PAGES = ["popup/popup", "dashboard/dashboard", "blocked/blocked", "settings/settings"];
+const codeFiles = [...PAGES.map((f) => `${f}.js`), "blocked/charts.js", ...["shared", "insights", "categories", "backup", "lock-ui", "presets", "i18n"].map((f) => `lib/${f}.js`)];
+const pluralKeys = (en) => [...new Set(Object.keys(en).filter((k) => k.endsWith("_other")).map((k) => k.slice(0, -6)))];
+// The forms for numbers Busted can show (Spanish, Italian and Portuguese also have one for a million).
+const formsOf = (lang) => { const r = new Intl.PluralRules(lang); return [...new Set(Array.from({ length: 1001 }, (_, n) => r.select(n)))]; };
+const usedOnce = (lang, form) => { const r = new Intl.PluralRules(lang); return Array.from({ length: 1001 }, (_, n) => r.select(n)).filter((f) => f === form).length === 1; };
+test("languages: exactly the 11 we ship", () => eq(languages, ALL));
+for (const l of ALL) test(`languages: ${l} is complete, keeps every detail and fits`, () => {
+  const en = messagesOf("en"), it = messagesOf(l), lang = it.locale.message;
+  eq(lang, l.replace("_", "-"), "its own code");
+  const plurals = pluralKeys(en);
+  ok(plurals.length >= 4, "there are plurals");
+  const base = Object.keys(en).filter((k) => !plurals.some((p) => k.startsWith(`${p}_`)));
+  const want = [...base, ...plurals.flatMap((p) => formsOf(lang).map((f) => `${p}_${f}`))].sort();
+  eq(Object.keys(it).sort().filter((k) => !want.includes(k)), [], "unknown messages");
+  eq(want.filter((k) => !it[k]?.message?.trim()), [], "missing messages");
+  for (const k of want) {
+    const text = it[k].message, like = (en[k] || en[k.replace(/_[a-z]+$/, "_other")]).message;
+    // A form used for a single number may write it as a word. Others must show it: Russian "one" is also 21 and 31.
+    const used = (x) => [...new Set(x.match(/\$\d/g) || [])].sort();
+    const exact = plurals.some((p) => k.startsWith(`${p}_`)) && usedOnce(lang, k.split("_").pop());
+    if (exact) ok(used(text).every((x) => used(like).includes(x)), `${k}: only known details: ${text}`);
+    else eq(used(text), used(like), `${k}: details`);
+    ok(!/<\/?[a-z]/i.test(text), `${k}: no HTML`);
+    ok(!/[\u2013\u2014]/.test(text), `${k}: no long dashes`);
+    if (/^slice[A-Z]/.test(k)) ok([...text].length <= 15, `${k} fits its slice: ${text}`);
+    if (k === "extDescription") ok([...text].length <= 132, `store summary is ${[...text].length} characters, at most 132`);
+  }
+  for (const k of ["days2", "days3"]) {
+    const names = it[k].message.split(",");
+    ok(names.length === 7 && new Set(names).size === 7 && names.every((x) => x.trim()), `${k}: 7 different day names: ${it[k].message}`);
+  }
+  // One small word at most; some languages need none.
+  ok(/^[^{}]*(\{[^{}]+\}[^{}]*)?$/.test(it.wheelTitle.message), `wheel title: ${it.wheelTitle.message}`);
+});
+test("languages: every message the code asks for exists, and none is left over", () => {
+  const en = messagesOf("en"), text = codeFiles.map(src).join("\n"), html = PAGES.map((f) => src(`${f}.html`)).join("\n"), manifest = src("manifest.json");
+  const asked = new Set([...html.matchAll(/data-i18n(?:-[a-z]+)?="(\w+)"/g), ...manifest.matchAll(/__MSG_(\w+)__/g)].map((x) => x[1]));
+  const quoted = new Set([...text.matchAll(/"(\w+)"/g)].map((x) => x[1]));
+  eq([...asked].filter((k) => !en[k]), [], "missing in the pages");
+  const direct = [...text.matchAll(/\b(tn?|rich)\("(\w+)"/g)];
+  eq(direct.filter(([, f, k]) => !en[f === "tn" ? `${k}_other` : k]).map((x) => x[2]), [], "missing in the code");
+  const plural = pluralKeys(en);
+  const made = (k) => /^(locale$|mood(Calm|Watching|Annoyed|Furious)[12]$)/.test(k);
+  eq(Object.keys(en).filter((k) => !asked.has(k) && !quoted.has(k) && !made(k) && !plural.some((p) => k.startsWith(`${p}_`) && quoted.has(p))), [], "never used");
+});
+test("languages: the English in the pages is the same as in the message file", () => {
+  const en = messagesOf("en"), plain = (x) => x.replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
+  for (const f of PAGES) {
+    for (const [, key, body] of src(`${f}.html`).matchAll(/data-i18n="(\w+)"[^>]*>([^<]*)</g)) eq(plain(body), en[key].message.replace(/[{}]/g, ""), `${f}: ${key}`);
+    for (const [tag] of src(`${f}.html`).matchAll(/<[^>]*data-i18n-[a-z]+="[^>]*>/g)) {
+      for (const [, attr, key] of tag.matchAll(/data-i18n-([a-z]+)="(\w+)"/g)) eq((tag.match(new RegExp(`\\s${attr === "label" ? "aria-label" : attr}="([^"]*)"`)) || [])[1], en[key].message, `${f}: ${attr} ${key}`);
+    }
+  }
+});
+test("i18n: plurals follow the language's own rules", () => {
+  const before = current;
+  try {
+    current = { locale: { message: "he" }, x_one: { message: "one" }, x_two: { message: "two" }, x_other: { message: "$1 many" } };
+    eq([1, 2, 5].map((n) => i18n.tn("x", n)), ["one", "two", "\u20685\u2069 many"]);
+    current = { locale: { message: "vi" }, x_other: { message: "$1 of $2" } };
+    eq(i18n.tn("x", 1, 3, 1), "3 of 1", "one form, and its own details");
+  } finally { current = before; }
+});
+test("i18n: in Hebrew, addresses and times are kept in one piece; other languages get them as they are", () => {
+  const before = current;
+  try {
+    current = { locale: { message: "he" }, x: { message: "a $1 b $2" }, y_other: { message: "$1 c $2" } };
+    eq(i18n.t("x", "a.com", "09:00"), "a \u2068a.com\u2069 b \u206809:00\u2069");
+    eq(i18n.tn("y", 5, 5, "a.com"), "\u20685\u2069 c \u2068a.com\u2069");
+    const node = { node: true };
+    eq(i18n.rich("x", node, "z"), ["a ", node, " b ", "z", ""], "elements still go in the right place");
+    current = { locale: { message: "de" }, x: { message: "a $1 b $2" } };
+    eq(i18n.t("x", "a.com", "09:00"), "a a.com b 09:00");
+  } finally { current = before; }
+});
+test("i18n: a 1-minute limit has its own wording", () => {
+  for (const k of ["limitUsed", "limitUsedUntil", "limitUsedOf"]) ok(messagesOf("en")[`${k}_one`] && messagesOf("en")[`${k}_other`], `${k} has plural forms`);
+});
+test("every time is shown with 24 hours, whatever the computer uses", () => {
+  eq(codeFiles.filter((f) => src(f).includes("toLocaleTimeString")), []);
+  eq([shared.timeText(new Date(2026, 10, 2, 18, 5)), shared.timeText(new Date(2026, 10, 2, 0, 0))], ["18:05", "00:00"]);
+});
+test("i18n: a missing message shows its name, so it can't go unnoticed", () => eq(i18n.t("doesNotExist"), "doesNotExist"));
 
 let failed = 0;
 for (const [name, fn] of tests) {

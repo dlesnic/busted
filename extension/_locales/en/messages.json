@@ -1,0 +1,977 @@
+{
+  "locale": {
+    "message": "en"
+  },
+  "extName": {
+    "message": "Busted: Website Blocker & Focus Mode"
+  },
+  "extDescription": {
+    "message": "Website blocker and screen time tracker. Block sites on a schedule or with daily limits, block YouTube Shorts. Free, private."
+  },
+  "days3": {
+    "message": "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
+  },
+  "days2": {
+    "message": "Su,Mo,Tu,We,Th,Fr,Sa"
+  },
+  "dayAlways": {
+    "message": "Always"
+  },
+  "dayEvery": {
+    "message": "Every day"
+  },
+  "dayWeekdays": {
+    "message": "Weekdays"
+  },
+  "dayWeekends": {
+    "message": "Weekends"
+  },
+  "dayNone": {
+    "message": "No days"
+  },
+  "dayAllDay": {
+    "message": "all day"
+  },
+  "schedule": {
+    "message": "$1, $2"
+  },
+  "durMin": {
+    "message": "$1m"
+  },
+  "durLess": {
+    "message": "<1m"
+  },
+  "durHour": {
+    "message": "$1h"
+  },
+  "durHourMin": {
+    "message": "$1h $2m"
+  },
+  "kindWork": {
+    "message": "Work"
+  },
+  "kindDistraction": {
+    "message": "Distraction"
+  },
+  "kindNeutral": {
+    "message": "Neutral"
+  },
+  "groupPopular": {
+    "message": "Popular"
+  },
+  "groupSocial": {
+    "message": "Social & chat"
+  },
+  "groupVideo": {
+    "message": "Video & streaming"
+  },
+  "groupNews": {
+    "message": "News"
+  },
+  "groupShopping": {
+    "message": "Shopping"
+  },
+  "groupGames": {
+    "message": "Games"
+  },
+  "backupWrong": {
+    "message": "This isn't a Busted backup file."
+  },
+  "backupNewer": {
+    "message": "This backup is from a newer version of Busted. Update Busted first."
+  },
+  "backupBadSite": {
+    "message": "This backup has a site Busted can't read, so nothing was changed."
+  },
+  "moodCalm1": {
+    "message": "Nothing to see here."
+  },
+  "moodCalm2": {
+    "message": "Suspicious."
+  },
+  "moodWatching1": {
+    "message": "I am watching."
+  },
+  "moodWatching2": {
+    "message": "Carry on. Carefully."
+  },
+  "moodAnnoyed1": {
+    "message": "That much? Really?"
+  },
+  "moodAnnoyed2": {
+    "message": "Close a tab or two."
+  },
+  "moodFurious1": {
+    "message": "Enough."
+  },
+  "moodFurious2": {
+    "message": "Close the tab. Go outside."
+  },
+  "cardEmpty": {
+    "message": "Not enough data yet"
+  },
+  "cardEmptyText": {
+    "message": "Browse as usual. The first numbers show up after about ten minutes of use."
+  },
+  "cardMore": {
+    "message": "More time on distractions"
+  },
+  "cardMoreText": {
+    "message": "Distracting sites took $1 more time than the period before: $2 against $3."
+  },
+  "cardLess": {
+    "message": "Less time on distractions"
+  },
+  "cardLessText": {
+    "message": "Distracting sites took $1 less time than the period before: $2 against $3."
+  },
+  "cardTop": {
+    "message": "$1 is your biggest distraction"
+  },
+  "cardTopText": {
+    "message": "$1 takes $2 a day on average, $3 in this period."
+  },
+  "cardPeak": {
+    "message": "Your drift hours"
+  },
+  "cardPeakText": {
+    "message": "Most of it happens between $1 and $2: $3 of your distracting time."
+  },
+  "cardOpens": {
+    "message": "A habit more than a visit"
+  },
+  "cardOpensText_one": {
+    "message": "You opened $1 $2 time, about $3 a day."
+  },
+  "cardOpensText_other": {
+    "message": "You opened $1 $2 times, about $3 a day."
+  },
+  "cardWork": {
+    "message": "Mostly work"
+  },
+  "cardWorkText": {
+    "message": "Work sites got $1, $2 of your browsing."
+  },
+  "suggCheck": {
+    "message": "A checking habit"
+  },
+  "suggCheckText_one": {
+    "message": "You open $1 about $2 time a day, $3 at a time. Short checks that add up to $4 a day."
+  },
+  "suggCheckText_other": {
+    "message": "You open $1 about $2 times a day, $3 at a time. Short checks that add up to $4 a day."
+  },
+  "suggHours": {
+    "message": "Mostly $1"
+  },
+  "suggHoursText": {
+    "message": "$1 takes $2 a day, $3 of it between $4 and $5."
+  },
+  "perDay": {
+    "message": "$1 a day"
+  },
+  "suggSpreadText": {
+    "message": "$1 takes $2 a day, spread through the day."
+  },
+  "lockType": {
+    "message": "Type this code to make changes:"
+  },
+  "lockCode": {
+    "message": "Code"
+  },
+  "lockUnlock": {
+    "message": "Unlock"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "lockWrong": {
+    "message": "That doesn't match. Try again:"
+  },
+  "lockLocked": {
+    "message": "Your list is locked"
+  },
+  "lockWithCode": {
+    "message": "Unlock with a code"
+  },
+  "lockNow": {
+    "message": "Lock now"
+  },
+  "lockWait": {
+    "message": "Unlock ($1 min wait)"
+  },
+  "lockOpensIn": {
+    "message": "Unlocks in $1"
+  },
+  "lockOpenFor": {
+    "message": "Unlocked for $1"
+  },
+  "insightsOff": {
+    "message": "Insights is off"
+  },
+  "todayTime": {
+    "message": "Today: $1 on sites, $2 on distractions"
+  },
+  "errDomain": {
+    "message": "That doesn't look like a domain. Try “$1”."
+  },
+  "errOnList": {
+    "message": "$1 is already on the list."
+  },
+  "sumFocusAll": {
+    "message": "Focus session: everything is blocked"
+  },
+  "sumBlocked_one": {
+    "message": "$1 of $2 site blocked right now"
+  },
+  "sumBlocked_other": {
+    "message": "$1 of $2 sites blocked right now"
+  },
+  "sumNone": {
+    "message": "Nothing blocked. Living dangerously."
+  },
+  "errFocusRemove": {
+    "message": "Nothing leaves the list during a focus session."
+  },
+  "errLockRemove": {
+    "message": "Your list is locked. Unlock it below to remove a site."
+  },
+  "unblockSites": {
+    "message": "Unblock $1"
+  },
+  "blockSites": {
+    "message": "Block $1"
+  },
+  "less": {
+    "message": "Less ▴"
+  },
+  "more": {
+    "message": "More ▾"
+  },
+  "focusBtn": {
+    "message": "🎯 Focus"
+  },
+  "focusAllUntil": {
+    "message": "Everything is blocked until $1."
+  },
+  "focusListUntil": {
+    "message": "Your whole list is blocked until $1."
+  },
+  "focusEnding": {
+    "message": "Ending in $1. Changed your mind?"
+  },
+  "focusKeep": {
+    "message": "Keep focusing"
+  },
+  "focusEndEarly": {
+    "message": "End session early"
+  },
+  "focusConfirm_one": {
+    "message": "Lock in for $1 minute?"
+  },
+  "focusConfirm_other": {
+    "message": "Lock in for $1 minutes?"
+  },
+  "focusWhatExcept": {
+    "message": "Every website will be blocked until $1, except: $2."
+  },
+  "focusWhatAll": {
+    "message": "Every website will be blocked until $1. You allowed no sites, so nothing will open."
+  },
+  "focusWhatList": {
+    "message": "Your whole list will be blocked until $1, paused and off-hours sites included."
+  },
+  "allowStop": {
+    "message": "Stop allowing $1"
+  },
+  "focusStartMin": {
+    "message": "Start $1-minute focus"
+  },
+  "focusEmpty": {
+    "message": "Your list is empty. Add a site first, or block everything."
+  },
+  "focusHint": {
+    "message": "No pause and no changes. Ending early takes a $1-second wait."
+  },
+  "pillFocus": {
+    "message": "Focus"
+  },
+  "pillPaused": {
+    "message": "Paused"
+  },
+  "pillPass": {
+    "message": "Wheel pass"
+  },
+  "pillBlocked": {
+    "message": "Blocked"
+  },
+  "pillOffHours": {
+    "message": "Off-hours"
+  },
+  "pillOpen": {
+    "message": "Open"
+  },
+  "limitHours": {
+    "message": "$1 min, $2"
+  },
+  "limitLeft": {
+    "message": "$1 of $2 min left today"
+  },
+  "limitUsed_one": {
+    "message": "$1 min used up, back tomorrow"
+  },
+  "limitUsed_other": {
+    "message": "$1 min used up, back tomorrow"
+  },
+  "limitUsedUntil_one": {
+    "message": "$1 min used up, open at $2"
+  },
+  "limitUsedUntil_other": {
+    "message": "$1 min used up, open at $2"
+  },
+  "hoursRemove": {
+    "message": "Remove these hours"
+  },
+  "errTab": {
+    "message": "Current tab isn't a regular website."
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "min25": {
+    "message": "25 min"
+  },
+  "min50": {
+    "message": "50 min"
+  },
+  "focusList": {
+    "message": "Block my list"
+  },
+  "focusAll": {
+    "message": "Block everything"
+  },
+  "allowHint": {
+    "message": "Everything is blocked, except:"
+  },
+  "allow": {
+    "message": "Allow"
+  },
+  "focusStart": {
+    "message": "Start focus"
+  },
+  "focusHint60": {
+    "message": "No pause and no changes. Ending early takes a 60-second wait."
+  },
+  "focusWarn": {
+    "message": "No pause and no changes while it runs. Ending early takes a 60-second wait."
+  },
+  "goBack": {
+    "message": "Go back"
+  },
+  "focusGo": {
+    "message": "Lock me in"
+  },
+  "block": {
+    "message": "Block"
+  },
+  "blockCurrent": {
+    "message": "＋ Block current site"
+  },
+  "quickAdd": {
+    "message": "Quick add"
+  },
+  "emptyTitle": {
+    "message": "No banned sites yet."
+  },
+  "emptyText": {
+    "message": "Add your nemesis above."
+  },
+  "insOffer": {
+    "message": "📊 See where your time goes. Kept only in this browser."
+  },
+  "turnOn": {
+    "message": "Turn on"
+  },
+  "insights": {
+    "message": "Insights"
+  },
+  "rateText": {
+    "message": "Hoot has been judging you for a while. Judge him back?"
+  },
+  "rateGo": {
+    "message": "Rate Busted"
+  },
+  "rateNo": {
+    "message": "No thanks"
+  },
+  "modeSchedule": {
+    "message": "Schedule"
+  },
+  "modeLimit": {
+    "message": "Daily limit"
+  },
+  "minADay": {
+    "message": "min a day"
+  },
+  "inHours": {
+    "message": "Only during set hours"
+  },
+  "limitHint": {
+    "message": "When the minutes run out, the site is blocked until midnight, or until its set hours end if that's sooner. Only time with the site in front of you counts."
+  },
+  "hoursHint": {
+    "message": "Outside these hours the site is open and no time is counted."
+  },
+  "from": {
+    "message": "From"
+  },
+  "to": {
+    "message": "To"
+  },
+  "hoursAdd": {
+    "message": "+ Add hours"
+  },
+  "schedHint": {
+    "message": "Same start & end = all day. End before start = overnight."
+  },
+  "focusSession": {
+    "message": "Focus session"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "custom": {
+    "message": "Custom"
+  },
+  "minutesMax": {
+    "message": "Minutes (up to 180)"
+  },
+  "hideThis": {
+    "message": "Don't show this"
+  },
+  "editTitle": {
+    "message": "Schedule or daily limit"
+  },
+  "switchTitle": {
+    "message": "Enable / pause"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "ofYourTime": {
+    "message": "$1 of your time"
+  },
+  "insOffMood": {
+    "message": "Insights is off."
+  },
+  "moodToday": {
+    "message": "$1 on distractions today. $2"
+  },
+  "moodOff": {
+    "message": "I see nothing. For now."
+  },
+  "today": {
+    "message": "today"
+  },
+  "longestDay": {
+    "message": "longest day $1"
+  },
+  "dayTitle": {
+    "message": "$1: work $2, distractions $3, neutral $4"
+  },
+  "hourTitle": {
+    "message": "$1 to $2, $3"
+  },
+  "hoursNote": {
+    "message": "Darker means more time on distracting sites in that hour."
+  },
+  "hoursNone": {
+    "message": "No distraction time in this period."
+  },
+  "onYourList": {
+    "message": "On your list: $1"
+  },
+  "actBlock": {
+    "message": "Block it"
+  },
+  "actLimit": {
+    "message": "Limit to $1 min a day"
+  },
+  "actHours": {
+    "message": "Block $1 every day"
+  },
+  "lockedFocus": {
+    "message": "locked while focusing"
+  },
+  "locked": {
+    "message": "locked"
+  },
+  "ruleLimit": {
+    "message": "Limit $1 min a day"
+  },
+  "ruleHours": {
+    "message": "Blocked $1"
+  },
+  "whenMostly": {
+    "message": "mostly $1"
+  },
+  "whenSpread": {
+    "message": "spread through the day"
+  },
+  "kindTitle": {
+    "message": "What kind of site is this?"
+  },
+  "opens_one": {
+    "message": "$1 open"
+  },
+  "opens_other": {
+    "message": "$1 opens"
+  },
+  "sitesNone": {
+    "message": "No sites in this period yet."
+  },
+  "removeTitle": {
+    "message": "Take $1 off your block list"
+  },
+  "blockTitle": {
+    "message": "Block $1 all the time"
+  },
+  "limitTitle": {
+    "message": "Give $1 a daily time limit"
+  },
+  "limit": {
+    "message": "Limit"
+  },
+  "minPerDay": {
+    "message": "$1 min a day"
+  },
+  "insightsPage": {
+    "message": "Busted Insights"
+  },
+  "todayCap": {
+    "message": "Today"
+  },
+  "days7": {
+    "message": "7 days"
+  },
+  "days30": {
+    "message": "30 days"
+  },
+  "offTitle": {
+    "message": "See where your time goes"
+  },
+  "offText": {
+    "message": "Busted can keep a simple tally of the sites you spend time on and show it here: how much went to work, how much to distractions, and when you drift."
+  },
+  "offList1": {
+    "message": "It stays in this browser. Nothing is sent anywhere, and there is no account."
+  },
+  "offList2": {
+    "message": "Only site names and the times you were on them are kept, like \"youtube.com, 21:05-21:40\". Never full addresses, page titles or searches."
+  },
+  "offList3": {
+    "message": "It also counts your tries to open blocked sites."
+  },
+  "offList4": {
+    "message": "You can turn it off or delete everything in Settings at any time."
+  },
+  "turnOnInsights": {
+    "message": "Turn on Insights"
+  },
+  "kpiTotal": {
+    "message": "Time on sites"
+  },
+  "distractions": {
+    "message": "Distractions"
+  },
+  "dayByDay": {
+    "message": "Day by day"
+  },
+  "whenTitle": {
+    "message": "When distractions happen"
+  },
+  "standsOut": {
+    "message": "What stands out"
+  },
+  "suggested": {
+    "message": "Suggested blocks"
+  },
+  "sites": {
+    "message": "Sites"
+  },
+  "sitesText": {
+    "message": "When each site was open, how long, and what kind of site it is. Busted guesses the kind; change it if the guess is wrong, and the numbers follow."
+  },
+  "showAll": {
+    "message": "Show all sites"
+  },
+  "insFoot": {
+    "message": "Kept only in this browser: site names, times, and your tries to open blocked sites. Days older than 90 days are deleted. You can turn Insights off or delete the data in Settings."
+  },
+  "line1": {
+    "message": "Nice try."
+  },
+  "line2": {
+    "message": "Absolutely not."
+  },
+  "line3": {
+    "message": "Denied. Lovingly."
+  },
+  "line4": {
+    "message": "Not today, champ."
+  },
+  "line5": {
+    "message": "Bold move. Rejected."
+  },
+  "line6": {
+    "message": "Nope-a-tron 3000 says no."
+  },
+  "line7": {
+    "message": "Halt, procrastinator!"
+  },
+  "line8": {
+    "message": "Your browser has been grounded."
+  },
+  "line9": {
+    "message": "Hoot has reviewed your request. Hoot is disappointed."
+  },
+  "line10": {
+    "message": "It will still be there after you finish. Probably."
+  },
+  "line11": {
+    "message": "Your future self just sent a strongly worded email."
+  },
+  "line12": {
+    "message": "It misses you too. It's a toxic relationship. Walk away."
+  },
+  "line13": {
+    "message": "You typed that faster than anything useful today."
+  },
+  "line14": {
+    "message": "Somewhere, a deadline is quietly sharpening its knife."
+  },
+  "again1": {
+    "message": "A pattern is emerging."
+  },
+  "again2": {
+    "message": "Hoot is taking notes."
+  },
+  "again3": {
+    "message": "This is getting a bit embarrassing, honestly."
+  },
+  "again4": {
+    "message": "At this point you should be paying rent here."
+  },
+  "again5": {
+    "message": "Legendary commitment to distraction. Truly unmatched."
+  },
+  "triesToday_one": {
+    "message": "$1 try today"
+  },
+  "triesToday_other": {
+    "message": "$1 tries today"
+  },
+  "until": {
+    "message": "Blocked until $1"
+  },
+  "untilMidnight": {
+    "message": "Blocked until midnight"
+  },
+  "untilDayEnd": {
+    "message": "Blocked until the end of $1"
+  },
+  "endingIn": {
+    "message": "Ending in $1"
+  },
+  "changedMind": {
+    "message": "Changed your mind?"
+  },
+  "leftToFocus": {
+    "message": "$1 left to focus"
+  },
+  "focusProgress": {
+    "message": "Focus session progress"
+  },
+  "minSession": {
+    "message": "$1 min session"
+  },
+  "focusDone": {
+    "message": "Focus session done"
+  },
+  "opening": {
+    "message": "Opening $1..."
+  },
+  "limitReached": {
+    "message": "Daily limit reached"
+  },
+  "limitUp": {
+    "message": "Today's time is used up"
+  },
+  "limitUsedOf_one": {
+    "message": "$1 of $2 min used"
+  },
+  "limitUsedOf_other": {
+    "message": "$1 of $2 min used"
+  },
+  "resetsMidnight": {
+    "message": "Resets at midnight"
+  },
+  "opensAt": {
+    "message": "Opens at $1"
+  },
+  "youBlocked": {
+    "message": "You blocked this site"
+  },
+  "isBlocked": {
+    "message": "This site is blocked"
+  },
+  "thisSite": {
+    "message": "this site"
+  },
+  "wheelWait": {
+    "message": "Hoot confiscated the wheel. Back in $1 min. 🔒"
+  },
+  "wheelReady": {
+    "message": "Feeling lucky?"
+  },
+  "wheelSpinning": {
+    "message": "Spinning… 🤞"
+  },
+  "spinAgainBtn": {
+    "message": "SPIN AGAIN"
+  },
+  "spinBtn": {
+    "message": "SPIN"
+  },
+  "wheelJackpot": {
+    "message": "🎰 JACKPOT! 5 MIN PASS?!"
+  },
+  "wheelLucky": {
+    "message": "Lucky the fox has entered the chat… 🦊"
+  },
+  "wheelWon_one": {
+    "message": "Lucky has Hoot in a net. $1 minute on $2."
+  },
+  "wheelWon_other": {
+    "message": "Lucky has Hoot in a net. $1 minutes on $2."
+  },
+  "slicePass": {
+    "message": "5 MIN PASS"
+  },
+  "sliceWork": {
+    "message": "Back to work"
+  },
+  "wheelMsgWork": {
+    "message": "Back to work. The wheel has spoken."
+  },
+  "slicePush": {
+    "message": "10 push-ups"
+  },
+  "wheelMsgPush": {
+    "message": "10 push-ups. Hoot is counting."
+  },
+  "sliceWater": {
+    "message": "Drink water"
+  },
+  "wheelMsgWater": {
+    "message": "Drink a glass of water. Then work."
+  },
+  "sliceAgain": {
+    "message": "Spin again"
+  },
+  "wheelMsgAgain": {
+    "message": "Spin again! Hoot is feeling generous."
+  },
+  "sliceNo": {
+    "message": "Hoot says no"
+  },
+  "wheelMsgNo": {
+    "message": "Hoot says no. Hoot always says no."
+  },
+  "sliceStep": {
+    "message": "Next tiny step"
+  },
+  "wheelMsgStep": {
+    "message": "Write down the next tiny step. Then do it."
+  },
+  "sliceNothing": {
+    "message": "Nothing"
+  },
+  "wheelMsgNothing": {
+    "message": "You won... absolutely nothing. Congrats."
+  },
+  "wheelTitle": {
+    "message": "WHEEL {of} FREEDOM"
+  },
+  "blockedPage": {
+    "message": "Blocked by Busted"
+  },
+  "backToWork": {
+    "message": "Back to work"
+  },
+  "tryPass": {
+    "message": "Try for a 5 min pass"
+  },
+  "tabTime": {
+    "message": "Time"
+  },
+  "tabTries": {
+    "message": "Tries"
+  },
+  "tabHours": {
+    "message": "Hours"
+  },
+  "savedOnly": {
+    "message": "Saved only in your browser"
+  },
+  "offerText": {
+    "message": "Insights shows your time on sites, when you use them, and your tries to open blocked ones. It's saved only in your browser, for 90 days."
+  },
+  "wheelText": {
+    "message": "One slice buys you 5 minutes. Guess how big it is."
+  },
+  "hootLabel": {
+    "message": "Hoot. Click for another line."
+  },
+  "useLabel": {
+    "message": "Your use of this site"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "wheelLabel": {
+    "message": "Wheel of Freedom"
+  },
+  "tries_one": {
+    "message": "$1 try"
+  },
+  "tries_other": {
+    "message": "$1 tries"
+  },
+  "triesNote": {
+    "message": "today, $1 in the last 7 days"
+  },
+  "noDataYet": {
+    "message": "No data yet"
+  },
+  "range": {
+    "message": "$1 to $2"
+  },
+  "busiest": {
+    "message": "your busiest 2 hours, last 7 days"
+  },
+  "last7": {
+    "message": "last 7 days"
+  },
+  "last7Same": {
+    "message": "last 7 days, same as the 7 days before"
+  },
+  "last7Less": {
+    "message": "last 7 days, $1 less than the 7 days before"
+  },
+  "last7More": {
+    "message": "last 7 days, $1 more than the 7 days before"
+  },
+  "noData": {
+    "message": "No data"
+  },
+  "showChart": {
+    "message": "Show chart"
+  },
+  "showNumbers": {
+    "message": "Show numbers"
+  },
+  "allOfSite": {
+    "message": "All of $1, $2"
+  },
+  "settingsPage": {
+    "message": "Busted Settings"
+  },
+  "setIns": {
+    "message": "Shows where your time goes, and the charts on the blocked page."
+  },
+  "setInsText": {
+    "message": "While it's on, Busted saves the names of the sites you visit, when, how long and how often you use them, and your tries to open blocked sites. It never saves full addresses, page titles or searches."
+  },
+  "setInsText2": {
+    "message": "All of it stays in this browser and is deleted after 90 days. Nothing is sent to us or anyone else."
+  },
+  "setData": {
+    "message": "Insights data"
+  },
+  "setDataText": {
+    "message": "Deletes all saved days and tries. Your block list stays."
+  },
+  "deleteAll": {
+    "message": "Delete all data"
+  },
+  "lock": {
+    "message": "Lock"
+  },
+  "lockText": {
+    "message": "Makes it harder to pause, change or remove a block on impulse."
+  },
+  "off": {
+    "message": "Off"
+  },
+  "lockModeWait": {
+    "message": "Wait first"
+  },
+  "lockModeCode": {
+    "message": "Type a random code"
+  },
+  "lockHowLong": {
+    "message": "How long to wait"
+  },
+  "wait1": {
+    "message": "1 minute"
+  },
+  "wait5": {
+    "message": "5 minutes"
+  },
+  "wait15": {
+    "message": "15 minutes"
+  },
+  "lockMore": {
+    "message": "After you unlock it, you have 5 minutes to make changes. You can always add sites or resume paused ones. There is no password to forget. The lock can't stop Busted from being removed from Chrome."
+  },
+  "backup": {
+    "message": "Backup"
+  },
+  "backupText": {
+    "message": "Your block list and settings in a file. Your activity and the lock are not included."
+  },
+  "save": {
+    "message": "Save"
+  },
+  "load": {
+    "message": "Load"
+  },
+  "replace": {
+    "message": "Replace"
+  },
+  "deleteAgain": {
+    "message": "Click again to delete"
+  },
+  "deleted": {
+    "message": "Deleted"
+  },
+  "backupLocked": {
+    "message": "Unlock the list first"
+  },
+  "backupFocus": {
+    "message": "Not during a focus session"
+  },
+  "backupAsk": {
+    "message": "Replace your list? Sites on it now: $1. Sites in this file: $2."
+  },
+  "backupDone_one": {
+    "message": "Done. Your list now has $1 site."
+  },
+  "backupDone_other": {
+    "message": "Done. Your list now has $1 sites."
+  },
+  "domainHint": {
+    "message": "youtube.com or youtube.com/shorts"
+  }
+}

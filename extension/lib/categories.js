@@ -1,6 +1,7 @@
 // What kind of site a host is. Used by Insights to tell work from distraction.
 // Everything here is a plain lookup that ships with the extension; nothing is fetched.
 
+import { t } from "./i18n.js";
 import { PRESET_GROUPS } from "./presets.js";
 
 /** Category -> how Insights treats it. Sites not in the catalog are "neutral". */
@@ -9,7 +10,8 @@ export const KIND_OF_CATEGORY = {
   work: "work", learning: "work",
 };
 export const KINDS = ["work", "distraction", "neutral"];
-export const KIND_LABEL = { work: "Work", distraction: "Distraction", neutral: "Neutral" };
+const KIND_KEY = { work: "kindWork", distraction: "kindDistraction", neutral: "kindNeutral" };
+export const kindLabel = (kind) => t(KIND_KEY[kind]);
 
 const GROUP_CATEGORY = { "Social & chat": "social", "Video & streaming": "video", News: "news", Shopping: "shopping", Games: "games" };
 const POPULAR_VIDEO = ["youtube.com", "netflix.com"];

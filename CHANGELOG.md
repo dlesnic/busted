@@ -2,6 +2,32 @@
 
 Dates are the day each version was built.
 
+## 1.4.1 (2026-11-29)
+
+### Privacy fix
+
+- If you had allowed Busted in incognito and turned on Insights, earlier versions with Insights also saved the names of sites you visited in incognito, when and how long you used them, and how often you opened them. This data stayed in your browser and was never sent to us. From this version on, Insights never saves anything from incognito windows. Busted can't tell which older records came from incognito. To delete all Insights data, open Busted > Settings > Delete all data. Otherwise, each day's data is deleted after 90 days.
+
+### Changed
+
+- Insights is now on for new installs. If you update, your choice stays the same. The only place to turn it off is Settings.
+- While Insights is on, Busted now also saves how many times you try to open blocked sites each day, for up to 90 days and only in your browser.
+- The first wheel spin each day for each entry on your list now always wins. Later spins still win 25% of the time.
+
+### New
+
+- A clearer blocked page that says why a site is blocked, with charts of your time, tries and busiest hours.
+- A lock for your list: wait, or type a random code, before you can pause, change or remove a block.
+- Back up your list and settings to a file, and load them again.
+- Up to 6 time windows per site, and daily limits that work only during set hours.
+- Busted in more languages.
+
+### Lighter
+
+- The download is about 40% smaller, even with the new languages.
+- When only Insights needs it, Busted checks every 5 minutes instead of every minute. It doesn't check for Insights when you're away or using another app.
+- The wheel's video loads only when it's about to play.
+
 ## 1.4.0 (2026-11-25)
 
 - Insights: a page that shows where your browsing time goes. Time per site, work against distractions, day by day, and the hours when you drift. It is off until you turn it on.

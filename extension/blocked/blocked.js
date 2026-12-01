@@ -1,81 +1,72 @@
-import { parseTarget, siteKey, todayKey, loadState, findBlock, focusActive, focusEnd, urlMatches, FOCUS_EXIT_WAIT_SEC } from "../lib/shared.js";
-import { PRESET_GROUPS } from "../lib/presets.js";
+import { dayName, localize, t, tn } from "../lib/i18n.js";
+import { blockReason, describeSchedule, findBlock, focusActive, focusEnd, FOCUS_EXIT_WAIT_SEC, limitEnd, loadState, parseTarget, scheduleEnd, siteKey, timeText, todayKey, urlMatches } from "../lib/shared.js";
+import { addTry } from "../lib/insights.js";
+import { PRESET_GROUPS, PRESET_ICON } from "../lib/presets.js";
+import { initCharts } from "./charts.js";
 
+localize();
 const $ = (id) => document.getElementById(id);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // A whole site ("youtube.com") or one part of it ("youtube.com/shorts").
 const target = parseTarget(new URLSearchParams(location.search).get("site"));
-const site = target ? siteKey(target) : "this site";
+const site = target ? siteKey(target) : t("thisSite");
 
-const HEADLINES = [
-  "Nice try.",
-  "Absolutely not.",
-  "Denied. Lovingly.",
-  "Not today, champ.",
-  "Bold move. Rejected.",
-  "Nope-a-tron 3000 says no.",
-  "Halt, procrastinator!",
+// What Hoot says (message names). The page already names the site and the reason, so these don't repeat them.
+const LINES = [
+  "line1",
+  "line2",
+  "line3",
+  "line4",
+  "line5",
+  "line6",
+  "line7",
+  "line8",
+  "line9",
+  "line10",
+  "line11",
+  "line12",
+  "line13",
+  "line14",
 ];
-
-const ROASTS = [
-  `${site} will still be there after you finish. Probably. Mostly.`,
-  `Your future self just sent a strongly worded email about ${site}.`,
-  `Hoot has reviewed your request to visit ${site}. Hoot is disappointed.`,
-  `Opening ${site} won't make that task do itself. We checked.`,
-  `Fun fact: nobody ever wrote "I wish I'd spent more time on ${site}" in their memoir.`,
-  `${site} misses you too. It's a toxic relationship. Walk away.`,
-  `You typed ${site} faster than you've typed anything useful today.`,
-  `Plot twist: the real ${site} was the focus we lost along the way.`,
-  `Somewhere, a deadline is quietly sharpening its knife.`,
-  `Your browser tried to open ${site}. Your browser has been grounded.`,
-];
-
-const IDEAS = [
-  "finish the thing you've been avoiding 👀",
-  "drink a glass of water 💧",
-  "do 10 push-ups. Yes, now. 💪",
-  "close 5 tabs you'll never read 🗂️",
-  "write down the next tiny step 📝",
-  "stand up and stretch for 60 seconds 🧘",
-  "reply to that one message 📨",
-  "take 5 deep breaths, then get back to it 🌬️",
-  "look out a window like a philosopher 🪟",
-  "start a 25-minute timer and go ⏲️",
-];
-
-const RUN_TAUNTS = ["Too slow!", "Nope 🙃", "Catch me!", "lol no", "Keep trying", "Never!", "So close…", "Get back to work"];
-
-function verdictFor(n) {
-  if (n <= 1) return "First offense. We'll let it slide. (We won't.)";
-  if (n <= 3) return "A pattern is emerging…";
-  if (n <= 6) return "Hoot is taking notes. 📓";
-  if (n <= 10) return "This is getting a bit embarrassing, honestly.";
-  if (n <= 20) return "At this point you should be paying rent here.";
-  return "Legendary commitment to distraction. Truly unmatched. 🏆";
+/** From the second try on, Hoot comments on how often you tried. */
+function lineFor(n) {
+  if (n <= 1) return t(pick(LINES));
+  if (n <= 3) return t("again1");
+  if (n <= 6) return t("again2");
+  if (n <= 10) return t("again3");
+  if (n <= 20) return t("again4");
+  return t("again5");
 }
 
+/** Count this try. The total for today is always kept; the history only while Insights is on. */
 async function bumpCounter() {
   const key = todayKey();
-  const { stats = {} } = await chrome.storage.local.get("stats");
-  // keep only today's stats to avoid unbounded growth
+  const { stats = {}, tries, insights } = await chrome.storage.local.get(["stats", "tries", "insights"]);
   const today = stats[key] || {};
   today[site] = (today[site] || 0) + 1;
-  await chrome.storage.local.set({ stats: { [key]: today } });
+  await chrome.storage.local.set({ stats: { [key]: today }, ...(insights?.on && target ? { tries: addTry(tries, site) } : {}) });
   return today[site];
+}
+
+function siteIcon() {
+  if (PRESET_ICON[target.domain]) return PRESET_ICON[target.domain];
+  const u = new URL(chrome.runtime.getURL("/_favicon/"));
+  u.searchParams.set("pageUrl", `https://${target.domain}`);
+  u.searchParams.set("size", "32");
+  return u.toString();
 }
 
 async function init() {
   $("site").textContent = site;
-  $("headline").textContent = pick(HEADLINES);
-  $("roast").textContent = pick(ROASTS);
-  $("idea").textContent = pick(IDEAS);
-
+  if (target) $("site-icon").src = siteIcon(); else $("site-icon").hidden = true;
   let n = 1;
   try { n = await bumpCounter(); } catch (e) { console.warn(e); }
-  $("count").textContent = n;
-  $("count-label").firstChild.textContent = `attempt${n === 1 ? "" : "s"} today on `;
-  $("verdict").textContent = verdictFor(n);
+  $("count").textContent = tn("triesToday", n);
+  $("roast").textContent = lineFor(n);
+  if (target) await initCharts(target, site); else $("offer").hidden = true;
+  await explain();
+  document.body.dataset.ready = "1";
 }
 
 // --- buttons ---
@@ -84,44 +75,15 @@ $("back").addEventListener("click", () => {
   chrome.tabs.getCurrent((tab) => tab && chrome.tabs.update(tab.id, { url: "chrome://newtab/" }));
 });
 
-$("reroll").addEventListener("click", () => {
-  let next;
-  do next = pick(IDEAS); while (next === $("idea").textContent && IDEAS.length > 1);
-  $("idea").textContent = next;
-});
-
 $("guard").addEventListener("click", () => {
-  const g = $("guard");
+  const g = $("guard"), before = $("roast").textContent;
   g.classList.remove("shake");
   void g.offsetWidth; // restart animation
   g.classList.add("shake");
-  $("roast").textContent = pick(ROASTS);
+  $("roast").textContent = pick(LINES.map((l) => t(l)).filter((l) => l !== before));
 });
 
-// The "Unblock" button runs away from the cursor.
-const runaway = $("unblock");
-function flee() {
-  const r = runaway.getBoundingClientRect();
-  if (!runaway.classList.contains("fleeing")) {
-    // Move to <body>: the card's backdrop-filter would make position:fixed
-    // relative to the card instead of the window, letting it escape off-screen.
-    document.body.appendChild(runaway);
-    runaway.style.left = r.left + "px";
-    runaway.style.top = r.top + "px";
-    runaway.classList.add("fleeing");
-  }
-  const pad = 20;
-  const maxX = window.innerWidth - r.width - pad;
-  const maxY = window.innerHeight - r.height - pad;
-  runaway.style.left = pad + Math.random() * maxX + "px";
-  runaway.style.top = pad + Math.random() * maxY + "px";
-  runaway.textContent = pick(RUN_TAUNTS);
-}
-runaway.addEventListener("mouseenter", flee);
-runaway.addEventListener("focus", flee);
-runaway.addEventListener("click", (e) => { e.preventDefault(); flee(); });
-
-// --- why it's blocked: a focus session or a used-up daily limit get their own line ---
+// --- why it's blocked ---
 // Where the tab was when it got blocked; it goes back there by itself when a focus session ends.
 const cameFrom = (() => {
   try {
@@ -140,25 +102,53 @@ async function rulesLifted() {
 
 let inFocus = false; // this page was shown during a focus session
 let returning = false;
-const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+const clock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+
+/** "18:00", or with the day when it is more than a day away. Midnight belongs to the day that ends. */
+function untilText(end, now) {
+  const time = timeText(end) === "00:00" ? "" : timeText(end);
+  if (end - now <= 86400000) return time ? t("until", time) : t("untilMidnight");
+  return time ? t("until", `${dayName(end.getDay())} ${time}`) : t("untilDayEnd", dayName((end.getDay() + 6) % 7));
+}
+
+/** Headline, progress bar and facts for the reason this site is blocked. */
+function showReason({ title, part = null, label = "", fact = "", side = "", exit = "" }) {
+  set("headline", title);
+  set("fact", fact);
+  set("side", side);
+  $("side").hidden = !side;
+  $("meter").hidden = part === null;
+  if (part !== null) {
+    $("meter").firstElementChild.style.width = `${Math.max(0, Math.min(100, part * 100))}%`;
+    $("meter").setAttribute("aria-label", label);
+  }
+  $("focus-exit").hidden = !exit;
+  set("focus-exit", exit);
+  $("facts").hidden = !fact && !side && !exit;
+  $("status").hidden = part === null && $("facts").hidden;
+}
+
 async function explain() {
-  const st = await loadState();
-  const note = $("note"), text = $("note-text"), exit = $("focus-exit");
-  const entry = st.sites.find((s) => siteKey(s) === site);
-  text.textContent = "";
-  exit.hidden = true;
-  if (focusActive(st.focus)) {
+  const st = await loadState(), now = new Date();
+  const why = blockReason(site, st, now);
+  if (why?.kind === "focus") {
     inFocus = true;
-    const leaving = !!st.focus.exitAt;
-    const min = Math.ceil((st.focus.until - Date.now()) / 60000);
-    text.textContent = leaving ? `🎯 Focus session ending in ${mmss(focusEnd(st.focus) - Date.now())}. Changed your mind?`
-      : `🎯 Focus session: ${min} minute${min === 1 ? "" : "s"} to go.`;
-    exit.hidden = false;
-    exit.textContent = leaving ? "Keep focusing" : "End session early";
-    exit.classList.toggle("stay", leaving);
+    const { start, until, exitAt } = st.focus;
+    if (exitAt) {
+      showReason({ title: t("endingIn", clock(focusEnd(st.focus) - now)), fact: t("changedMind"), exit: t("focusKeep") });
+    } else {
+      // Sessions started before 1.4.1 have no start time, so they show no bar.
+      const min = start ? Math.round((until - start) / 60000) : 0;
+      showReason({
+        title: t("leftToFocus", clock(until - now)), part: start ? (now - start) / (until - start) : null,
+        label: t("focusProgress"), fact: min ? t("minSession", min) : t("focusSession"), exit: t("focusEndEarly"),
+      });
+    }
+    $("focus-exit").classList.toggle("stay", !!exitAt);
   } else if (inFocus && cameFrom && !findBlock(cameFrom, st)) {
     // The session ended while this page was open and nothing else blocks the site: go back to it.
-    text.textContent = `🎯 Focus session done. Nicely held. Opening ${site}...`;
+    showReason({ title: t("focusDone"), fact: t("opening", site) });
     if (!returning && !spinning) {
       returning = true;
       for (let k = 0; k < 25 && !(await rulesLifted()); k++) await sleep(200);
@@ -166,9 +156,16 @@ async function explain() {
     }
   } else {
     inFocus = false;
-    if (entry?.limit) text.textContent = `⏳ Today's ${entry.limit === 1 ? "minute" : `${entry.limit} minutes`} on ${site} ${entry.limit === 1 ? "is" : "are"} used up. Fresh minutes at midnight.`;
+    const end = why?.kind === "schedule" ? scheduleEnd(why.entry, now) : null;
+    if (why?.kind === "limit") {
+      const open = timeText(limitEnd(why.entry, now));
+      showReason({ title: t("limitReached"), part: 1, label: t("limitUp"), fact: tn("limitUsedOf", why.entry.limit, why.entry.limit, why.entry.limit), side: open === "00:00" ? t("resetsMidnight") : t("opensAt", open) });
+    } else if (end) {
+      showReason({ title: untilText(end, now), fact: describeSchedule(why.entry.schedule) });
+    } else {
+      showReason({ title: why ? t("youBlocked") : t("isBlocked") });
+    }
   }
-  note.hidden = !text.textContent;
 }
 // Ending early is allowed, but slow: the session stops after a wait, and one click calls it off.
 $("focus-exit").addEventListener("click", async () => {
@@ -181,15 +178,6 @@ $("focus-exit").addEventListener("click", async () => {
 chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && (changes.focus || changes.sites)) explain(); });
 setInterval(explain, 1000);
 
-// --- clock ---
-function tick() {
-  const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  $("clock").textContent = `It's ${t}. A perfectly good time to focus.`;
-}
-tick();
-setInterval(tick, 15000);
-
-init();
 
 // Hoot leans toward the cursor
 addEventListener("pointermove", (e) => {
@@ -209,19 +197,19 @@ const CUTSCENE_MAX_MS = 15000; // the cutscene is ~5 s; never wait longer than t
 // A pass covers every domain of the same site (x.com + twitter.com, all Amazon stores...).
 const PASS_DOMAINS = PRESET_GROUPS.flatMap((g) => g.items).find((p) => p.domains.includes(site))?.domains || [site];
 const SLICES = [
-  { label: "5 MIN PASS", icon: "🔓", deg: 18, c: ["#ffd36b", "#f0a020"], win: true },
-  { label: "Back to work", icon: "😤", deg: 49.7, c: ["#7c5cff", "#4b2fd0"], msg: "Back to work. The wheel has spoken.", leave: true },
-  { label: "10 push-ups", icon: "💪", deg: 49.7, c: ["#ff5c8a", "#c2245a"], msg: "10 push-ups. Hoot is counting." },
-  { label: "Drink water", icon: "💧", deg: 49.7, c: ["#5a3fd0", "#2e1d8a"], msg: "Drink a glass of water. Then work." },
-  { label: "Spin again", icon: "🔁", deg: 49.7, c: ["#e0457a", "#9c1c48"], msg: "Spin again! Hoot is feeling generous.", again: true },
-  { label: "Hoot says no", icon: "🦉", deg: 49.7, c: ["#8a6cff", "#5a3fd0"], msg: "Hoot says no. Hoot always says no." },
-  { label: "Next tiny step", icon: "📝", deg: 49.7, c: ["#d9467a", "#8e1f47"], msg: "Write down the next tiny step. Then do it." },
-  { label: "Nothing", icon: "🫠", deg: 43.8, c: ["#3a2f6b", "#1f1840"], msg: "You won... absolutely nothing. Congrats." },
+  { label: "slicePass", icon: "🔓", deg: 18, c: ["#ffd36b", "#f0a020"], win: true },
+  { label: "sliceWork", icon: "😤", deg: 49.7, c: ["#7c5cff", "#4b2fd0"], msg: "wheelMsgWork", leave: true },
+  { label: "slicePush", icon: "💪", deg: 49.7, c: ["#ff5c8a", "#c2245a"], msg: "wheelMsgPush" },
+  { label: "sliceWater", icon: "💧", deg: 49.7, c: ["#5a3fd0", "#2e1d8a"], msg: "wheelMsgWater" },
+  { label: "sliceAgain", icon: "🔁", deg: 49.7, c: ["#e0457a", "#9c1c48"], msg: "wheelMsgAgain", again: true },
+  { label: "sliceNo", icon: "🦉", deg: 49.7, c: ["#8a6cff", "#5a3fd0"], msg: "wheelMsgNo" },
+  { label: "sliceStep", icon: "📝", deg: 49.7, c: ["#d9467a", "#8e1f47"], msg: "wheelMsgStep" },
+  { label: "sliceNothing", icon: "🫠", deg: 43.8, c: ["#3a2f6b", "#1f1840"], msg: "wheelMsgNothing" },
 ];
 
 // The pass slice stays thin, but the wheel is tilted in the user's favour:
-// chance to land on it is 50% on the first spin of the day on this site, then 25%.
-const passOdds = (spinsDone) => (spinsDone === 0 ? 0.5 : 0.25);
+// the first spin of the day on this site always wins, later ones win 25% of the time.
+const passOdds = (spinsDone) => (spinsDone === 0 ? 1 : 0.25);
 async function spinsToday() {
   const { spinDay = {} } = await chrome.storage.local.get("spinDay");
   return spinDay.key === todayKey() ? spinDay.counts[site] || 0 : 0;
@@ -233,6 +221,13 @@ async function countSpin() {
   await chrome.storage.local.set({ spinDay: day });
 }
 
+// "WHEEL {of} FREEDOM": the part in braces is the small one.
+$("wheel-title").replaceChildren(...t("wheelTitle").split(/[{}]/).map((part, i) => {
+  if (i % 2 === 0) return part;
+  const small = document.createElement("span");
+  small.textContent = part;
+  return small;
+}));
 const wheel = $("wheel"), result = $("wheel-result"), spinBtn = $("wheel-spin"), flapper = $("flapper");
 let rotation = 0, spinning = false, freeSpin = false, audio;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -247,7 +242,7 @@ function drawWheel() {
     body += `<path class="slice" data-i="${i}" d="M0 0 L${x1} ${y1} A100 100 0 0 1 ${x2} ${y2} Z" fill="url(#sg${i})" stroke="#ffd36b" stroke-opacity=".55" stroke-width=".8"/>`;
     const flip = mid > 180 ? 90 : -90, [ix, iy] = pt(mid, 88), [tx, ty] = pt(mid, 51);
     body += `<text class="ico" x="${ix}" y="${iy}" transform="rotate(${mid} ${ix} ${iy})">${s.icon}</text>`;
-    body += `<text class="lbl${s.win ? " jackpot" : ""}" x="${tx}" y="${ty}" transform="rotate(${mid + flip} ${tx} ${ty})">${s.label}</text>`;
+    body += `<text class="lbl${s.win ? " jackpot" : ""}" x="${tx}" y="${ty}" transform="rotate(${mid + flip} ${tx} ${ty})"></text>`;
     const [px, py] = pt(a, 96);
     pegs += `<circle cx="${px}" cy="${py}" r="2.6" fill="url(#gold)" stroke="#5a3a00" stroke-width=".4"/>`;
     a += s.deg;
@@ -260,6 +255,7 @@ function drawWheel() {
     <g class="bulbs">${bulbs}</g>
     <g id="rotor">${body}${pegs}<circle r="101" fill="none" stroke="url(#gold)" stroke-width="3"/></g>
     <circle r="22" fill="url(#gold)"/><circle r="18" fill="#1b0f2e"/>`;
+  wheel.querySelectorAll(".lbl").forEach((label, i) => { label.textContent = t(SLICES[i].label); });
 }
 
 // --- tiny synth (no sound files) ---
@@ -291,7 +287,7 @@ async function openWheel() {
   }
   const left = await cooldownLeft();
   spinBtn.disabled = left > 0;
-  result.textContent = left > 0 ? `Hoot confiscated the wheel. Back in ${Math.ceil(left / 60000)} min. 🔒` : "Feeling lucky?";
+  result.textContent = left > 0 ? t("wheelWait", Math.ceil(left / 60000)) : t("wheelReady");
 }
 
 function setRotor(deg) { $("rotor").setAttribute("transform", `rotate(${deg})`); }
@@ -302,7 +298,7 @@ async function spin() {
   $("wheel-modal").classList.add("spinning");
   $("laugh").classList.remove("pop");
   wheel.querySelectorAll(".slice.hit").forEach((s) => s.classList.remove("hit"));
-  result.textContent = "Spinning… 🤞";
+  result.textContent = t("wheelSpinning");
   if (!freeSpin) {
     const { spins = {} } = await chrome.storage.local.get("spins");
     spins[site] = Date.now();
@@ -344,11 +340,11 @@ function land(angle) {
   const i = SLICES.findIndex((x) => (a += x.deg) > angle), s = SLICES[i < 0 ? SLICES.length - 1 : i];
   wheel.querySelector(`.slice[data-i="${SLICES.indexOf(s)}"]`).classList.add("hit");
   if (s.win) return jackpot();
-  result.textContent = `${s.icon} ${s.msg}`;
+  result.textContent = `${s.icon} ${t(s.msg)}`;
   wahwah();
   $("laugh").classList.add("pop");
-  if (s.again) { freeSpin = true; spinBtn.disabled = false; spinBtn.textContent = "SPIN AGAIN"; }
-  else spinBtn.textContent = "SPIN";
+  if (s.again) { freeSpin = true; spinBtn.disabled = false; spinBtn.textContent = t("spinAgainBtn"); }
+  else spinBtn.textContent = t("spinBtn");
   if (s.leave) setTimeout(() => $("back").click(), 2200);
 }
 
@@ -356,13 +352,12 @@ function land(angle) {
 async function jackpot() {
   fanfare();
   $("wheel-modal").classList.add("jackpot");
-  result.textContent = "🎰 JACKPOT! 5 MIN PASS?!";
-  rain(["🎉", "💰", "✨", "🎰", "🪙"]);
+  result.textContent = t("wheelJackpot");
   await sleep(1800);
   wheel.parentElement.hidden = true;
   spinBtn.hidden = true;
   const v = $("cutscene"); v.hidden = false; v.currentTime = 0;
-  result.textContent = "Lucky the fox has entered the chat… 🦊";
+  result.textContent = t("wheelLucky");
   // A cutscene that fails to load, refuses to play or stalls must never swallow
   // the pass that was just won: skip it and carry on.
   const finished = new Promise((r) => ["ended", "error"].forEach((ev) => v.addEventListener(ev, r, { once: true })));
@@ -371,28 +366,13 @@ async function jackpot() {
   const until = Date.now() + PASS_MINUTES * 60000;
   for (const d of PASS_DOMAINS) passes[d] = until;
   await chrome.storage.local.set({ passes });
-  for (let n = 3; n > 0; n--) {
-    result.textContent = `Lucky has Hoot in a net. ${PASS_MINUTES} minutes on ${site}. Opening in ${n}… ⏳`;
-    await sleep(1000);
-  }
+  result.textContent = tn("wheelWon", PASS_MINUTES, PASS_MINUTES, site);
   for (let k = 0; k < 15 && !(await rulesLifted()); k++) await sleep(200); // wait until the background has lifted the block
   location.href = cameFrom;
 }
 
-function rain(chars) {
-  for (let k = 0; k < 80; k++) {
-    const e = document.createElement("span");
-    e.textContent = pick(chars);
-    e.style.left = Math.random() * 100 + "vw";
-    e.style.animationDuration = 2 + Math.random() * 2.5 + "s";
-    e.style.animationDelay = Math.random() * 0.8 + "s";
-    $("confetti").appendChild(e);
-    setTimeout(() => e.remove(), 6000);
-  }
-}
-
 if (!target) $("wheel-open").hidden = true;
-explain();
+init();
 $("wheel-open").addEventListener("click", openWheel);
 $("wheel-close").addEventListener("click", () => { if (!spinning) $("wheel-modal").hidden = true; });
 spinBtn.addEventListener("click", spin);

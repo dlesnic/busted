@@ -1,0 +1,11 @@
+/* The lock bar, in the popup and on the Settings page. */
+.lock-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(124, 92, 255, 0.45); border-radius: 12px; background: rgba(124, 92, 255, 0.12); }
+.lock-bar[hidden] { display: none; }
+.lock-bar button { min-height: 32px; padding: 4px 12px; border: 1px solid rgba(185, 169, 255, 0.5); border-radius: 8px; color: #e4dcff; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+.lock-bar button:hover { background: rgba(124, 92, 255, 0.25); }
+.lock-text { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lock-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.lock-hint { width: 100%; margin: 0; color: inherit; font-size: 13px; }
+.lock-code, .lock-input { direction: ltr; }
+.lock-code { width: 100%; padding: 8px; border-radius: 8px; color: #fff; background: rgba(0, 0, 0, 0.35); font: 600 14px ui-monospace, Menlo, Consolas, monospace; text-align: center; user-select: none; }
+.lock-input { flex: 1 1 100%; min-width: 0; padding: 8px; border: 1px solid #596079; border-radius: 8px; color: inherit; background: rgba(0, 0, 0, 0.2); font: 14px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="settingsPage">Busted Settings</title>
+  <link rel="icon" href="/icons/icon32.png" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="/lib/lock.css" />
+</head>
+<body>
+  <main>
+    <header><img src="/icons/icon128.png" alt="" />Busted <span data-i18n="settings">Settings</span></header>
+
+    <section>
+      <label id="ins-label" class="row">
+        <span><b data-i18n="insights">Insights</b><small data-i18n="setIns">Shows where your time goes, and the charts on the blocked page.</small></span>
+        <input id="ins-switch" type="checkbox" role="switch" />
+      </label>
+      <p data-i18n="setInsText">While it's on, Busted saves the names of the sites you visit, when, how long and how often you use them, and your tries to open blocked sites. It never saves full addresses, page titles or searches.</p>
+      <p data-i18n="setInsText2">All of it stays in this browser and is deleted after 90 days. Nothing is sent to us or anyone else.</p>
+    </section>
+
+    <section class="row">
+      <span><b data-i18n="setData">Insights data</b><small data-i18n="setDataText">Deletes all saved days and tries. Your block list stays.</small></span>
+      <button data-i18n="deleteAll" id="wipe" type="button">Delete all data</button>
+    </section>
+
+    <section>
+      <div class="row">
+        <span><b data-i18n="lock">Lock</b><small data-i18n="lockText">Makes it harder to pause, change or remove a block on impulse.</small></span>
+        <select id="lock-mode" aria-label="Lock" data-i18n-label="lock">
+          <option data-i18n="off" value="off">Off</option>
+          <option data-i18n="lockModeWait" value="wait">Wait first</option>
+          <option data-i18n="lockModeCode" value="code">Type a random code</option>
+        </select>
+      </div>
+      <label class="row wait" id="lock-wait" hidden>
+        <span data-i18n="lockHowLong">How long to wait</span>
+        <select id="lock-minutes"><option data-i18n="wait1" value="1">1 minute</option><option data-i18n="wait5" value="5">5 minutes</option><option data-i18n="wait15" value="15">15 minutes</option></select>
+      </label>
+      <div id="lock-bar" class="lock-bar" hidden></div>
+      <p data-i18n="lockMore">After you unlock it, you have 5 minutes to make changes. You can always add sites or resume paused ones. There is no password to forget. The lock can't stop Busted from being removed from Chrome.</p>
+    </section>
+
+    <section>
+      <div class="row">
+        <span><b data-i18n="backup">Backup</b><small data-i18n="backupText">Your block list and settings in a file. Your activity and the lock are not included.</small></span>
+        <span class="buttons">
+          <button data-i18n="save" id="backup-save" class="plain" type="button">Save</button>
+          <button data-i18n="load" id="backup-load" class="plain" type="button">Load</button>
+        </span>
+      </div>
+      <input id="backup-file" type="file" accept=".json,application/json" hidden />
+      <div id="backup-box" hidden>
+        <p id="backup-msg" role="status"></p>
+        <span class="buttons">
+          <button data-i18n="replace" id="backup-go" type="button">Replace</button>
+          <button data-i18n="cancel" id="backup-no" class="plain" type="button">Cancel</button>
+        </span>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="settings.js"></script>
+</body>
+</html>

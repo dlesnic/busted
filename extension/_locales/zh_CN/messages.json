@@ -1,0 +1,941 @@
+{
+  "locale": {
+    "message": "zh-CN"
+  },
+  "extName": {
+    "message": "Busted: Website Blocker & Focus Mode"
+  },
+  "extDescription": {
+    "message": "网站屏蔽与上网时间统计工具。可按时段或每日限时屏蔽网站，还能屏蔽 YouTube Shorts。免费，保护隐私。"
+  },
+  "days3": {
+    "message": "周日,周一,周二,周三,周四,周五,周六"
+  },
+  "days2": {
+    "message": "日,一,二,三,四,五,六"
+  },
+  "dayAlways": {
+    "message": "始终"
+  },
+  "dayEvery": {
+    "message": "每天"
+  },
+  "dayWeekdays": {
+    "message": "工作日"
+  },
+  "dayWeekends": {
+    "message": "周末"
+  },
+  "dayNone": {
+    "message": "未选择星期"
+  },
+  "dayAllDay": {
+    "message": "全天"
+  },
+  "schedule": {
+    "message": "$1 $2"
+  },
+  "durMin": {
+    "message": "$1 分钟"
+  },
+  "durLess": {
+    "message": "<1 分钟"
+  },
+  "durHour": {
+    "message": "$1 小时"
+  },
+  "durHourMin": {
+    "message": "$1 小时 $2 分"
+  },
+  "kindWork": {
+    "message": "工作"
+  },
+  "kindDistraction": {
+    "message": "分心"
+  },
+  "kindNeutral": {
+    "message": "其他"
+  },
+  "groupPopular": {
+    "message": "热门"
+  },
+  "groupSocial": {
+    "message": "社交与聊天"
+  },
+  "groupVideo": {
+    "message": "视频与流媒体"
+  },
+  "groupNews": {
+    "message": "新闻"
+  },
+  "groupShopping": {
+    "message": "购物"
+  },
+  "groupGames": {
+    "message": "游戏"
+  },
+  "backupWrong": {
+    "message": "这不是 Busted 的备份文件。"
+  },
+  "backupNewer": {
+    "message": "此备份来自更新版本的 Busted，请先更新 Busted。"
+  },
+  "backupBadSite": {
+    "message": "备份中有 Busted 无法识别的网站，因此未做任何更改。"
+  },
+  "moodCalm1": {
+    "message": "没什么好看的。"
+  },
+  "moodCalm2": {
+    "message": "有点可疑。"
+  },
+  "moodWatching1": {
+    "message": "我盯着呢。"
+  },
+  "moodWatching2": {
+    "message": "继续。悠着点。"
+  },
+  "moodAnnoyed1": {
+    "message": "这么久？认真的？"
+  },
+  "moodAnnoyed2": {
+    "message": "关掉一两个标签页吧。"
+  },
+  "moodFurious1": {
+    "message": "够了。"
+  },
+  "moodFurious2": {
+    "message": "关掉网页，出门走走。"
+  },
+  "cardEmpty": {
+    "message": "数据还不够"
+  },
+  "cardEmptyText": {
+    "message": "照常上网就好。使用约 10 分钟后，就能看到第一批数据。"
+  },
+  "cardMore": {
+    "message": "分心时间变多了"
+  },
+  "cardMoreText": {
+    "message": "分心网站的用时比上一周期多了 $1：现在是 $2，之前是 $3。"
+  },
+  "cardLess": {
+    "message": "分心时间变少了"
+  },
+  "cardLessText": {
+    "message": "分心网站的用时比上一周期少了 $1：现在是 $2，之前是 $3。"
+  },
+  "cardTop": {
+    "message": "$1 最让你分心"
+  },
+  "cardTopText": {
+    "message": "$1 平均每天占用 $2，这段时间共 $3。"
+  },
+  "cardPeak": {
+    "message": "你的走神时段"
+  },
+  "cardPeakText": {
+    "message": "分心主要集中在 $1 至 $2，占分心总时长的 $3。"
+  },
+  "cardOpens": {
+    "message": "随手打开，已成习惯"
+  },
+  "cardOpensText_other": {
+    "message": "你打开 $1 共 $2 次，每天约 $3 次。"
+  },
+  "cardWork": {
+    "message": "大部分时间在工作"
+  },
+  "cardWorkText": {
+    "message": "工作网站用时 $1，占浏览时长的 $2。"
+  },
+  "suggCheck": {
+    "message": "总忍不住看一眼"
+  },
+  "suggCheckText_other": {
+    "message": "你每天打开 $1 约 $2 次，每次 $3。每次都不长，加起来每天却有 $4。"
+  },
+  "suggHours": {
+    "message": "多在 $1"
+  },
+  "suggHoursText": {
+    "message": "$1 每天占用 $2，其中 $3 集中在 $4 至 $5。"
+  },
+  "perDay": {
+    "message": "每天 $1"
+  },
+  "suggSpreadText": {
+    "message": "$1 每天占用 $2，分散在全天各个时段。"
+  },
+  "lockType": {
+    "message": "输入下面的随机码即可修改："
+  },
+  "lockCode": {
+    "message": "随机码"
+  },
+  "lockUnlock": {
+    "message": "解锁"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "lockWrong": {
+    "message": "输入有误，请重试："
+  },
+  "lockLocked": {
+    "message": "你的名单已锁定"
+  },
+  "lockWithCode": {
+    "message": "输入随机码解锁"
+  },
+  "lockNow": {
+    "message": "立即锁定"
+  },
+  "lockWait": {
+    "message": "解锁（需等 $1 分钟）"
+  },
+  "lockOpensIn": {
+    "message": "$1 后解锁"
+  },
+  "lockOpenFor": {
+    "message": "已解锁，剩余 $1"
+  },
+  "insightsOff": {
+    "message": "使用统计未开启"
+  },
+  "todayTime": {
+    "message": "今天：浏览 $1，其中分心 $2"
+  },
+  "errDomain": {
+    "message": "这看起来不是有效的网址，试试“$1”。"
+  },
+  "errOnList": {
+    "message": "$1 已在名单中。"
+  },
+  "sumFocusAll": {
+    "message": "专注模式：所有网站已屏蔽"
+  },
+  "sumBlocked_other": {
+    "message": "当前已屏蔽 $1/$2 个网站"
+  },
+  "sumNone": {
+    "message": "一个都没屏蔽，胆子不小。"
+  },
+  "errFocusRemove": {
+    "message": "专注期间，名单上的网站一个都不能移除。"
+  },
+  "errLockRemove": {
+    "message": "你的名单已锁定。请先在下方解锁，再移除网站。"
+  },
+  "unblockSites": {
+    "message": "取消屏蔽 $1"
+  },
+  "blockSites": {
+    "message": "屏蔽 $1"
+  },
+  "less": {
+    "message": "收起 ▴"
+  },
+  "more": {
+    "message": "更多 ▾"
+  },
+  "focusBtn": {
+    "message": "🎯 专注"
+  },
+  "focusAllUntil": {
+    "message": "所有网站已屏蔽至 $1。"
+  },
+  "focusListUntil": {
+    "message": "整个名单已屏蔽至 $1。"
+  },
+  "focusEnding": {
+    "message": "$1 后结束。改主意了？"
+  },
+  "focusKeep": {
+    "message": "继续专注"
+  },
+  "focusEndEarly": {
+    "message": "提前结束"
+  },
+  "focusConfirm_other": {
+    "message": "要专注 $1 分钟吗？"
+  },
+  "focusWhatExcept": {
+    "message": "所有网站将屏蔽至 $1，以下除外：$2。"
+  },
+  "focusWhatAll": {
+    "message": "所有网站将屏蔽至 $1。你没有允许任何网站，所以什么网站都打不开。"
+  },
+  "focusWhatList": {
+    "message": "整个名单将屏蔽至 $1，包括已暂停和不在屏蔽时段内的网站。"
+  },
+  "allowStop": {
+    "message": "不再允许 $1"
+  },
+  "focusStartMin": {
+    "message": "开始专注 $1 分钟"
+  },
+  "focusEmpty": {
+    "message": "你的名单是空的。请先添加网站，或选择屏蔽所有网站。"
+  },
+  "focusHint": {
+    "message": "不能暂停，也不能修改。提前结束需等待 $1 秒。"
+  },
+  "pillFocus": {
+    "message": "专注中"
+  },
+  "pillPaused": {
+    "message": "已暂停"
+  },
+  "pillPass": {
+    "message": "通行证"
+  },
+  "pillBlocked": {
+    "message": "已屏蔽"
+  },
+  "pillOffHours": {
+    "message": "时段外"
+  },
+  "pillOpen": {
+    "message": "可访问"
+  },
+  "limitHours": {
+    "message": "$1 分钟，$2"
+  },
+  "limitLeft": {
+    "message": "今天还剩 $1/$2 分钟"
+  },
+  "limitUsed_other": {
+    "message": "$1 分钟已用完，明天恢复访问"
+  },
+  "limitUsedUntil_other": {
+    "message": "$1 分钟已用完，$2 恢复访问"
+  },
+  "hoursRemove": {
+    "message": "移除此时段"
+  },
+  "errTab": {
+    "message": "当前标签页不是普通网站。"
+  },
+  "loading": {
+    "message": "加载中…"
+  },
+  "min25": {
+    "message": "25 分钟"
+  },
+  "min50": {
+    "message": "50 分钟"
+  },
+  "focusList": {
+    "message": "只屏蔽名单"
+  },
+  "focusAll": {
+    "message": "屏蔽所有网站"
+  },
+  "allowHint": {
+    "message": "屏蔽所有网站，以下除外："
+  },
+  "allow": {
+    "message": "允许"
+  },
+  "focusStart": {
+    "message": "开始专注"
+  },
+  "focusHint60": {
+    "message": "不能暂停，也不能修改。提前结束需等待 60 秒。"
+  },
+  "focusWarn": {
+    "message": "专注期间不能暂停，也不能修改。提前结束需等待 60 秒。"
+  },
+  "goBack": {
+    "message": "返回"
+  },
+  "focusGo": {
+    "message": "就这么定了"
+  },
+  "block": {
+    "message": "屏蔽"
+  },
+  "blockCurrent": {
+    "message": "＋ 屏蔽当前网站"
+  },
+  "quickAdd": {
+    "message": "快速添加"
+  },
+  "emptyTitle": {
+    "message": "还没有网站被拉黑。"
+  },
+  "emptyText": {
+    "message": "在上面添加你的头号死敌吧。"
+  },
+  "insOffer": {
+    "message": "📊 看看时间都去哪儿了。数据只保存在此浏览器中。"
+  },
+  "turnOn": {
+    "message": "开启"
+  },
+  "insights": {
+    "message": "使用统计"
+  },
+  "rateText": {
+    "message": "Hoot 对你评头论足好一阵子了。要不要也评评它？"
+  },
+  "rateGo": {
+    "message": "评价 Busted"
+  },
+  "rateNo": {
+    "message": "不用了"
+  },
+  "modeSchedule": {
+    "message": "屏蔽时段"
+  },
+  "modeLimit": {
+    "message": "每日限时"
+  },
+  "minADay": {
+    "message": "分钟/天"
+  },
+  "inHours": {
+    "message": "仅在指定时段内生效"
+  },
+  "limitHint": {
+    "message": "时间用完后，网站会被屏蔽到午夜；如果指定时段在午夜前结束，则屏蔽到时段结束。只有网站显示在你眼前时才计时。"
+  },
+  "hoursHint": {
+    "message": "在这些时段之外，网站可正常访问，也不计时。"
+  },
+  "from": {
+    "message": "从"
+  },
+  "to": {
+    "message": "到"
+  },
+  "hoursAdd": {
+    "message": "+ 添加时段"
+  },
+  "schedHint": {
+    "message": "开始和结束时间相同 = 全天。结束早于开始 = 跨夜。"
+  },
+  "focusSession": {
+    "message": "专注模式"
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "custom": {
+    "message": "自定义"
+  },
+  "minutesMax": {
+    "message": "分钟数（最多 180）"
+  },
+  "hideThis": {
+    "message": "不再显示"
+  },
+  "editTitle": {
+    "message": "屏蔽时段或每日限时"
+  },
+  "switchTitle": {
+    "message": "启用/暂停"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "ofYourTime": {
+    "message": "占总时长的 $1"
+  },
+  "insOffMood": {
+    "message": "使用统计未开启。"
+  },
+  "moodToday": {
+    "message": "今天分心 $1。$2"
+  },
+  "moodOff": {
+    "message": "我什么都看不见。暂时而已。"
+  },
+  "today": {
+    "message": "今天"
+  },
+  "longestDay": {
+    "message": "单日最长 $1"
+  },
+  "dayTitle": {
+    "message": "$1：工作 $2，分心 $3，其他 $4"
+  },
+  "hourTitle": {
+    "message": "$1 至 $2，$3"
+  },
+  "hoursNote": {
+    "message": "颜色越深，表示该小时内的分心时间越长。"
+  },
+  "hoursNone": {
+    "message": "这段时间没有分心记录。"
+  },
+  "onYourList": {
+    "message": "已在名单中：$1"
+  },
+  "actBlock": {
+    "message": "屏蔽"
+  },
+  "actLimit": {
+    "message": "每天限 $1 分钟"
+  },
+  "actHours": {
+    "message": "每天 $1 屏蔽"
+  },
+  "lockedFocus": {
+    "message": "专注期间不能修改"
+  },
+  "locked": {
+    "message": "名单已锁定"
+  },
+  "ruleLimit": {
+    "message": "每天限 $1 分钟"
+  },
+  "ruleHours": {
+    "message": "$1 屏蔽"
+  },
+  "whenMostly": {
+    "message": "多在 $1"
+  },
+  "whenSpread": {
+    "message": "分散在全天"
+  },
+  "kindTitle": {
+    "message": "这是哪类网站？"
+  },
+  "opens_other": {
+    "message": "打开 $1 次"
+  },
+  "sitesNone": {
+    "message": "这段时间还没有网站记录。"
+  },
+  "removeTitle": {
+    "message": "将 $1 移出屏蔽名单"
+  },
+  "blockTitle": {
+    "message": "始终屏蔽 $1"
+  },
+  "limitTitle": {
+    "message": "为 $1 设置每日限时"
+  },
+  "limit": {
+    "message": "限时"
+  },
+  "minPerDay": {
+    "message": "每天 $1 分钟"
+  },
+  "insightsPage": {
+    "message": "Busted 使用统计"
+  },
+  "todayCap": {
+    "message": "今天"
+  },
+  "days7": {
+    "message": "7 天"
+  },
+  "days30": {
+    "message": "30 天"
+  },
+  "offTitle": {
+    "message": "看看时间都去哪儿了"
+  },
+  "offText": {
+    "message": "Busted 可以简单记录你在各个网站上花的时间，并显示在这里：工作用了多久，分心用了多久，以及你通常什么时候走神。"
+  },
+  "offList1": {
+    "message": "数据只保存在此浏览器中，不会发送到任何地方。Busted 也没有账号系统。"
+  },
+  "offList2": {
+    "message": "只记录网站名称和你的访问时间，例如“youtube.com，21:05-21:40”。绝不记录完整网址、网页标题或搜索内容。"
+  },
+  "offList3": {
+    "message": "还会统计你尝试打开已屏蔽网站的次数。"
+  },
+  "offList4": {
+    "message": "你可以随时在设置中关闭此功能或删除所有数据。"
+  },
+  "turnOnInsights": {
+    "message": "开启使用统计"
+  },
+  "kpiTotal": {
+    "message": "浏览时长"
+  },
+  "distractions": {
+    "message": "分心"
+  },
+  "dayByDay": {
+    "message": "每日情况"
+  },
+  "whenTitle": {
+    "message": "什么时候容易分心"
+  },
+  "standsOut": {
+    "message": "值得留意"
+  },
+  "suggested": {
+    "message": "屏蔽建议"
+  },
+  "sites": {
+    "message": "网站"
+  },
+  "sitesText": {
+    "message": "查看每个网站的访问时段、时长和类型。类型由 Busted 推测，如果不对，改过来就行，统计数据会随之更新。"
+  },
+  "showAll": {
+    "message": "显示所有网站"
+  },
+  "insFoot": {
+    "message": "只保存在此浏览器中：网站名称、访问时间，以及你尝试打开已屏蔽网站的次数。超过 90 天的记录会被删除。你可以在设置中关闭使用统计或删除数据。"
+  },
+  "line1": {
+    "message": "想得美。"
+  },
+  "line2": {
+    "message": "门儿都没有。"
+  },
+  "line3": {
+    "message": "驳回。此致，敬礼。"
+  },
+  "line4": {
+    "message": "大侠，今天请回吧。"
+  },
+  "line5": {
+    "message": "胆子挺大。驳回。"
+  },
+  "line6": {
+    "message": "“没门 3000 型”自动回复：没门。"
+  },
+  "line7": {
+    "message": "站住！说的就是你，拖延症！"
+  },
+  "line8": {
+    "message": "你的浏览器被关禁闭了。"
+  },
+  "line9": {
+    "message": "Hoot 审阅了你的申请。Hoot 很失望。"
+  },
+  "line10": {
+    "message": "等你忙完，它还会在的。大概吧。"
+  },
+  "line11": {
+    "message": "未来的你刚刚发来一封措辞严厉的邮件。"
+  },
+  "line12": {
+    "message": "它也想你。可惜是段孽缘，快走吧。"
+  },
+  "line13": {
+    "message": "你今天干正事时，手速可没这么快。"
+  },
+  "line14": {
+    "message": "某个截止日期正躲在角落里，默默磨刀。"
+  },
+  "again1": {
+    "message": "我好像看出点规律了。"
+  },
+  "again2": {
+    "message": "Hoot 正在记录。"
+  },
+  "again3": {
+    "message": "说真的，场面有点尴尬了。"
+  },
+  "again4": {
+    "message": "来得这么勤，该交房租了。"
+  },
+  "again5": {
+    "message": "论分心，你的毅力堪称传奇，无人能敌。"
+  },
+  "triesToday_other": {
+    "message": "今天尝试了 $1 次"
+  },
+  "until": {
+    "message": "$1 前保持屏蔽"
+  },
+  "untilMidnight": {
+    "message": "屏蔽至午夜"
+  },
+  "untilDayEnd": {
+    "message": "屏蔽至$1结束"
+  },
+  "endingIn": {
+    "message": "$1 后结束"
+  },
+  "changedMind": {
+    "message": "改主意了？"
+  },
+  "leftToFocus": {
+    "message": "专注还剩 $1"
+  },
+  "focusProgress": {
+    "message": "专注进度"
+  },
+  "minSession": {
+    "message": "专注 $1 分钟"
+  },
+  "focusDone": {
+    "message": "专注完成"
+  },
+  "opening": {
+    "message": "正在打开 $1…"
+  },
+  "limitReached": {
+    "message": "已达到每日限时"
+  },
+  "limitUp": {
+    "message": "今天的时间已用完"
+  },
+  "limitUsedOf_other": {
+    "message": "已用 $1/$2 分钟"
+  },
+  "resetsMidnight": {
+    "message": "午夜重置"
+  },
+  "opensAt": {
+    "message": "$1 恢复访问"
+  },
+  "youBlocked": {
+    "message": "你屏蔽了这个网站"
+  },
+  "isBlocked": {
+    "message": "这个网站已被屏蔽"
+  },
+  "thisSite": {
+    "message": "这个网站"
+  },
+  "wheelWait": {
+    "message": "转盘被 Hoot 没收了，$1 分钟后归还。🔒"
+  },
+  "wheelReady": {
+    "message": "准备好开转了吗？"
+  },
+  "wheelSpinning": {
+    "message": "转啊转… 🤞"
+  },
+  "spinAgainBtn": {
+    "message": "再转一次"
+  },
+  "spinBtn": {
+    "message": "开转"
+  },
+  "wheelJackpot": {
+    "message": "🎰 哇塞！5 分钟通行证？！"
+  },
+  "wheelLucky": {
+    "message": "狐狸 Lucky 加入了群聊… 🦊"
+  },
+  "wheelWon_other": {
+    "message": "Lucky 用网兜住了 Hoot。$2 放行 $1 分钟。"
+  },
+  "slicePass": {
+    "message": "5 分钟通行证"
+  },
+  "sliceWork": {
+    "message": "回去干正事"
+  },
+  "wheelMsgWork": {
+    "message": "回去干正事。转盘说了算。"
+  },
+  "slicePush": {
+    "message": "10 个俯卧撑"
+  },
+  "wheelMsgPush": {
+    "message": "10 个俯卧撑。Hoot 数着呢。"
+  },
+  "sliceWater": {
+    "message": "喝杯水"
+  },
+  "wheelMsgWater": {
+    "message": "先喝杯水，再干正事。"
+  },
+  "sliceAgain": {
+    "message": "再转一次"
+  },
+  "wheelMsgAgain": {
+    "message": "再转一次！Hoot 难得大方。"
+  },
+  "sliceNo": {
+    "message": "Hoot 说不行"
+  },
+  "wheelMsgNo": {
+    "message": "Hoot 说不行。Hoot 永远说不行。"
+  },
+  "sliceStep": {
+    "message": "迈一小步"
+  },
+  "wheelMsgStep": {
+    "message": "写下接下来的一小步，然后动手去做。"
+  },
+  "sliceNothing": {
+    "message": "啥也没有"
+  },
+  "wheelMsgNothing": {
+    "message": "恭喜获得……一团空气。"
+  },
+  "wheelTitle": {
+    "message": "自由{之}轮"
+  },
+  "blockedPage": {
+    "message": "已被 Busted 屏蔽"
+  },
+  "backToWork": {
+    "message": "回去干正事"
+  },
+  "tryPass": {
+    "message": "争取 5 分钟通行证"
+  },
+  "tabTime": {
+    "message": "时长"
+  },
+  "tabTries": {
+    "message": "尝试"
+  },
+  "tabHours": {
+    "message": "时段"
+  },
+  "savedOnly": {
+    "message": "只保存在你的浏览器中"
+  },
+  "offerText": {
+    "message": "使用统计会显示你在网站上花的时间、使用的时段，以及尝试打开已屏蔽网站的次数。数据只保存在你的浏览器中，保留 90 天。"
+  },
+  "wheelText": {
+    "message": "转到其中一格，就能换来 5 分钟。猜猜那格有多大。"
+  },
+  "hootLabel": {
+    "message": "Hoot。点击换一句。"
+  },
+  "useLabel": {
+    "message": "你在这个网站的使用情况"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "wheelLabel": {
+    "message": "自由之轮"
+  },
+  "tries_other": {
+    "message": "$1 次尝试"
+  },
+  "triesNote": {
+    "message": "今天，最近 7 天共 $1 次"
+  },
+  "noDataYet": {
+    "message": "暂无数据"
+  },
+  "range": {
+    "message": "$1 至 $2"
+  },
+  "busiest": {
+    "message": "最近 7 天用得最多的 2 小时"
+  },
+  "last7": {
+    "message": "最近 7 天"
+  },
+  "last7Same": {
+    "message": "最近 7 天，与之前 7 天持平"
+  },
+  "last7Less": {
+    "message": "最近 7 天，比之前 7 天少 $1"
+  },
+  "last7More": {
+    "message": "最近 7 天，比之前 7 天多 $1"
+  },
+  "noData": {
+    "message": "无数据"
+  },
+  "showChart": {
+    "message": "显示图表"
+  },
+  "showNumbers": {
+    "message": "显示数值"
+  },
+  "allOfSite": {
+    "message": "$1 全站，$2"
+  },
+  "settingsPage": {
+    "message": "Busted 设置"
+  },
+  "setIns": {
+    "message": "显示你的时间花在了哪里，并在屏蔽页面上显示图表。"
+  },
+  "setInsText": {
+    "message": "开启后，Busted 会保存你访问的网站名称、访问的时间、时长和次数，以及你尝试打开已屏蔽网站的次数。绝不保存完整网址、网页标题或搜索内容。"
+  },
+  "setInsText2": {
+    "message": "以上数据都只保存在此浏览器中，并在 90 天后删除。任何数据都不会发送给我们或其他任何人。"
+  },
+  "setData": {
+    "message": "使用统计数据"
+  },
+  "setDataText": {
+    "message": "删除所有已保存的每日记录和尝试次数。你的屏蔽名单会保留。"
+  },
+  "deleteAll": {
+    "message": "删除所有数据"
+  },
+  "lock": {
+    "message": "锁定"
+  },
+  "lockText": {
+    "message": "一时冲动时，让你没那么容易暂停、修改或移除屏蔽。"
+  },
+  "off": {
+    "message": "关闭"
+  },
+  "lockModeWait": {
+    "message": "先等待"
+  },
+  "lockModeCode": {
+    "message": "输入随机码"
+  },
+  "lockHowLong": {
+    "message": "等待时长"
+  },
+  "wait1": {
+    "message": "1 分钟"
+  },
+  "wait5": {
+    "message": "5 分钟"
+  },
+  "wait15": {
+    "message": "15 分钟"
+  },
+  "lockMore": {
+    "message": "解锁后，你有 5 分钟时间进行修改。添加网站或恢复已暂停的屏蔽则随时可以。没有密码，不用担心忘记。锁定无法阻止你从 Chrome 中移除 Busted。"
+  },
+  "backup": {
+    "message": "备份"
+  },
+  "backupText": {
+    "message": "将你的屏蔽名单和设置保存到文件中，不包含使用记录和锁定设置。"
+  },
+  "save": {
+    "message": "导出"
+  },
+  "load": {
+    "message": "导入"
+  },
+  "replace": {
+    "message": "替换"
+  },
+  "deleteAgain": {
+    "message": "再次点击即可删除"
+  },
+  "deleted": {
+    "message": "已删除"
+  },
+  "backupLocked": {
+    "message": "请先解锁名单"
+  },
+  "backupFocus": {
+    "message": "专注期间无法操作"
+  },
+  "backupAsk": {
+    "message": "要替换你的名单吗？当前网站数：$1。文件中的网站数：$2。"
+  },
+  "backupDone_other": {
+    "message": "完成。你的名单现在有 $1 个网站。"
+  },
+  "domainHint": {
+    "message": "youtube.com 或 youtube.com/shorts"
+  }
+}

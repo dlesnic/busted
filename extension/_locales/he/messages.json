@@ -1,0 +1,1013 @@
+{
+  "locale": {
+    "message": "he"
+  },
+  "extName": {
+    "message": "Busted: Website Blocker & Focus Mode"
+  },
+  "extDescription": {
+    "message": "חסימת אתרים ומעקב אחר זמן מסך. חסימה לפי לוח זמנים או מגבלה יומית, כולל חסימת YouTube Shorts. חינמי ופרטי."
+  },
+  "days3": {
+    "message": "א׳,ב׳,ג׳,ד׳,ה׳,ו׳,שבת"
+  },
+  "days2": {
+    "message": "א׳,ב׳,ג׳,ד׳,ה׳,ו׳,ש׳"
+  },
+  "dayAlways": {
+    "message": "תמיד"
+  },
+  "dayEvery": {
+    "message": "כל יום"
+  },
+  "dayWeekdays": {
+    "message": "שני עד שישי"
+  },
+  "dayWeekends": {
+    "message": "שבת וראשון"
+  },
+  "dayNone": {
+    "message": "אף יום"
+  },
+  "dayAllDay": {
+    "message": "כל היום"
+  },
+  "schedule": {
+    "message": "$1, $2"
+  },
+  "durMin": {
+    "message": "$1 דק׳"
+  },
+  "durLess": {
+    "message": "פחות מדקה"
+  },
+  "durHour": {
+    "message": "$1 שע׳"
+  },
+  "durHourMin": {
+    "message": "$1 שע׳ $2 דק׳"
+  },
+  "kindWork": {
+    "message": "עבודה"
+  },
+  "kindDistraction": {
+    "message": "הסחת דעת"
+  },
+  "kindNeutral": {
+    "message": "ניטרלי"
+  },
+  "groupPopular": {
+    "message": "פופולריים"
+  },
+  "groupSocial": {
+    "message": "רשתות וצ׳אט"
+  },
+  "groupVideo": {
+    "message": "וידאו וסטרימינג"
+  },
+  "groupNews": {
+    "message": "חדשות"
+  },
+  "groupShopping": {
+    "message": "קניות"
+  },
+  "groupGames": {
+    "message": "משחקים"
+  },
+  "backupWrong": {
+    "message": "זה לא קובץ גיבוי של Busted."
+  },
+  "backupNewer": {
+    "message": "הגיבוי הזה נוצר בגרסה חדשה יותר של Busted. קודם צריך לעדכן את Busted."
+  },
+  "backupBadSite": {
+    "message": "יש בגיבוי הזה אתר ש-Busted לא מצליח לקרוא, ולכן לא בוצע שום שינוי."
+  },
+  "moodCalm1": {
+    "message": "אין פה מה לראות."
+  },
+  "moodCalm2": {
+    "message": "חשוד."
+  },
+  "moodWatching1": {
+    "message": "העיניים שלי פקוחות."
+  },
+  "moodWatching2": {
+    "message": "אפשר להמשיך. בזהירות."
+  },
+  "moodAnnoyed1": {
+    "message": "עד כדי כך? ברצינות?"
+  },
+  "moodAnnoyed2": {
+    "message": "לא יזיק לסגור כרטיסייה או שתיים."
+  },
+  "moodFurious1": {
+    "message": "מספיק."
+  },
+  "moodFurious2": {
+    "message": "לסגור את הכרטיסייה. לצאת החוצה."
+  },
+  "cardEmpty": {
+    "message": "עוד אין מספיק נתונים"
+  },
+  "cardEmptyText": {
+    "message": "אפשר לגלוש כרגיל. המספרים הראשונים יופיעו אחרי כעשר דקות של שימוש."
+  },
+  "cardMore": {
+    "message": "יותר זמן על הסחות דעת"
+  },
+  "cardMoreText": {
+    "message": "אתרים שמסיחים את הדעת תפסו $1 יותר זמן מאשר בתקופה הקודמת: $2 לעומת $3."
+  },
+  "cardLess": {
+    "message": "פחות זמן על הסחות דעת"
+  },
+  "cardLessText": {
+    "message": "אתרים שמסיחים את הדעת תפסו $1 פחות זמן מאשר בתקופה הקודמת: $2 לעומת $3."
+  },
+  "cardTop": {
+    "message": "הסחת הדעת הכי גדולה שלך: $1"
+  },
+  "cardTopText": {
+    "message": "$1 לוקח לך בממוצע $2 ביום, ובסך הכול $3 בתקופה הזו."
+  },
+  "cardPeak": {
+    "message": "שעות הפיתוי שלך"
+  },
+  "cardPeakText": {
+    "message": "זה קורה בעיקר בין $1 ל-$2: $3 מהזמן שלך על הסחות דעת."
+  },
+  "cardOpens": {
+    "message": "זה כבר הרגל, לא ביקור"
+  },
+  "cardOpensText_one": {
+    "message": "נכנסת פעם אחת ל-$1, בערך $3 ביום."
+  },
+  "cardOpensText_two": {
+    "message": "נכנסת פעמיים ל-$1, בערך $3 ביום."
+  },
+  "cardOpensText_other": {
+    "message": "נכנסת $2 פעמים ל-$1, בערך $3 ביום."
+  },
+  "cardWork": {
+    "message": "בעיקר עבודה"
+  },
+  "cardWorkText": {
+    "message": "אתרי עבודה קיבלו $1, שהם $2 מזמן הגלישה שלך."
+  },
+  "suggCheck": {
+    "message": "הרגל של הצצות"
+  },
+  "suggCheckText_one": {
+    "message": "נכנסת ל-$1 בערך פעם אחת ביום, $3 בכל פעם. הצצות קצרות שמצטברות לסך של $4 ביום."
+  },
+  "suggCheckText_two": {
+    "message": "נכנסת ל-$1 בערך פעמיים ביום, $3 בכל פעם. הצצות קצרות שמצטברות לסך של $4 ביום."
+  },
+  "suggCheckText_other": {
+    "message": "נכנסת ל-$1 בערך $2 פעמים ביום, $3 בכל פעם. הצצות קצרות שמצטברות לסך של $4 ביום."
+  },
+  "suggHours": {
+    "message": "בעיקר $1"
+  },
+  "suggHoursText": {
+    "message": "$1 לוקח לך $2 ביום, $3 מהזמן הזה בין $4 ל-$5."
+  },
+  "perDay": {
+    "message": "$1 ביום"
+  },
+  "suggSpreadText": {
+    "message": "$1 לוקח לך $2 ביום, בפיזור לאורך היום."
+  },
+  "lockType": {
+    "message": "כדי לבצע שינויים, צריך להקליד את הקוד הזה:"
+  },
+  "lockCode": {
+    "message": "קוד"
+  },
+  "lockUnlock": {
+    "message": "שחרור"
+  },
+  "cancel": {
+    "message": "ביטול"
+  },
+  "lockWrong": {
+    "message": "הקוד לא תואם. צריך לנסות שוב:"
+  },
+  "lockLocked": {
+    "message": "הרשימה שלך נעולה"
+  },
+  "lockWithCode": {
+    "message": "שחרור עם קוד"
+  },
+  "lockNow": {
+    "message": "לנעול עכשיו"
+  },
+  "lockWait": {
+    "message": "שחרור (אחרי $1 דק׳)"
+  },
+  "lockOpensIn": {
+    "message": "הנעילה תשתחרר בעוד $1"
+  },
+  "lockOpenFor": {
+    "message": "הנעילה משוחררת לעוד $1"
+  },
+  "insightsOff": {
+    "message": "התובנות כבויות"
+  },
+  "todayTime": {
+    "message": "היום: $1 באתרים, $2 על הסחות דעת"
+  },
+  "errDomain": {
+    "message": "זה לא נראה כמו כתובת של אתר. אפשר לנסות ״$1״."
+  },
+  "errOnList": {
+    "message": "$1 כבר ברשימה."
+  },
+  "sumFocusAll": {
+    "message": "סשן ריכוז: הכול חסום"
+  },
+  "sumBlocked_one": {
+    "message": "אתרים חסומים כרגע: $1 מתוך $2"
+  },
+  "sumBlocked_two": {
+    "message": "אתרים חסומים כרגע: $1 מתוך $2"
+  },
+  "sumBlocked_other": {
+    "message": "אתרים חסומים כרגע: $1 מתוך $2"
+  },
+  "sumNone": {
+    "message": "שום דבר לא חסום. חיים על הקצה."
+  },
+  "errFocusRemove": {
+    "message": "בזמן סשן ריכוז, שום דבר לא יוצא מהרשימה."
+  },
+  "errLockRemove": {
+    "message": "הרשימה נעולה. כדי להסיר אתר, צריך לשחרר את הנעילה למטה."
+  },
+  "unblockSites": {
+    "message": "ביטול החסימה של $1"
+  },
+  "blockSites": {
+    "message": "חסימה של $1"
+  },
+  "less": {
+    "message": "פחות ▴"
+  },
+  "more": {
+    "message": "עוד ▾"
+  },
+  "focusBtn": {
+    "message": "🎯 ריכוז"
+  },
+  "focusAllUntil": {
+    "message": "הכול חסום עד $1."
+  },
+  "focusListUntil": {
+    "message": "כל הרשימה חסומה עד $1."
+  },
+  "focusEnding": {
+    "message": "הסשן יסתיים בעוד $1. התחרטת?"
+  },
+  "focusKeep": {
+    "message": "להמשיך להתרכז"
+  },
+  "focusEndEarly": {
+    "message": "סיום מוקדם"
+  },
+  "focusConfirm_one": {
+    "message": "להתחיל דקה אחת של ריכוז?"
+  },
+  "focusConfirm_two": {
+    "message": "להתחיל שתי דקות של ריכוז?"
+  },
+  "focusConfirm_other": {
+    "message": "להתחיל $1 דקות של ריכוז?"
+  },
+  "focusWhatExcept": {
+    "message": "כל האתרים ייחסמו עד $1, למעט: $2."
+  },
+  "focusWhatAll": {
+    "message": "כל האתרים ייחסמו עד $1. לא התרת אף אתר, אז שום דבר לא ייפתח."
+  },
+  "focusWhatList": {
+    "message": "כל הרשימה תיחסם עד $1, כולל אתרים מושהים ואתרים שמחוץ לשעות החסימה שלהם."
+  },
+  "allowStop": {
+    "message": "הסרה של $1 מהאתרים המותרים"
+  },
+  "focusStartMin": {
+    "message": "התחלת ריכוז ל-$1 דק׳"
+  },
+  "focusEmpty": {
+    "message": "הרשימה ריקה. צריך קודם להוסיף אתר, או לחסום הכול."
+  },
+  "focusHint": {
+    "message": "בלי השהיות ובלי שינויים. לסיום מוקדם צריך לחכות $1 שניות."
+  },
+  "pillFocus": {
+    "message": "ריכוז"
+  },
+  "pillPaused": {
+    "message": "מושהה"
+  },
+  "pillPass": {
+    "message": "אישור מהגלגל"
+  },
+  "pillBlocked": {
+    "message": "חסום"
+  },
+  "pillOffHours": {
+    "message": "מחוץ לשעות"
+  },
+  "pillOpen": {
+    "message": "פתוח"
+  },
+  "limitHours": {
+    "message": "$1 דק׳, $2"
+  },
+  "limitLeft": {
+    "message": "נשארו היום $1 מתוך $2 דק׳"
+  },
+  "limitUsed_one": {
+    "message": "נוצלה דקה אחת, ייפתח מחר"
+  },
+  "limitUsed_two": {
+    "message": "נוצלו שתי דקות, ייפתח מחר"
+  },
+  "limitUsed_other": {
+    "message": "נוצלו $1 דק׳, ייפתח מחר"
+  },
+  "limitUsedUntil_one": {
+    "message": "נוצלה דקה אחת, ייפתח ב-$2"
+  },
+  "limitUsedUntil_two": {
+    "message": "נוצלו שתי דקות, ייפתח ב-$2"
+  },
+  "limitUsedUntil_other": {
+    "message": "נוצלו $1 דק׳, ייפתח ב-$2"
+  },
+  "hoursRemove": {
+    "message": "הסרת השעות האלה"
+  },
+  "errTab": {
+    "message": "הכרטיסייה הנוכחית היא לא אתר רגיל."
+  },
+  "loading": {
+    "message": "בטעינה…"
+  },
+  "min25": {
+    "message": "25 דק׳"
+  },
+  "min50": {
+    "message": "50 דק׳"
+  },
+  "focusList": {
+    "message": "חסימת הרשימה שלי"
+  },
+  "focusAll": {
+    "message": "חסימת הכול"
+  },
+  "allowHint": {
+    "message": "הכול חסום, למעט:"
+  },
+  "allow": {
+    "message": "להתיר"
+  },
+  "focusStart": {
+    "message": "התחלת ריכוז"
+  },
+  "focusHint60": {
+    "message": "בלי השהיות ובלי שינויים. לסיום מוקדם צריך לחכות 60 שניות."
+  },
+  "focusWarn": {
+    "message": "בלי השהיות ובלי שינויים עד סוף הסשן. לסיום מוקדם צריך לחכות 60 שניות."
+  },
+  "goBack": {
+    "message": "חזרה"
+  },
+  "focusGo": {
+    "message": "קדימה, מתחילים"
+  },
+  "block": {
+    "message": "חסימה"
+  },
+  "blockCurrent": {
+    "message": "＋ חסימת האתר הנוכחי"
+  },
+  "quickAdd": {
+    "message": "הוספה מהירה"
+  },
+  "emptyTitle": {
+    "message": "הרשימה השחורה עוד ריקה."
+  },
+  "emptyText": {
+    "message": "האויב המושבע שלך נכנס כאן למעלה."
+  },
+  "insOffer": {
+    "message": "📊 לאן הולך הזמן שלך? הנתונים נשמרים רק בדפדפן הזה."
+  },
+  "turnOn": {
+    "message": "הפעלה"
+  },
+  "insights": {
+    "message": "תובנות"
+  },
+  "rateText": {
+    "message": "Hoot שופט אותך כבר די הרבה זמן. רוצה לשפוט אותו בחזרה?"
+  },
+  "rateGo": {
+    "message": "דירוג של Busted"
+  },
+  "rateNo": {
+    "message": "לא, תודה"
+  },
+  "modeSchedule": {
+    "message": "לוח זמנים"
+  },
+  "modeLimit": {
+    "message": "מגבלה יומית"
+  },
+  "minADay": {
+    "message": "דק׳ ביום"
+  },
+  "inHours": {
+    "message": "רק בשעות מסוימות"
+  },
+  "limitHint": {
+    "message": "כשהדקות נגמרות, האתר נחסם עד חצות או עד סוף השעות שהוגדרו לו, לפי המוקדם מביניהם. נספר רק הזמן שבו האתר פתוח מולך."
+  },
+  "hoursHint": {
+    "message": "מחוץ לשעות האלה האתר פתוח והזמן לא נספר."
+  },
+  "from": {
+    "message": "משעה"
+  },
+  "to": {
+    "message": "עד שעה"
+  },
+  "hoursAdd": {
+    "message": "+ הוספת שעות"
+  },
+  "schedHint": {
+    "message": "התחלה וסיום זהים = כל היום. סיום לפני ההתחלה = עד למחרת."
+  },
+  "focusSession": {
+    "message": "סשן ריכוז"
+  },
+  "settings": {
+    "message": "הגדרות"
+  },
+  "custom": {
+    "message": "אחר"
+  },
+  "minutesMax": {
+    "message": "דקות (עד 180)"
+  },
+  "hideThis": {
+    "message": "לא להציג את זה"
+  },
+  "editTitle": {
+    "message": "לוח זמנים או מגבלה יומית"
+  },
+  "switchTitle": {
+    "message": "הפעלה / השהיה"
+  },
+  "remove": {
+    "message": "הסרה"
+  },
+  "ofYourTime": {
+    "message": "$1 מהזמן שלך"
+  },
+  "insOffMood": {
+    "message": "התובנות כבויות."
+  },
+  "moodToday": {
+    "message": "$1 על הסחות דעת היום. $2"
+  },
+  "moodOff": {
+    "message": "אני לא רואה כלום. בינתיים."
+  },
+  "today": {
+    "message": "היום"
+  },
+  "longestDay": {
+    "message": "היום הארוך ביותר: $1"
+  },
+  "dayTitle": {
+    "message": "$1: עבודה $2, הסחות דעת $3, ניטרלי $4"
+  },
+  "hourTitle": {
+    "message": "$1 עד $2, $3"
+  },
+  "hoursNote": {
+    "message": "צבע כהה יותר = יותר זמן באתרים שמסיחים את הדעת באותה שעה."
+  },
+  "hoursNone": {
+    "message": "לא היו הסחות דעת בתקופה הזו."
+  },
+  "onYourList": {
+    "message": "ברשימה שלך: $1"
+  },
+  "actBlock": {
+    "message": "חסימת האתר"
+  },
+  "actLimit": {
+    "message": "הגבלה ל-$1 דק׳ ביום"
+  },
+  "actHours": {
+    "message": "חסימה כל יום: $1"
+  },
+  "lockedFocus": {
+    "message": "נעול בזמן ריכוז"
+  },
+  "locked": {
+    "message": "נעול"
+  },
+  "ruleLimit": {
+    "message": "מגבלה של $1 דק׳ ביום"
+  },
+  "ruleHours": {
+    "message": "חסום $1"
+  },
+  "whenMostly": {
+    "message": "בעיקר $1"
+  },
+  "whenSpread": {
+    "message": "בפיזור לאורך היום"
+  },
+  "kindTitle": {
+    "message": "איזה סוג של אתר זה?"
+  },
+  "opens_one": {
+    "message": "כניסה אחת"
+  },
+  "opens_two": {
+    "message": "שתי כניסות"
+  },
+  "opens_other": {
+    "message": "$1 כניסות"
+  },
+  "sitesNone": {
+    "message": "עוד אין אתרים בתקופה הזו."
+  },
+  "removeTitle": {
+    "message": "הסרה של $1 מרשימת החסימות"
+  },
+  "blockTitle": {
+    "message": "חסימה של $1 כל הזמן"
+  },
+  "limitTitle": {
+    "message": "הגדרת מגבלת זמן יומית ל-$1"
+  },
+  "limit": {
+    "message": "מגבלה"
+  },
+  "minPerDay": {
+    "message": "$1 דק׳ ביום"
+  },
+  "insightsPage": {
+    "message": "התובנות של Busted"
+  },
+  "todayCap": {
+    "message": "היום"
+  },
+  "days7": {
+    "message": "7 ימים"
+  },
+  "days30": {
+    "message": "30 יום"
+  },
+  "offTitle": {
+    "message": "לאן הולך הזמן שלך?"
+  },
+  "offText": {
+    "message": "אפשר לתת ל-Busted לנהל רישום פשוט של הזמן שלך באתרים ולהציג אותו כאן: כמה הלך על עבודה, כמה על הסחות דעת, ומתי הכי קשה לעמוד בפיתוי."
+  },
+  "offList1": {
+    "message": "הכול נשאר בדפדפן הזה. שום דבר לא נשלח לשום מקום, ואין חשבון משתמש."
+  },
+  "offList2": {
+    "message": "נשמרים רק שמות האתרים והשעות שבהן ביקרת בהם, למשל ״youtube.com, 21:05-21:40״. כתובות מלאות, כותרות של דפים וחיפושים אף פעם לא נשמרים."
+  },
+  "offList3": {
+    "message": "נספרים גם הניסיונות שלך לפתוח אתרים חסומים."
+  },
+  "offList4": {
+    "message": "בכל רגע אפשר לכבות את התובנות או למחוק הכול בהגדרות."
+  },
+  "turnOnInsights": {
+    "message": "הפעלת התובנות"
+  },
+  "kpiTotal": {
+    "message": "זמן באתרים"
+  },
+  "distractions": {
+    "message": "הסחות דעת"
+  },
+  "dayByDay": {
+    "message": "יום אחר יום"
+  },
+  "whenTitle": {
+    "message": "מתי מגיעות הסחות הדעת"
+  },
+  "standsOut": {
+    "message": "מה בולט"
+  },
+  "suggested": {
+    "message": "הצעות לחסימה"
+  },
+  "sites": {
+    "message": "אתרים"
+  },
+  "sitesText": {
+    "message": "מתי כל אתר היה פתוח, לכמה זמן ומאיזה סוג הוא. Busted מנחש את הסוג. אם הניחוש שגוי, אפשר לשנות אותו והמספרים יתעדכנו בהתאם."
+  },
+  "showAll": {
+    "message": "הצגת כל האתרים"
+  },
+  "insFoot": {
+    "message": "רק בדפדפן הזה נשמרים שמות האתרים, השעות והניסיונות שלך לפתוח אתרים חסומים. נתונים מלפני יותר מ-90 יום נמחקים. אפשר לכבות את התובנות או למחוק את הנתונים בהגדרות."
+  },
+  "line1": {
+    "message": "ניסיון יפה."
+  },
+  "line2": {
+    "message": "אין מצב."
+  },
+  "line3": {
+    "message": "הבקשה נדחתה. באהבה."
+  },
+  "line4": {
+    "message": "לא היום. וגם לא מחר."
+  },
+  "line5": {
+    "message": "מהלך נועז. נדחה."
+  },
+  "line6": {
+    "message": "הסרבנטור 3000 אומר לא."
+  },
+  "line7": {
+    "message": "משטרת הדחיינות! לא לזוז!"
+  },
+  "line8": {
+    "message": "הדפדפן שלך בעונש. אין יציאות."
+  },
+  "line9": {
+    "message": "Hoot בחן את הבקשה שלך. Hoot מאוכזב."
+  },
+  "line10": {
+    "message": "זה עדיין יהיה שם כשהעבודה תיגמר. כנראה."
+  },
+  "line11": {
+    "message": "הגיע מייל בניסוח חריף. מהגרסה העתידית שלך."
+  },
+  "line12": {
+    "message": "גם האתר מתגעגע. אבל זה קשר רעיל. לא חוזרים לאקס."
+  },
+  "line13": {
+    "message": "הקלדת את זה מהר יותר מכל דבר מועיל היום."
+  },
+  "line14": {
+    "message": "אי שם, דדליין אחד משחיז סכין בשקט."
+  },
+  "again1": {
+    "message": "מתחיל להסתמן כאן דפוס."
+  },
+  "again2": {
+    "message": "Hoot רושם הכול."
+  },
+  "again3": {
+    "message": "האמת? זה כבר קצת מביך."
+  },
+  "again4": {
+    "message": "בקצב הזה, הגיע הזמן לשלם פה ארנונה."
+  },
+  "again5": {
+    "message": "מסירות אגדית להסחות דעת. אין דברים כאלה."
+  },
+  "triesToday_one": {
+    "message": "ניסיון אחד היום"
+  },
+  "triesToday_two": {
+    "message": "שני ניסיונות היום"
+  },
+  "triesToday_other": {
+    "message": "$1 ניסיונות היום"
+  },
+  "until": {
+    "message": "חסום עד $1"
+  },
+  "untilMidnight": {
+    "message": "חסום עד חצות"
+  },
+  "untilDayEnd": {
+    "message": "חסום עד סוף יום $1"
+  },
+  "endingIn": {
+    "message": "הסשן יסתיים בעוד $1"
+  },
+  "changedMind": {
+    "message": "התחרטת?"
+  },
+  "leftToFocus": {
+    "message": "עוד $1 של ריכוז"
+  },
+  "focusProgress": {
+    "message": "ההתקדמות בסשן הריכוז"
+  },
+  "minSession": {
+    "message": "סשן של $1 דק׳"
+  },
+  "focusDone": {
+    "message": "סשן הריכוז הסתיים"
+  },
+  "opening": {
+    "message": "פותחים את $1..."
+  },
+  "limitReached": {
+    "message": "הגעת למגבלה היומית"
+  },
+  "limitUp": {
+    "message": "הזמן להיום נגמר"
+  },
+  "limitUsedOf_one": {
+    "message": "נוצלה דקה אחת מתוך אחת"
+  },
+  "limitUsedOf_two": {
+    "message": "נוצלו שתי דקות מתוך שתיים"
+  },
+  "limitUsedOf_other": {
+    "message": "נוצלו $1 מתוך $2 דק׳"
+  },
+  "resetsMidnight": {
+    "message": "מתאפס בחצות"
+  },
+  "opensAt": {
+    "message": "ייפתח ב-$1"
+  },
+  "youBlocked": {
+    "message": "חסמת את האתר הזה"
+  },
+  "isBlocked": {
+    "message": "האתר הזה חסום"
+  },
+  "thisSite": {
+    "message": "האתר הזה"
+  },
+  "wheelWait": {
+    "message": "Hoot החרים את הגלגל. יוחזר בעוד $1 דק׳. 🔒"
+  },
+  "wheelReady": {
+    "message": "הגלגל מוכן. מה איתך?"
+  },
+  "wheelSpinning": {
+    "message": "מסתובב… 🤞"
+  },
+  "spinAgainBtn": {
+    "message": "עוד סיבוב"
+  },
+  "spinBtn": {
+    "message": "לסובב"
+  },
+  "wheelJackpot": {
+    "message": "🎰 וואו! אישור ל-5 דקות?!"
+  },
+  "wheelLucky": {
+    "message": "השועל Lucky הצטרף לצ׳אט… 🦊"
+  },
+  "wheelWon_one": {
+    "message": "Lucky לכד את Hoot ברשת. $2 פתוח לדקה אחת."
+  },
+  "wheelWon_two": {
+    "message": "Lucky לכד את Hoot ברשת. $2 פתוח לשתי דקות."
+  },
+  "wheelWon_other": {
+    "message": "Lucky לכד את Hoot ברשת. $2 פתוח ל-$1 דקות."
+  },
+  "slicePass": {
+    "message": "אישור ל-5 דק׳"
+  },
+  "sliceWork": {
+    "message": "חזרה לעבודה"
+  },
+  "wheelMsgWork": {
+    "message": "חזרה לעבודה. הגלגל אמר את דברו."
+  },
+  "slicePush": {
+    "message": "שכיבות סמיכה"
+  },
+  "wheelMsgPush": {
+    "message": "10 שכיבות סמיכה. Hoot סופר."
+  },
+  "sliceWater": {
+    "message": "לשתות מים"
+  },
+  "wheelMsgWater": {
+    "message": "לשתות כוס מים. ואז לעבוד."
+  },
+  "sliceAgain": {
+    "message": "עוד סיבוב"
+  },
+  "wheelMsgAgain": {
+    "message": "עוד סיבוב! Hoot במצב רוח נדיב."
+  },
+  "sliceNo": {
+    "message": "Hoot אומר לא"
+  },
+  "wheelMsgNo": {
+    "message": "Hoot אומר לא. Hoot תמיד אומר לא."
+  },
+  "sliceStep": {
+    "message": "הצעד הקטן הבא"
+  },
+  "wheelMsgStep": {
+    "message": "לכתוב מה הצעד הקטן הבא. ואז לעשות אותו."
+  },
+  "sliceNothing": {
+    "message": "כלום"
+  },
+  "wheelMsgNothing": {
+    "message": "זכית... בכלום ושום דבר. ברכות."
+  },
+  "wheelTitle": {
+    "message": "הגלגל {של} החופש"
+  },
+  "blockedPage": {
+    "message": "נחסם על ידי Busted"
+  },
+  "backToWork": {
+    "message": "חזרה לעבודה"
+  },
+  "tryPass": {
+    "message": "לנסות להשיג אישור ל-5 דק׳"
+  },
+  "tabTime": {
+    "message": "זמן"
+  },
+  "tabTries": {
+    "message": "ניסיונות"
+  },
+  "tabHours": {
+    "message": "שעות"
+  },
+  "savedOnly": {
+    "message": "נשמר רק בדפדפן שלך"
+  },
+  "offerText": {
+    "message": "התובנות מראות כמה זמן הלך על אתרים, באילו שעות, וכמה פעמים ניסית לפתוח אתרים חסומים. הכול נשמר רק בדפדפן שלך, למשך 90 יום."
+  },
+  "wheelText": {
+    "message": "פלח אחד שווה לך 5 דקות. אפשר לנחש כמה הוא גדול."
+  },
+  "hootLabel": {
+    "message": "Hoot. לחיצה תציג משפט אחר."
+  },
+  "useLabel": {
+    "message": "השימוש שלך באתר הזה"
+  },
+  "close": {
+    "message": "סגירה"
+  },
+  "wheelLabel": {
+    "message": "הגלגל של החופש"
+  },
+  "tries_one": {
+    "message": "ניסיון אחד"
+  },
+  "tries_two": {
+    "message": "שני ניסיונות"
+  },
+  "tries_other": {
+    "message": "$1 ניסיונות"
+  },
+  "triesNote": {
+    "message": "היום, $1 בסך הכול ב-7 הימים האחרונים"
+  },
+  "noDataYet": {
+    "message": "עוד אין נתונים"
+  },
+  "range": {
+    "message": "$1 עד $2"
+  },
+  "busiest": {
+    "message": "השעתיים העמוסות ביותר שלך ב-7 הימים האחרונים"
+  },
+  "last7": {
+    "message": "ב-7 הימים האחרונים"
+  },
+  "last7Same": {
+    "message": "ב-7 הימים האחרונים, כמו ב-7 הימים שלפניהם"
+  },
+  "last7Less": {
+    "message": "ב-7 הימים האחרונים, $1 פחות מאשר ב-7 הימים שלפניהם"
+  },
+  "last7More": {
+    "message": "ב-7 הימים האחרונים, $1 יותר מאשר ב-7 הימים שלפניהם"
+  },
+  "noData": {
+    "message": "אין נתונים"
+  },
+  "showChart": {
+    "message": "הצגת התרשים"
+  },
+  "showNumbers": {
+    "message": "הצגת המספרים"
+  },
+  "allOfSite": {
+    "message": "כל האתר $1, $2"
+  },
+  "settingsPage": {
+    "message": "ההגדרות של Busted"
+  },
+  "setIns": {
+    "message": "לאן הולך הזמן שלך, כולל תרשימים בדף החסימה."
+  },
+  "setInsText": {
+    "message": "כשהתובנות פועלות, Busted שומר את שמות האתרים שביקרת בהם, מתי, כמה זמן ובאיזו תדירות היית בהם, ואת הניסיונות שלך לפתוח אתרים חסומים. כתובות מלאות, כותרות של דפים וחיפושים אף פעם לא נשמרים."
+  },
+  "setInsText2": {
+    "message": "הכול נשאר בדפדפן הזה ונמחק אחרי 90 יום. שום דבר לא נשלח אלינו או לאף אחד אחר."
+  },
+  "setData": {
+    "message": "נתוני התובנות"
+  },
+  "setDataText": {
+    "message": "מחיקה של כל הימים והניסיונות שנשמרו. רשימת החסימות תישאר."
+  },
+  "deleteAll": {
+    "message": "מחיקת כל הנתונים"
+  },
+  "lock": {
+    "message": "נעילה"
+  },
+  "lockText": {
+    "message": "כדי שיהיה קשה יותר להשהות, לשנות או להסיר חסימה בהחלטה של רגע."
+  },
+  "off": {
+    "message": "כבויה"
+  },
+  "lockModeWait": {
+    "message": "המתנה"
+  },
+  "lockModeCode": {
+    "message": "הקלדת קוד אקראי"
+  },
+  "lockHowLong": {
+    "message": "זמן ההמתנה"
+  },
+  "wait1": {
+    "message": "דקה אחת"
+  },
+  "wait5": {
+    "message": "5 דקות"
+  },
+  "wait15": {
+    "message": "15 דקות"
+  },
+  "lockMore": {
+    "message": "אחרי שחרור הנעילה יש לך 5 דקות לבצע שינויים. תמיד אפשר להוסיף אתרים או להפעיל מחדש אתרים מושהים. אין סיסמה שאפשר לשכוח. הנעילה לא יכולה למנוע את ההסרה של Busted מ-Chrome."
+  },
+  "backup": {
+    "message": "גיבוי"
+  },
+  "backupText": {
+    "message": "רשימת החסימות וההגדרות שלך בקובץ. הפעילות שלך והנעילה לא כלולות בו."
+  },
+  "save": {
+    "message": "שמירה"
+  },
+  "load": {
+    "message": "טעינה"
+  },
+  "replace": {
+    "message": "החלפה"
+  },
+  "deleteAgain": {
+    "message": "למחיקה צריך ללחוץ שוב"
+  },
+  "deleted": {
+    "message": "נמחק"
+  },
+  "backupLocked": {
+    "message": "קודם צריך לשחרר את הנעילה"
+  },
+  "backupFocus": {
+    "message": "לא בזמן סשן ריכוז"
+  },
+  "backupAsk": {
+    "message": "להחליף את הרשימה? אתרים ברשימה עכשיו: $1. אתרים בקובץ הזה: $2."
+  },
+  "backupDone_one": {
+    "message": "בוצע. עכשיו יש ברשימה שלך אתר אחד."
+  },
+  "backupDone_two": {
+    "message": "בוצע. עכשיו יש ברשימה שלך שני אתרים."
+  },
+  "backupDone_other": {
+    "message": "בוצע. עכשיו יש ברשימה שלך $1 אתרים."
+  },
+  "domainHint": {
+    "message": "youtube.com או youtube.com/shorts"
+  }
+}

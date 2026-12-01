@@ -48,6 +48,7 @@ const rules = () => api(() => chrome.declarativeNetRequest.getDynamicRules().the
 const store = (keys) => api((k) => chrome.storage.local.get(k), keys);
 const setStore = (obj) => api((o) => chrome.storage.local.set(o), obj);
 const site = (domain, extra = {}) => ({ id: domain, domain, enabled: true, schedule: null, ...extra });
+const todayKey = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
 async function waitFor(fn, what, timeout = 8000, step = 100) {
   const t0 = Date.now();
@@ -104,13 +105,195 @@ async function test(name, fn) {
 }
 
 // ---------------------------------------------------------------- startup
-await test("startup: tick alarm exists, every 1 minute", async () => {
-  const a = await waitFor(() => api(() => chrome.alarms.get("focus-tick")), "tick alarm");
-  eq(a.periodInMinutes, 1, "period");
+const firstRun = await waitFor(async () => (await store("insights")).insights, "Insights set at install").catch(() => null);
+await test("install: Insights is on from the start", async () => {
+  ok(firstRun?.on === true && firstRun.since > Date.now() - 60000, `on with a start date: ${JSON.stringify(firstRun)}`);
+});
+
+const tickAlarm = () => api(() => chrome.alarms.get("focus-tick").then((a) => a || null));
+const weekdays = { days: [0, 1, 2, 3, 4, 5, 6], start: "00:00", end: "00:00" };
+
+await test("tick: off while nothing needs it, even with a site always blocked", async () => {
+  await waitFor(async () => !(await tickAlarm()), "no tick alarm with an empty list");
+  await setStore({ sites: [site("always.test")] });
+  await waitFor(async () => (await rules()).length === 1, "always-on rule");
+  await sleep(500);
+  eq(await tickAlarm(), null, "no tick alarm for an always-blocked site");
+});
+
+await test("tick: a schedule turns it on every minute, pausing the schedule turns it off", async () => {
+  await setStore({ sites: [site("s.test", { schedule: weekdays })] });
+  eq((await waitFor(tickAlarm, "tick alarm on")).periodInMinutes, 1, "period");
+  await setStore({ sites: [site("s.test", { schedule: weekdays, enabled: false })] });
+  await waitFor(async () => !(await tickAlarm()), "tick alarm off");
+});
+
+await test("tick: a daily limit turns it on, removing the site turns it off", async () => {
+  await setStore({ sites: [site("l.test", { limit: 30 })] });
+  await waitFor(tickAlarm, "tick alarm on");
+  await setStore({ sites: [] });
+  await waitFor(async () => !(await tickAlarm()), "tick alarm off");
+});
+
+await test("tick: with Insights on it runs only while a web page is being counted", async () => {
+  await setStore({ insights: { on: true, since: Date.now() } });
+  await sleep(600);
+  eq(await tickAlarm(), null, "off with no web page in front");
+  const p = await ctx.newPage();
+  await visit(p, `http://fine.test:${PORT}/`);
+  await p.bringToFront();
+  await waitFor(tickAlarm, "on with a web page in front");
+  await ctl.bringToFront();
+  await waitFor(async () => !(await tickAlarm()), "off when the page is no longer in front");
+  await p.bringToFront();
+  await waitFor(tickAlarm, "on again");
+  await setStore({ insights: { on: false, since: Date.now() } });
+  await waitFor(async () => !(await tickAlarm()), "off when Insights is turned off");
+});
+
+const track = async () => (await api(() => chrome.storage.session.get("track"))).track || null;
+/** Seed the step being counted, end it by switching tabs, and return what was saved. */
+async function endStep(secsAgo, every) {
+  await setStore({ insights: { on: true, since: Date.now() - 86400000 } });
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  await visit(a, `http://next.test:${PORT}/`);
+  await visit(b, `http://other.test:${PORT}/`);
+  await waitFor(async () => (await track())?.site === "other.test", "a page is counted");
+  await api((t) => chrome.storage.session.set({ track: t }), { keys: [], since: Date.now() - secsAgo * 1000, site: "long.test", audible: false, away: false, ...(every ? { every } : {}) });
+  await a.bringToFront();
+  return waitFor(async () => { const k = "act:" + todayKey(); return (await store(k))[k]?.s?.["long.test"]; }, "the step is saved");
+}
+await test("tick: every 5 minutes while only Insights needs it, every minute as soon as a schedule does", async () => {
+  await setStore({ insights: { on: true, since: Date.now() } });
+  const p = await ctx.newPage();
+  await visit(p, `http://fine.test:${PORT}/`);
+  const a = await waitFor(tickAlarm, "tick alarm on");
+  eq(a.periodInMinutes, 5, "period");
+  const off = a.scheduledTime % 300000;
+  ok(off < 50 || off > 299950, `on a whole 5 minutes (${Math.round(off)} ms off)`);
+  eq((await track()).every, 5, "the step knows its period");
+  await setStore({ sites: [site("s.test", { schedule: weekdays })] });
+  await waitFor(async () => (await tickAlarm())?.periodInMinutes === 1 && (await track()).every === 1, "every minute with a schedule");
+  await setStore({ sites: [site("s.test", { schedule: weekdays, enabled: false })] });
+  await waitFor(async () => (await tickAlarm())?.periodInMinutes === 5 && (await track()).every === 5, "every 5 minutes again");
+});
+
+await test("tick: a 5-minute step is counted in full", async () => {
+  const s = await endStep(280, 5);
+  ok(s > 279 && s < 284, `about 280 s (got ${s})`);
+});
+
+await test("tick: after a long gap (sleep), and with the one-minute check, at most 70 s count", async () => {
+  eq(await endStep(7200, 5), 70, "2 hours asleep");
+  await reset();
+  eq(await endStep(280, 1), 70, "one-minute check");
+});
+
+await test("tick: a step that ends just after midnight is saved under the day it started", async () => {
+  await setStore({ insights: { on: true, since: Date.now() - 86400000 } });
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  await visit(a, `http://next.test:${PORT}/`);
+  await visit(b, `http://other.test:${PORT}/`);
+  await waitFor(async () => (await track())?.site === "other.test", "a page is counted");
+  // Move the worker's clock to 2 seconds after the coming midnight.
+  const today = todayKey();
+  const now = await swEval(() => {
+    const Real = (self.RealDate ||= Date), n = new Real(), shift = new Real(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 2) - n;
+    self.Date = class extends Real { constructor(...x) { if (x.length) super(...x); else super(Real.now() + shift); } static now() { return Real.now() + shift; } };
+    return Date.now();
+  });
+  try {
+    await api((t) => chrome.storage.session.set({ track: t }), { keys: [], since: now - 200000, site: "long.test", audible: false, away: false, every: 5 });
+    await a.bringToFront();
+    const t = new Date(now), z = (x) => String(x).padStart(2, "0"), tomorrow = `${t.getFullYear()}-${z(t.getMonth() + 1)}-${z(t.getDate())}`;
+    const got = await waitFor(async () => { const g = await store([`act:${today}`, `act:${tomorrow}`]); return g[`act:${tomorrow}`]?.v?.["next.test"] ? g : null; }, "both days saved");
+    const before = got[`act:${today}`], after = got[`act:${tomorrow}`];
+    ok(before?.s?.["long.test"] > 199 && before.s["long.test"] < 204, `time is on the old day: ${JSON.stringify(before)}`);
+    ok(before.h["23"] && before.t["long.test"][0][0] >= 1435, "in its last hour");
+    eq(after.s?.["long.test"], undefined, "none of it on the new day");
+  } finally {
+    await swEval(() => { if (self.RealDate) self.Date = self.RealDate; });
+  }
+});
+
+await test("popup: opening and closing it doesn't stop Insights from counting the page behind it", async () => {
+  await setStore({ insights: { on: true, since: Date.now() } });
+  const p = await ctx.newPage();
+  await visit(p, `http://fine.test:${PORT}/`);
+  await waitFor(async () => (await track())?.site === "fine.test", "counted");
+  const opens = async () => { const k = "act:" + todayKey(); return (await store(k))[k]?.v?.["fine.test"]; };
+  const n = await opens();
+  // As in a visible Chrome: with the popup open, the window reports that it has no focus and sends one focus event.
+  await swEval(() => {
+    self.realGet ||= chrome.windows.get; self.away = false;
+    chrome.windows.get = async (...x) => ({ ...(await self.realGet.call(chrome.windows, ...x)), focused: !self.away && !(await chrome.runtime.getContexts({ contextTypes: ["POPUP"] })).length });
+  });
+  try {
+    const popups = () => swEval(() => chrome.runtime.getContexts({ contextTypes: ["POPUP"] }).then((c) => c.length));
+    await swEval(() => chrome.action.openPopup());
+    await waitFor(async () => (await popups()) === 1, "popup open");
+    await setStore({ sites: [site("other.test")] });   // adding a site from the popup
+    await sleep(1200);
+    eq((await track())?.site, "fine.test", "still counted while the popup is open");
+    ok(await tickAlarm(), "tick still on");
+    eq(await opens(), n, "not counted as another open");
+    // Close it, and leave for another app at the same moment.
+    await swEval(() => { self.away = true; });
+    await api(() => chrome.extension.getViews({ type: "popup" }).forEach((w) => w.close()));
+    await waitFor(async () => (await popups()) === 0, "popup closed");
+    await waitFor(async () => !(await track())?.site && !(await tickAlarm()), "closing it checks again, and stops when Chrome isn't in front");
+  } finally {
+    await swEval(() => { if (self.realGet) chrome.windows.get = self.realGet; });
+  }
+});
+
+await test("incognito: Insights never saves it, but a daily limit still counts there", async () => {
+  await setStore({ insights: { on: true, since: Date.now() } });
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  await visit(a, `http://normal.test:${PORT}/`);
+  await a.bringToFront();
+  await waitFor(async () => (await track())?.site === "normal.test", "a normal page is counted");
+  await visit(b, `http://lim.test:${PORT}/`);
+  await a.bringToFront();
+  await waitFor(async () => (await track())?.site === "normal.test", "back on the normal page");
+  await api((k) => chrome.storage.local.remove(k), "act:" + todayKey());
+  // The browser tests can't open a real incognito window, so report every tab as incognito.
+  await swEval(() => { self.realQuery ||= chrome.tabs.query; chrome.tabs.query = async (q) => (await self.realQuery.call(chrome.tabs, q)).map((t) => ({ ...t, incognito: true })); });
+  try {
+    await setStore({ sites: [site("lim.test", { limit: 30 })] });
+    await b.bringToFront(); await sleep(2000);
+    const t = await track();
+    eq([t.site, t.keys], ["", ["lim.test"]], "no site for Insights, but the limit is counted");
+    await a.bringToFront(); await sleep(500);
+    const day = (await store("act:" + todayKey()))["act:" + todayKey()] || {};
+    ok(!day.s?.["lim.test"] && !day.v?.["lim.test"] && !day.v?.["normal.test"], `nothing from incognito is saved: ${JSON.stringify(day)}`);
+    ok((await store("usage")).usage.secs["lim.test"] > 1.5, "limit time");
+  } finally {
+    await swEval(() => { if (self.realQuery) chrome.tabs.query = self.realQuery; });
+  }
+});
+
+await test("tick: with Insights on it stops when nobody is at the computer", async () => {
+  await setStore({ insights: { on: true, since: Date.now() } });
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  await visit(a, `http://fine.test:${PORT}/`);
+  await visit(b, `http://other.test:${PORT}/`);
+  await waitFor(tickAlarm, "on while someone is there");
+  await setIdleState("idle");
+  await a.bringToFront();
+  await waitFor(async () => !(await tickAlarm()), "off while away");
+});
+
+await test("tick: a focus session turns it on until the session ends", async () => {
+  await setStore({ focus: { until: Date.now() + 3000, mode: "all" } });
+  await waitFor(tickAlarm, "tick alarm on");
+  // Chrome may hold back an alarm that is less than 30 s away.
+  await waitFor(async () => !(await tickAlarm()), "tick alarm off after the session", 70000, 500);
 });
 
 await test("bug3: tick alarm is aligned to whole minutes", async () => {
-  const a = await api(() => chrome.alarms.get("focus-tick"));
+  await setStore({ sites: [site("s.test", { schedule: weekdays })] });
+  const a = await waitFor(tickAlarm, "tick alarm on");
   const off = a.scheduledTime % 60000;
   ok(off < 50 || off > 59950, `alarm fires ${Math.round(off)} ms past the minute`);
 });
@@ -284,24 +467,19 @@ await test("blocked page: shows site, counts attempts, buttons behave", async ()
   await waitFor(() => isBlockedPage(p, "blockme.test"), "blocked page");
   await p.waitForLoadState("load");
   await waitFor(async () => (await p.textContent("#site")) === "blockme.test", "site name");
-  eq(await p.textContent("#count"), "1", "first attempt");
-  eq((await p.textContent("#count-label")).trim(), "attempt today on blockme.test", "label singular");
-  ok((await p.textContent("#roast")).length > 10, "roast text");
-  ok((await p.textContent("#clock")).includes("A perfectly good time to focus"), "clock");
+  eq(await p.textContent("#headline"), "You blocked this site", "reason as the headline");
+  ok(await p.locator("#status").isHidden(), "nothing more to explain");
+  eq(await p.textContent("#count"), "1 try today", "first try");
+  const line = await p.textContent("#roast");
+  ok(line.length > 5 && !line.includes("blockme.test"), "Hoot says a line without repeating the site");
+  await p.click("#guard");
+  ok((await p.textContent("#roast")) !== line, "clicking Hoot changes the line");
+  for (const id of ["unblock", "idea", "clock", "verdict"]) eq(await p.locator(`#${id}`).count(), 0, `#${id} is gone`);
   await visit(p, `http://blockme.test:${PORT}/`);
   await waitFor(() => isBlockedPage(p, "blockme.test"), "blocked again");
   await p.waitForLoadState("load");
-  await waitFor(async () => (await p.textContent("#count")) === "2", "second attempt");
-  eq((await p.textContent("#count-label")).trim(), "attempts today on blockme.test", "label plural");
-  // reroll gives a different idea
-  const idea = await p.textContent("#idea"); await p.click("#reroll");
-  ok((await p.textContent("#idea")) !== idea, "idea changed");
-  // the Unblock button runs away and never unblocks
-  const before = await p.locator("#unblock").boundingBox();
-  await p.hover("#unblock").catch(() => {});
-  await sleep(700);
-  const after = await p.locator("#unblock").boundingBox();
-  ok(Math.abs(before.x - after.x) + Math.abs(before.y - after.y) > 1, "unblock button moved");
+  await waitFor(async () => (await p.textContent("#count")) === "2 tries today", "second try");
+  eq((await store("tries")).tries, undefined, "no history of tries while Insights is off");
   eq((await store("sites")).sites.length, 1, "still blocked");
   // Back to work leaves the blocked page
   await p.click("#back");
@@ -319,6 +497,20 @@ await test("wheel: the close button is clickable across its whole face", async (
   eq(hits, Array(5).fill("wheel-close"), "element under the close button");
   await p.click("#wheel-close");
   ok(await p.locator("#wheel-modal").isHidden(), "wheel closed");
+});
+
+await test("wheel: keeps its own look, whatever the page around it looks like", async () => {
+  const p = await ctx.newPage(); await p.goto(ext("blocked/blocked.html?site=example.com"));
+  await p.click("#wheel-open");
+  await waitFor(async () => (await p.textContent("#wheel-result")) === "Feeling lucky?", "wheel ready");
+  const css = (sel, prop) => p.evaluate(([s, k]) => getComputedStyle(document.querySelector(s))[k], [sel, prop]);
+  eq([await css("#wheel-result", "fontSize"), await css("#wheel-result", "lineHeight")], ["16px", "24px"], "text size");
+  eq(await css(".casino .muted", "color"), "rgb(139, 145, 163)", "small text color");
+  eq(await css("#wheel-close", "fontWeight"), "400", "close button");
+  const gold = await css("#wheel-spin", "backgroundImage");
+  ok(gold.includes("255, 204, 77"), `SPIN is gold: ${gold}`);
+  await p.hover("#wheel-spin"); await sleep(300);
+  eq(await css("#wheel-spin", "backgroundImage"), gold, "SPIN stays gold on hover");
 });
 
 await test("blocked page: no site parameter hides the wheel", async () => {
@@ -344,7 +536,8 @@ async function spin(p, r) {
 }
 
 await test("wheel: a losing spin gives no pass and starts the 20-minute cooldown", async () => {
-  await setStore({ sites: [site("blockme.test")] });
+  // The first spin of the day always wins, so this is the second one.
+  await setStore({ sites: [site("blockme.test")], spinDay: { key: todayKey(), counts: { "blockme.test": 1 } } });
   await waitFor(async () => (await rules()).length === 1, "rule");
   const p = await openBlocked("blockme.test");
   await spin(p, 0.99);
@@ -352,11 +545,26 @@ await test("wheel: a losing spin gives no pass and starts the 20-minute cooldown
   const s = await store(["passes", "spins", "spinDay"]);
   eq(Object.keys(s.passes || {}), [], "no pass");
   ok(s.spins["blockme.test"] > Date.now() - 20000, "cooldown stamp");
-  eq(s.spinDay.counts["blockme.test"], 1, "spin counted");
+  eq(s.spinDay.counts["blockme.test"], 2, "spin counted");
   await p.click("#wheel-close"); await p.click("#wheel-open");
   await waitFor(async () => (await p.textContent("#wheel-result")).includes("confiscated the wheel"), "cooldown message");
   ok(await p.locator("#wheel-spin").isDisabled(), "spin disabled");
   eq(await rules(), ["||blockme.test^"], "still blocked");
+});
+
+await test("cutscene: the video is small and is not loaded until it is played", async () => {
+  ok(fs.statSync(path.join(EXT, "art/cutscene.webm")).size < 160 * 1024, "cutscene.webm is under 160 KiB");
+  await setStore({ sites: [site("blockme.test")] });
+  await waitFor(async () => (await rules()).length === 1, "rule");
+  const p = await openBlocked("blockme.test");
+  await sleep(1000);
+  const state = () => p.evaluate(() => { const v = document.getElementById("cutscene"); return { ready: v.readyState, asked: performance.getEntriesByType("resource").some((e) => e.name.endsWith("cutscene.webm")) }; });
+  eq(await state(), { ready: 0, asked: false }, "nothing loaded when the page opens");
+  await p.click("#wheel-open"); await sleep(500);
+  eq(await state(), { ready: 0, asked: false }, "nothing loaded when the wheel opens");
+  // It still decodes and plays in this browser.
+  const played = await p.evaluate(async () => { const v = document.getElementById("cutscene"); v.muted = true; v.hidden = false; await v.play(); return { w: v.videoWidth, h: v.videoHeight, sec: Math.round(v.duration) }; });
+  eq(played, { w: 960, h: 540, sec: 5 }, "plays on demand");
 });
 
 async function jackpotTest(domain, tamper, expectDomains, maxMs) {
@@ -364,6 +572,14 @@ async function jackpotTest(domain, tamper, expectDomains, maxMs) {
   await waitFor(async () => (await rules()).length === expectDomains.length, "rules");
   const p = await openBlocked(domain);
   if (tamper) await p.evaluate(tamper);
+  // Note every message and every confetti piece, however briefly they show.
+  const seen = [];
+  await p.exposeFunction("noteSeen", (t) => { seen.push(t); });
+  await p.evaluate(() => {
+    const el = document.getElementById("wheel-result");
+    new MutationObserver(() => window.noteSeen(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true });
+    new MutationObserver((list) => { if (list.some((m) => [...m.addedNodes].some((n) => n.parentElement?.id === "confetti"))) window.noteSeen("RAIN"); }).observe(document.body, { childList: true, subtree: true });
+  });
   const t0 = Date.now();
   await spin(p, 0);
   await waitFor(async () => (await p.textContent("#wheel-result").catch(() => "")).includes("JACKPOT"), "jackpot text", 12000);
@@ -373,7 +589,13 @@ async function jackpotTest(domain, tamper, expectDomains, maxMs) {
     const { passes = {} } = await store("passes");
     return Object.keys(passes).length > 0;
   }, "pass granted", maxMs, 150);
-  const took = Date.now() - t0;
+  const took = Date.now() - t0, granted = Date.now();
+  await waitFor(() => !p.url().includes("blocked.html"), "left the blocked page", 8000, 50);
+  const wait = Date.now() - granted;
+  console.log(`      site opened ${wait} ms after the pass`);
+  ok(wait < 2000, `site opens right after the pass, no countdown (took ${wait} ms)`);
+  ok(!seen.some((t) => t.includes("Opening in")), "no countdown message");
+  ok(!seen.includes("RAIN"), "no emoji rain");
   const { passes } = await store("passes");
   eq(Object.keys(passes).sort(), [...expectDomains].sort(), "pass domains");
   for (const d of expectDomains) ok(passes[d] > Date.now() + 4.5 * 60000 && passes[d] < Date.now() + 5.1 * 60000, `5-minute pass for ${d}`);
@@ -388,6 +610,23 @@ await test("wheel: jackpot plays the cutscene, then gives a 5-minute pass", asyn
   const { took, played } = await jackpotTest("blockme.test", null, ["blockme.test"], 25000);
   console.log(`      pass after ${took} ms, cutscene reached ${played.toFixed(1)} s`);
   ok(played > 4, `cutscene played to the end (reached ${played.toFixed(1)} s)`);
+});
+
+await test("wheel: the first spin of the day on a site always wins, even with the worst luck", async () => {
+  // Spins yesterday, or today on another site, don't use up this site's first spin.
+  for (const spinDay of [{ key: "2020-01-01", counts: { "blockme.test": 5 } }, { key: todayKey(), counts: { "other.test": 3 } }]) {
+    await api(() => chrome.storage.local.clear());
+    await waitFor(async () => (await rules()).length === 0, "clean start");
+    await setStore({ sites: [site("blockme.test")], spinDay });
+    await waitFor(async () => (await rules()).length === 1, "rule");
+    const p = await openBlocked("blockme.test");
+    await spin(p, 0.999999);
+    await waitFor(async () => /JACKPOT|[a-z]\.( |$)/i.test(await p.textContent("#wheel-result")), "the wheel stops", 12000);
+    const text = await p.textContent("#wheel-result");
+    ok(text.includes("JACKPOT"), `it wins (got: ${text})`);
+    eq(await p.getAttribute(".slice.hit", "data-i"), "0", "the wheel stops on the pass slice");
+    await p.close();
+  }
 });
 
 await test("bug4: a pass won on x.com also unlocks twitter.com", async () => {
@@ -426,7 +665,6 @@ await test("pass: when a pass runs out the block returns and the open tab is kic
 
 
 // ---------------------------------------------------------------- part of a site
-const todayKey = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const popup = async () => { const p = await ctx.newPage(); await p.goto(ext("popup/popup.html")); return p; };
 // A tab on the blocked page may be going back by itself at the same moment, so wait for the title instead of reading it once.
 const loads = async (p, url, what) => { await visit(p, url); await waitFor(async () => (await p.title()) === `OK ${new URL(url).host}`, what); };
@@ -583,7 +821,7 @@ await test("focus: block my list overrides paused, off-schedule and limits, keep
     await waitFor(() => isBlockedPage(t, d), `${d} blocked`);
     await t.waitForLoadState("load"); await sleep(200);
   }
-  await waitFor(async () => (await t.textContent("#note")).includes("Focus session: 25 minutes to go"), "blocked page note");
+  await waitFor(async () => /^(25:00|24:\d\d) left to focus$/.test(await t.textContent("#headline")), "blocked page note");
   ok(await t.locator("#wheel-open").isVisible(), "wheel offered during a session");
   ok(await t.locator("#focus-exit").isVisible(), "end-early button on the blocked page");
   await loads(t, "http://fine.test/", "sites off the list still load");
@@ -602,7 +840,7 @@ await test("focus: when the session ends the blocks lift, the list unlocks and t
   eq(await p.locator(".item .pill").allTextContents(), ["Paused", "Blocked"], "pills after the session");
   ok(!(await p.locator("#list").getAttribute("class")).includes("locked"), "list unlocked");
   await waitFor(async () => t.url() === "http://paused.test/deep/page?x=1" && (await t.title()) === "OK paused.test", "the tab goes back to where it was by itself");
-  await waitFor(async () => await t2.locator("#note").isHidden(), "still-blocked site shows no focus note");
+  await waitFor(async () => !(await t2.textContent("#headline")).includes("focus"), "still-blocked site shows no focus note");
   ok(await t2.locator("#wheel-open").isVisible(), "wheel is back for the still-blocked site");
   await loads(t, "http://paused.test/", "site opens again");
 });
@@ -623,7 +861,7 @@ await test("focus: ending early takes a 60-second wait and can be called off", a
   await waitFor(async () => /^Ending in 00:5\d\. Changed your mind\?$/.test(await p.textContent("#exit-note")), "exit countdown");
   eq(await p.textContent("#focus-exit"), "Keep focusing", "link flips");
   eq((await rules()).length, 2, "still blocked while waiting");
-  await waitFor(async () => (await t.textContent("#focus-exit")) === "Keep focusing" && /ending in 00:\d\d/.test(await t.textContent("#note-text")), "blocked page shows the countdown too");
+  await waitFor(async () => (await t.textContent("#focus-exit")) === "Keep focusing" && /^Ending in (1:00|0:\d\d)$/.test(await t.textContent("#headline")), "blocked page shows the countdown too");
   await p.click("#focus-exit");
   ({ focus } = await store("focus"));
   ok(focus.exitAt === undefined && focus.until === until, "called off, session unchanged");
@@ -648,7 +886,7 @@ await test("focus: a wheel win during a session opens that one site", async () =
     await setStore({ sites: [site("lucky.test"), site("other.test")], passes: {}, spins: {}, focus: { until: Date.now() + 25 * 60000, mode } });
     await waitFor(async () => (await rules()).includes(mode === "all" ? "|http" : "||other.test^"), `${mode}: session rules`);
     const p = await openBlocked("lucky.test");
-    await waitFor(async () => (await p.textContent("#note-text")).includes("Focus session"), `${mode}: focus note`);
+    await waitFor(async () => (await p.textContent("#headline")).includes("left to focus"), `${mode}: focus note`);
     await spin(p, 0);
     await waitFor(() => p.url() === `http://lucky.test:${PORT}/`, `${mode}: tab sent to the site after the win`, 30000);
     eq(await p.title(), `OK lucky.test:${PORT}`, `${mode}: site loaded`);
@@ -683,7 +921,7 @@ await test("focus: block everything stops every site except the allowed ones", a
   }
   await visit(t, "http://random.test/");
   await waitFor(() => isBlockedPage(t, "random.test"), "blocked page"); await t.waitForLoadState("load");
-  await waitFor(async () => (await t.textContent("#note")).includes("Focus session"), "note on the blocked page");
+  await waitFor(async () => (await t.textContent("#headline")).includes("left to focus"), "note on the blocked page");
   ok(await t.locator("#wheel-open").isVisible(), "wheel offered");
   // a wheel pass opens that one site, and nothing else
   await api(() => chrome.storage.local.set({ passes: { "random.test": Date.now() + 120000 } }));
@@ -775,7 +1013,7 @@ await test("limit: when the minutes run out the site is blocked on the spot, unt
   eq(await rules(), ["||lim.test^"], "rule on");
   ok(((await store("usage")).usage.secs["lim.test"]) >= 60, "full minute recorded");
   await t.waitForLoadState("load");
-  await waitFor(async () => (await t.textContent("#note")).includes("Today's minute on lim.test is used up"), "blocked page explains the limit");
+  await waitFor(async () => (await t.textContent("#headline")) === "Daily limit reached" && (await t.textContent("#status")).includes("1 of 1 min used"), "blocked page explains the limit");
   ok(await t.locator("#wheel-open").isVisible(), "wheel still offered");
   await waitFor(async () => (await p.locator(".item .sched").textContent()) === "1 min used up, back tomorrow", "popup label updates live");
   eq(await p.locator(".item .pill").textContent(), "Blocked", "pill");
@@ -903,6 +1141,25 @@ await test("insights: time in the front tab is recorded per site, with opens and
   const hour = day.h[new Date().getHours()];
   ok(hour && hour[1] >= added - 0.5, `the hour holds the time as distraction: ${JSON.stringify(day.h)}`);
   ok(day.s["fine.test"] === undefined || day.s["fine.test"] < 5, "the other site has its own entry");
+});
+
+await test("insights: visits of a few seconds are all counted, without waiting for the one-minute check", async () => {
+  await setStore({ insights: { on: true, since: Date.now() } });
+  const t0 = Date.now();
+  const a = await ctx.newPage();
+  // Three sites in the same tab, then a fourth in another tab, 2 seconds each.
+  for (const name of ["one", "two", "three"]) { await loads(a, `http://${name}.test/`, `${name} loads`); await sleep(2000); }
+  const b = await ctx.newPage();
+  await loads(b, "http://four.test/", "four loads"); await sleep(2000);
+  await ctl.bringToFront(); await sleep(500);
+  ok(Date.now() - t0 < 25000, "the whole test takes less than half a minute");
+  const day = await actToday();
+  console.log(`      counted: ${JSON.stringify(day.s)}, opens: ${JSON.stringify(day.v)}`);
+  for (const name of ["one", "two", "three", "four"]) {
+    const secs = day.s[`${name}.test`] || 0;
+    ok(secs > 1.5 && secs < 3.5, `${name}.test: about 2 s (got ${secs})`);
+    eq(day.v[`${name}.test`], 1, `${name}.test opens`);
+  }
 });
 
 await test("insights: the minutes a site was in front are kept as time ranges", async () => {
@@ -1058,16 +1315,101 @@ await test("dashboard: marking a site as work moves its time out of distractions
   eq((await store("siteKinds")).siteKinds, { "youtube.com": "work" }, "the choice is saved");
 });
 
-await test("dashboard: pause stops the recording and delete removes every day", async () => {
+const openPage = async (path) => { const p = await ctx.newPage(); await p.goto(ext(path)); await p.waitForSelector("body[data-ready]"); return p; };
+await test("settings: the only place to turn Insights off, and it can be turned back on", async () => {
   await seedWeek();
-  const p = await dash();
-  await p.click("#pause");
-  await waitFor(async () => (await store("insights")).insights.on === false, "paused");
-  eq((await actKeys()).length, 7, "pausing keeps the data");
+  const d = await dash();
+  eq(await d.locator("#pause, #wipe").count(), 0, "no off switch on the Insights page");
+  const since = (await store("insights")).insights.since;
+  const p = await openPage("settings/settings.html");
+  ok(await p.isChecked("#ins-switch"), "shown as on");
+  await p.click("#ins-label");
+  await waitFor(async () => (await store("insights")).insights.on === false, "turned off");
+  eq((await actKeys()).length, 7, "turning it off keeps the data");
+  await p.click("#ins-label");
+  await waitFor(async () => (await store("insights")).insights.on === true, "turned on again");
+  eq((await store("insights")).insights.since, since, "keeps its start date");
+});
+
+await test("settings: delete needs two clicks and removes the days and the tries", async () => {
+  await seedWeek();
+  await setStore({ tries: { [todayKey()]: { "youtube.com": 3 } } });
+  const p = await openPage("settings/settings.html");
   await p.click("#wipe");
   eq((await actKeys()).length, 7, "one click does not delete");
   await p.click("#wipe");
-  await waitFor(async () => (await actKeys()).length === 0, "every day record is gone");
+  await waitFor(async () => (await actKeys()).length === 0 && !(await store("tries")).tries, "everything is gone");
+});
+
+await test("settings: opens from the popup, the Insights page and Chrome's own Options link", async () => {
+  eq(await api(() => chrome.runtime.getManifest().options_ui), { open_in_tab: true, page: "settings/settings.html" }, "options page");
+  const open = () => ctx.pages().filter((x) => x.url().startsWith(ext("settings/settings.html")));
+  await ctl.reload();
+  await ctl.click("#settings-btn");
+  await waitFor(() => open().length === 1, "opened from the popup");
+  await open()[0].close();
+  const d = await dash();
+  await d.click("#settings-link");
+  await waitFor(() => open().length === 1, "opened from the Insights page");
+  await ctl.bringToFront();
+});
+
+async function blockedWith(state, name = "blockme.test") {
+  await setStore(state);
+  const p = await ctx.newPage();
+  p.setViewportSize({ width: 1280, height: 720 });
+  await p.goto(ext(`blocked/blocked.html?site=${encodeURIComponent(name)}`));
+  await p.waitForSelector("body[data-ready]");
+  return p;
+}
+await test("blocked page charts: offered while Insights is off, shown after turning it on", async () => {
+  const p = await blockedWith({ sites: [site("blockme.test")] });
+  ok(await p.isVisible("#offer") && await p.isHidden("#charts"), "only the offer");
+  await p.click("#offer-on");
+  await waitFor(() => p.isVisible("#charts"), "charts appear");
+  ok((await store("insights")).insights.on === true, "Insights is on");
+});
+
+await test("blocked page charts: time, tries and hours, by mouse, keyboard and as a table", async () => {
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); const z = (x) => String(x).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+  const p = await blockedWith({
+    sites: [site("blockme.test")], insights: { on: true, since: Date.now() - 30 * 86400000 },
+    [`act:${day(1)}`]: { s: { "blockme.test": 3600 }, t: { "blockme.test": [[1260, 1320]] } },
+    [`act:${day(9)}`]: { s: { "blockme.test": 5400 } },
+    tries: { [day(1)]: { "blockme.test": 4 } },
+  });
+  eq([await txt(p, "#chart-big"), await txt(p, "#chart-note")], ["1h", "last 7 days, 30m less than the 7 days before"], "time");
+  eq(await p.locator(".col").count(), 7, "7 days");
+  await p.hover(".col >> nth=5");
+  ok((await txt(p, ".tip")).startsWith("1h"), "value on hover");
+  await p.focus('[data-tab="time"]'); await p.keyboard.press("ArrowRight");
+  eq([await txt(p, "#chart-big"), await txt(p, "#chart-note")], ["1 try", "today, 5 in the last 7 days"], "tries, with this visit counted");
+  eq((await store("tries")).tries[todayKey()], { "blockme.test": 1 }, "the try is saved while Insights is on");
+  await p.focus(".col >> nth=6"); await p.keyboard.press("ArrowLeft");
+  ok((await txt(p, ".tip")).startsWith("4 tries"), "value by keyboard");
+  await p.click('[data-tab="hours"]');
+  eq([await txt(p, "#chart-big"), await p.locator(".col").count()], ["20:00 to 22:00", 24], "hours");
+  await p.click("#chart-numbers");
+  eq(await p.locator("#chart-view tr").count(), 24, "table");
+  ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), "fits a 1280x720 window without scrolling");
+});
+
+await test("blocked page charts: a blocked part of a site says that time covers the whole site", async () => {
+  const p = await blockedWith({ sites: [site("youtube.com", { path: "/shorts" })], insights: { on: true, since: Date.now() } }, "youtube.com/shorts");
+  ok((await txt(p, "#chart-note")).startsWith("All of youtube.com"), "labelled");
+  await p.click('[data-tab="tries"]');
+  ok(!(await txt(p, "#chart-note")).includes("All of"), "tries are for the part itself");
+});
+
+await test("blocked page: a schedule says until when, a focus session shows its progress", async () => {
+  const p = await blockedWith({ sites: [site("blockme.test", { schedule: { days: [0, 1, 2, 3, 4, 5, 6], start: "00:00", end: "23:59" } })] });
+  eq(await p.textContent("#headline"), new Date().getHours() === 23 && new Date().getMinutes() === 59 ? "You blocked this site" : "Blocked until 23:59", "end time");
+  ok((await txt(p, "#status")).includes("Every day, 00:00-23:59"), "the schedule");
+  await setStore({ focus: { start: Date.now() - 600000, until: Date.now() + 600000, mode: "list" } });
+  await waitFor(async () => (await p.textContent("#headline")).includes("left to focus"), "focus headline");
+  const w = await p.evaluate(() => parseFloat(document.querySelector("#meter i").style.width));
+  ok(w > 49 && w < 52, `half way (${w}%)`);
+  ok((await txt(p, "#status")).includes("20 min session"), "length of the session");
 });
 
 await test("popup: shows today's time and opens the dashboard", async () => {
@@ -1088,6 +1430,208 @@ await test("popup: insights can be turned on from the popup", async () => {
   await ctl.click("#ins-on");
   await waitFor(async () => (await store("insights")).insights?.on === true, "turned on");
   await waitFor(() => ctl.isVisible("#ins-open"), "the popup now links to the dashboard");
+});
+
+// ---------------------------------------------------------------- backup
+const listOf = async () => ((await store("sites")).sites || []).map((x) => x.domain + (x.path || "")).sort();
+const backupFile = (sites, extra = {}) => ({ name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ app: "busted", version: 1, sites, ...extra })) });
+
+await test("backup: saves the list to a file, without any activity, and loads it back", async () => {
+  await setStore({ sites: [site("one.test", { limit: 20 }), site("two.test", { path: "/a", enabled: false })], insights: { on: true, since: 5 }, tries: { x: {} }, usage: { key: todayKey(), secs: { "one.test": 99 } } });
+  const p = await openPage("settings/settings.html");
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#backup-save")]);
+  ok(/^busted-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  const text = fs.readFileSync(await dl.path(), "utf8");
+  ok(!/tries|usage|insights/.test(text), "no activity in the file");
+  await setStore({ sites: [site("three.test")] });
+  await p.setInputFiles("#backup-file", { name: "b.json", mimeType: "application/json", buffer: Buffer.from(text) });
+  await waitFor(async () => (await txt(p, "#backup-msg")) === "Replace your list? Sites on it now: 1. Sites in this file: 2.", "asks first");
+  eq(await listOf(), ["three.test"], "nothing changed yet");
+  await p.click("#backup-go");
+  await waitFor(async () => (await listOf()).join() === "one.test,two.test/a", "list replaced");
+  const got = await store(["sites", "insights", "usage"]);
+  eq([got.sites[0].limit, got.sites[1].enabled], [20, false], "rules came back");
+  eq([got.insights.since, got.usage.secs["one.test"]], [5, 99], "Insights and used minutes untouched");
+});
+
+await test("backup: a wrong file or a changed mind changes nothing", async () => {
+  await setStore({ sites: [site("keep.test")] });
+  const p = await openPage("settings/settings.html");
+  await p.setInputFiles("#backup-file", { name: "x.json", mimeType: "application/json", buffer: Buffer.from("hello") });
+  await waitFor(async () => (await txt(p, "#backup-msg")) === "This isn't a Busted backup file.", "clear message");
+  ok(await p.isHidden("#backup-go"), "nothing to confirm");
+  await p.setInputFiles("#backup-file", backupFile([{ domain: "new.test" }]));
+  await waitFor(() => p.isVisible("#backup-no"), "asks first");
+  await p.click("#backup-no");
+  eq(await listOf(), ["keep.test"], "kept");
+});
+
+await test("backup: can't be loaded while the lock is on or during a focus session, even if it was opened before", async () => {
+  await setStore({ sites: [site("keep.test")] });
+  const p = await openPage("settings/settings.html");
+  for (const block of [{ lock: { mode: "wait", minutes: 1 } }, { focus: { start: Date.now(), until: Date.now() + 600000, mode: "list" } }]) {
+    await api(() => chrome.storage.local.remove(["lock", "focus"]));
+    await waitFor(() => p.isEnabled("#backup-load"), "allowed at first");
+    await p.setInputFiles("#backup-file", backupFile([]));
+    await waitFor(() => p.isVisible("#backup-go"), "asks first");
+    await setStore(block);
+    await waitFor(() => p.isDisabled("#backup-load"), "the button turns off");
+    await p.evaluate(() => document.getElementById("backup-go").click());
+    await sleep(300);
+    eq(await listOf(), ["keep.test"], `kept with ${Object.keys(block)[0]}`);
+  }
+});
+
+// ---------------------------------------------------------------- lock
+const WAIT = { mode: "wait", minutes: 1 };
+await test("lock: while on, nothing on the list can be paused, removed or edited, but sites can be added and resumed", async () => {
+  await setStore({ sites: [site("youtube.com"), site("off.test", { enabled: false })], lock: WAIT });
+  const p = await popup();
+  ok((await txt(p, "#lock-bar")).includes("locked"), "says so");
+  // Click through the page's own handlers, as if the disabled look could be got around.
+  const poke = (sel) => p.evaluate((x) => document.querySelector(x)?.click(), sel);
+  await poke(".item .enabled");
+  await poke(".item .remove");
+  await poke(".item .toggle-edit");
+  await poke('.item .seg button[data-mode="limit"]');
+  await p.locator(".chip.sel", { hasText: "YouTube" }).first().click();
+  await sleep(400);
+  const sites = (await store("sites")).sites;
+  eq(sites.map((x) => [x.domain, x.enabled, x.limit, x.schedule]), [["youtube.com", true, undefined, null], ["off.test", false, undefined, null]], "nothing changed");
+  ok((await txt(p, "#error")).includes("locked"), "the chip explains why");
+  await p.locator(".item .switch").nth(1).click();
+  await waitFor(async () => (await store("sites")).sites[1].enabled, "a paused site can be resumed");
+  await p.fill("#domain", "new.test"); await p.keyboard.press("Enter");
+  await waitFor(async () => (await listOf()).includes("new.test"), "a site can be added");
+});
+
+await test("lock: the wait can be called off, opens for a few minutes, and can be closed early", async () => {
+  await setStore({ sites: [site("a.test")], lock: WAIT });
+  const p = await popup();
+  eq(await txt(p, "#lock-bar button"), "Unlock (1 min wait)", "button");
+  await p.click("#lock-bar button");
+  await waitFor(async () => /^Unlocks in (1:00|0:5\d)/.test(await txt(p, "#lock-bar")), "countdown");
+  await p.evaluate(() => document.querySelector(".item .remove").click());
+  eq(await listOf(), ["a.test"], "still locked while waiting");
+  await p.click("#lock-bar button");
+  await waitFor(async () => (await store("lock")).lock.openFrom === undefined, "called off");
+  await setStore({ lock: { ...WAIT, openFrom: Date.now() + 1200 } });
+  await waitFor(async () => /^Unlocked for (5:00|4:5\d)/.test(await txt(p, "#lock-bar")), "opens by itself");
+  await p.locator(".item .switch").click();
+  await waitFor(async () => !(await store("sites")).sites[0].enabled, "can be paused now");
+  await p.click("#lock-bar button");
+  await waitFor(async () => (await txt(p, "#lock-bar")).includes("locked"), "locked again at once");
+});
+
+await test("lock: the code has to be typed by hand, and a wrong one doesn't open it", async () => {
+  await setStore({ sites: [site("a.test")], lock: { mode: "code" } });
+  const p = await popup();
+  await p.click("#lock-bar button");
+  const code = await txt(p, "#lock-bar .lock-code");
+  ok(/^(.{4}-){5}.{4}$/.test(code), code);
+  eq(await p.evaluate(() => { const i = document.querySelector(".lock-input"); return i.dispatchEvent(new ClipboardEvent("paste", { cancelable: true, bubbles: true })); }), false, "pasting is blocked");
+  eq(await p.evaluate(() => getComputedStyle(document.querySelector(".lock-code")).userSelect), "none", "can't be selected");
+  await p.fill(".lock-input", "WRONG"); await p.keyboard.press("Enter");
+  await waitFor(async () => (await txt(p, "#lock-bar")).includes("doesn't match"), "says it's wrong");
+  ok(!(await store("lock")).lock.openFrom, "still locked");
+  await sleep(1300);
+  eq(await txt(p, "#lock-bar .lock-code"), code, "the code stays the same while typing");
+  await p.fill(".lock-input", code.toLowerCase().replaceAll("-", " ")); await p.keyboard.press("Enter");
+  await waitFor(async () => (await txt(p, "#lock-bar")).startsWith("Unlocked for"), "opens");
+});
+
+await test("lock: turned on in Settings, and can't be turned off or changed there while it is locked", async () => {
+  const p = await openPage("settings/settings.html");
+  ok(await p.isHidden("#lock-minutes"), "off at first");
+  await p.selectOption("#lock-mode", "wait");
+  await waitFor(async () => (await store("lock")).lock?.mode === "wait", "on");
+  eq((await store("lock")).lock.minutes, 5, "5 minutes by default");
+  await waitFor(() => p.isDisabled("#lock-mode"), "locked at once");
+  ok(await p.isDisabled("#lock-minutes"), "the wait too");
+  await p.evaluate(() => { const x = document.getElementById("lock-mode"); x.disabled = false; x.value = "off"; x.dispatchEvent(new Event("change")); });
+  await sleep(300);
+  eq((await store("lock")).lock.mode, "wait", "still on");
+  await setStore({ lock: { mode: "wait", minutes: 5, openFrom: Date.now() - 1000 } });
+  await waitFor(() => p.isEnabled("#lock-mode"), "can be changed once open");
+  await p.selectOption("#lock-mode", "off");
+  await waitFor(async () => !(await store("lock")).lock, "off");
+});
+
+await test("lock: the Insights page can't remove a block either, even from a button that was already there", async () => {
+  await seedWeek();
+  await setStore({ sites: [site("youtube.com")] });
+  const p = await dash();
+  const row = p.locator('.site-row[data-site="youtube.com"]');
+  await waitFor(() => row.locator(".do-remove").isVisible(), "can be removed without the lock");
+  const old = await row.locator(".do-remove").elementHandle();
+  await setStore({ lock: WAIT });
+  await waitFor(async () => (await row.locator(".do-remove").count()) === 0, "no Remove button with the lock on");
+  ok((await row.textContent()).includes("locked"), "says it is locked");
+  await old.evaluate((b) => b.click());   // the old button, clicked anyway
+  await sleep(300);
+  eq(await listOf(), ["youtube.com"], "still blocked");
+  const other = p.locator(".site-row .do-block").first();
+  const added = await other.evaluate((b) => b.closest(".site-row").dataset.site);
+  await other.click();
+  await waitFor(async () => (await listOf()).includes(added), "another site can still be blocked");
+});
+
+// ---------------------------------------------------------------- hours
+await test("hours: a schedule can have several windows", async () => {
+  await setStore({ sites: [site("a.test", { schedule: { days: [1, 2, 3, 4, 5], start: "09:00", end: "12:00" } })] });
+  const p = await popup();
+  const sch = async () => (await store("sites")).sites[0].schedule;
+  await p.locator(".item .toggle-edit").click();
+  await p.locator(".item .add-window").click();
+  await waitFor(async () => (await sch()).more?.length === 1, "added");
+  eq((await sch()).more.map((w) => [w.start, w.end]), [["13:00", "15:00"]], "starts an hour after the last one");
+  await p.locator(".item .more-start").fill("14:00"); await p.locator(".item .more-start").dispatchEvent("change");
+  await waitFor(async () => (await sch()).more[0].start === "14:00", "changed");
+  eq(await p.locator(".item .sched").textContent(), "Weekdays, 09:00-12:00, 14:00-15:00", "label");
+  for (let i = 0; i < 8 && await p.locator(".item .add-window").isVisible(); i++) { await p.locator(".item .add-window").click(); await sleep(120); }
+  eq((await sch()).more.length, 5, "6 windows at most");
+  for (let n = 4; n >= 0; n--) { await p.locator(".item .more-remove").first().click(); await waitFor(async () => ((await sch()).more?.length || 0) === n, `${n} left`); }
+  eq([(await sch()).start, (await sch()).end], ["09:00", "12:00"], "the first window stays");
+});
+
+const nowPlus = (min) => { const d = new Date(Date.now() + min * 60000), z = (n) => String(n).padStart(2, "0"); return `${z(d.getHours())}:${z(d.getMinutes())}`; };
+const allDays = [0, 1, 2, 3, 4, 5, 6];
+await test("hours: a daily limit can work only during set hours", async () => {
+  await setStore({ sites: [site("lim.test")] });
+  const p = await popup();
+  await p.locator(".item .toggle-edit").click();
+  await p.locator(".item .seg button[data-mode=limit]").click();
+  await waitFor(async () => (await store("sites")).sites[0].limit === 30, "limit");
+  ok(await p.locator(".item .sched-fields").isHidden(), "all day at first");
+  await p.locator(".item .in-hours").click();
+  await waitFor(async () => (await store("sites")).sites[0].schedule?.start === "09:00", "hours added");
+  eq((await store("sites")).sites[0].limit, 30, "limit kept");
+  ok(await p.locator(".item .sched-fields").isVisible() && await p.locator(".item .limit-fields").isVisible(), "both are shown");
+  await p.locator(".item .seg button[data-mode=limit]").click();
+  await sleep(300);
+  ok((await store("sites")).sites[0].schedule, "clicking Daily limit again keeps the hours");
+  await p.locator(".item .in-hours").click();
+  await waitFor(async () => (await store("sites")).sites[0].schedule === null && (await store("sites")).sites[0].limit === 30, "all day again");
+});
+
+await test("hours: outside them a used-up limit doesn't block and no time is counted", async () => {
+  const outside = { days: allDays, start: nowPlus(120), end: nowPlus(180) };
+  await setStore({ sites: [site("lim.test", { limit: 1, schedule: outside })], usage: { key: todayKey(), secs: { "lim.test": 60 } } });
+  const a = await ctx.newPage(), b = await ctx.newPage();
+  await loads(a, "http://lim.test/", "opens outside the hours");
+  await a.bringToFront(); await sleep(2000); await b.bringToFront(); await sleep(500);
+  eq([(await store("usage")).usage.secs["lim.test"], await rules()], [60, []], "nothing counted, nothing blocked");
+});
+
+await test("hours: during them a used-up limit blocks, and the page says when it opens", async () => {
+  const start = nowPlus(-5), end = nowPlus(30);
+  const p = await blockedWith({ sites: [site("lim.test", { limit: 30, schedule: { days: allDays, start, end } })], usage: { key: todayKey(), secs: { "lim.test": 1800 } } }, "lim.test");
+  await waitFor(async () => (await rules()).length === 1, "blocked");
+  eq(await txt(p, "#headline"), "Daily limit reached", "headline");
+  const endsToday = end > nowPlus(0);
+  eq(await txt(p, "#side"), endsToday ? `Opens at ${end}` : "Resets at midnight", "when it opens");
+  const pop = await popup();
+  ok((await pop.locator(".item .sched").textContent()).startsWith("30 min used up"), "popup label");
 });
 
 // ---------------------------------------------------------------- wrap up

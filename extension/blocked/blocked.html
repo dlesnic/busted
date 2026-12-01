@@ -2,61 +2,72 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Nope. 🚫</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="blockedPage">Blocked by Busted</title>
   <link rel="icon" href="/icons/icon32.png" />
   <link rel="stylesheet" href="blocked.css" />
 </head>
 <body>
-  <div class="stars" aria-hidden="true"></div>
-
   <main>
-    <div class="guard" id="guard" aria-hidden="true" title="Hoot"><img class="hoot3d" src="/art/hoot_v2.webp" alt="" /></div>
-    <div class="badge">ACCESS DENIED</div>
-    <h1 id="headline">Nice try.</h1>
-    <p class="roast" id="roast"></p>
-
-    <div class="counter">
-      <span class="num" id="count">1</span>
-      <span class="label" id="count-label">attempt today on <b id="site">this site</b></span>
-    </div>
-    <p class="verdict" id="verdict"></p>
-    <div class="note" id="note" hidden>
-      <span id="note-text"></span>
-      <button id="focus-exit" class="note-btn" type="button" hidden>End session early</button>
+    <div class="hoot">
+      <p class="say" id="roast" aria-live="polite"></p>
+      <button class="guard" id="guard" type="button" aria-label="Hoot. Click for another line." data-i18n-label="hootLabel"><img class="hoot3d" src="/art/hoot_v2.webp" alt="" /></button>
     </div>
 
-    <div class="actions">
-      <button id="back" class="primary">😤 Fine, back to work</button>
-      <button id="unblock" class="runaway">Unblock it</button>
-    </div>
-    <button id="wheel-open" class="wheel-btn">🎰 Spin the Wheel of Freedom</button>
+    <div class="info">
+      <div class="site"><img id="site-icon" alt="" /><span id="site"></span></div>
+      <h1 data-i18n="isBlocked" id="headline">This site is blocked</h1>
+      <div id="status" class="status" hidden>
+        <div id="meter" class="meter" role="img" hidden><i></i></div>
+        <div id="facts" class="facts">
+          <b id="fact"></b>
+          <span id="side"></span>
+          <button id="focus-exit" class="small" type="button" hidden></button>
+        </div>
+      </div>
 
-    <div class="suggest">
-      <span class="muted">Instead, you could:</span>
-      <span id="idea"></span>
-      <button id="reroll" class="link" title="Another idea">↻</button>
+      <div class="actions">
+        <button data-i18n="backToWork" id="back" class="primary" type="button">Back to work</button>
+        <button data-i18n="tryPass" id="wheel-open" type="button">Try for a 5 min pass</button>
+      </div>
+
+      <section id="charts" class="panel" aria-label="Your use of this site" data-i18n-label="useLabel" hidden>
+        <div class="tabs" role="tablist">
+          <button data-i18n="tabTime" type="button" role="tab" data-tab="time" aria-controls="chart-view">Time</button>
+          <button data-i18n="tabTries" type="button" role="tab" data-tab="tries" aria-controls="chart-view">Tries</button>
+          <button data-i18n="tabHours" type="button" role="tab" data-tab="hours" aria-controls="chart-view">Hours</button>
+        </div>
+        <div class="sum"><strong id="chart-big"></strong><span id="chart-note"></span></div>
+        <div id="chart-view" role="tabpanel"></div>
+        <div class="foot"><span data-i18n="savedOnly">Saved only in your browser</span><button id="chart-numbers" type="button"></button></div>
+      </section>
+
+      <section id="offer" class="panel offer">
+        <div>
+          <b id="count"></b>
+          <p data-i18n="offerText">Insights shows your time on sites, when you use them, and your tries to open blocked ones. It's saved only in your browser, for 90 days.</p>
+        </div>
+        <button data-i18n="turnOn" id="offer-on" class="small" type="button">Turn on</button>
+      </section>
     </div>
   </main>
 
   <div id="wheel-modal" class="modal" hidden>
     <div class="casino">
-      <button id="wheel-close" class="x" title="Close">✕</button>
-      <h2 class="marquee">WHEEL <span>of</span> FREEDOM</h2>
-      <p class="muted small">One slice buys you 5 minutes. Guess how big it is.</p>
+      <button id="wheel-close" class="x" title="Close" data-i18n-title="close" aria-label="Close" data-i18n-label="close">✕</button>
+      <h2 id="wheel-title" class="marquee">WHEEL <span>of</span> FREEDOM</h2>
+      <p data-i18n="wheelText" class="muted small">One slice buys you 5 minutes. Guess how big it is.</p>
       <div class="stage">
         <div class="flapper" id="flapper" aria-hidden="true"></div>
-        <svg id="wheel" viewBox="-120 -120 240 240" aria-label="Wheel of Freedom"></svg>
+        <svg id="wheel" viewBox="-120 -120 240 240" aria-label="Wheel of Freedom" data-i18n-label="wheelLabel"></svg>
         <img id="hub" class="hub" src="/art/hoot_v2.webp" alt="" />
         <img id="laugh" class="laugh" src="/art/hoot_v2.webp" alt="" />
       </div>
-      <video id="cutscene" class="cutscene" src="/art/cutscene.webm" playsinline hidden></video>
+      <video id="cutscene" class="cutscene" src="/art/cutscene.webm" preload="none" playsinline hidden></video>
       <p id="wheel-result" class="wheel-result"></p>
-      <button id="wheel-spin" class="spin-btn">SPIN</button>
+      <button data-i18n="spinBtn" id="wheel-spin" class="spin-btn">SPIN</button>
     </div>
   </div>
-  <div id="confetti" aria-hidden="true"></div>
-
-  <footer id="clock"></footer>
 
   <script type="module" src="blocked.js"></script>
 </body>

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Busted: Website Blocker & Focus Mode",
-  "version": "1.4.0",
-  "description": "Website blocker and screen time tracker. Block sites on a schedule or with daily limits, block YouTube Shorts. Free, private.",
+  "name": "__MSG_extName__",
+  "default_locale": "en",
+  "version": "1.4.1",
+  "description": "__MSG_extDescription__",
   "permissions": [
     "declarativeNetRequest",
     "storage",
@@ -28,5 +29,9 @@
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"
     }
+  },
+  "options_ui": {
+    "page": "settings/settings.html",
+    "open_in_tab": true
   }
 }

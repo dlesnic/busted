@@ -1,19 +1,25 @@
 import {
-  DAY_LABELS, STATE_KEYS, normalizeDomain, parseTarget, siteKey, describeSchedule,
-  loadState, blockedNow, siteStatus, focusActive, focusEnd, FOCUS_EXIT_WAIT_SEC, limitLeft,
+  STATE_KEYS, normalizeDomain, parseTarget, siteKey, describeSchedule,
+  loadState, blockedNow, siteStatus, focusActive, focusEnd, FOCUS_EXIT_WAIT_SEC, limitEnd, limitLeft,
+  MAX_MORE_WINDOWS, scheduleWindows, timeText, toMinutes,
 } from "../lib/shared.js";
 import { PRESET_GROUPS, PRESET_ICON } from "../lib/presets.js";
-import { DAY_PREFIX, fmt, mood, MOOD_LEVEL, MOOD_LINES, summarize } from "../lib/insights.js";
+import { DAY_PREFIX, fmt, mood, MOOD_LEVEL, moodLines, summarize, turnOn } from "../lib/insights.js";
+import { dayShort, localize, rich, t, tn } from "../lib/i18n.js";
+import { changesLocked } from "../lib/lock.js";
+import { mountLock } from "../lib/lock-ui.js";
 import { todayKey } from "../lib/shared.js";
 
+localize();
 const $ = (sel) => document.querySelector(sel);
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon first
 const DEFAULT_SCHEDULE = { days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" };
 const DEFAULT_LIMIT = 30; // minutes a day
 const FOCUS_MAX_MIN = 180;
 
-// sites, passes (wheel passes), usage (daily-limit time), focus (running session), allow (sites open during "block everything")
-let st = { sites: [], passes: {}, usage: {}, focus: null, allow: [] };
+// sites, passes (wheel passes), usage (daily-limit time), focus (running session), allow (sites open during "block everything"),
+// lock (existing blocks can't be weakened)
+let st = { sites: [], passes: {}, usage: {}, focus: null, allow: [], lock: null };
 let prefs = { minutes: 25, mode: "list" }; // last focus session setup
 let openId = null;
 let showAllPresets = false;
@@ -46,14 +52,15 @@ async function renderInsights() {
   const line = $("#ins-today");
   line.textContent = "";
   const b = (text, cls) => { const e = document.createElement("b"); e.textContent = text; if (cls) e.className = cls; return e; };
-  if (!ins.on) line.append("Insights are paused");
-  else line.append("Today: ", b(fmt(sum.total)), " on sites, ", b(fmt(sum.byKind.distraction), "dis"), " on distractions");
+  if (!ins.on) line.append(t("insightsOff"));
+  else line.append(...rich("todayTime", b(fmt(sum.total)), b(fmt(sum.byKind.distraction), "dis")));
   // Hoot only speaks up when it is getting out of hand.
   const m = ins.on ? mood(sum.byKind.distraction) : "calm";
   $("#ins-hoot").className = `mood-${m}`;
-  $("#ins-mood").textContent = MOOD_LEVEL[m] >= MOOD_LEVEL.annoyed ? MOOD_LINES[m].join(" ") : "";
+  $("#ins-mood").textContent = MOOD_LEVEL[m] >= MOOD_LEVEL.annoyed ? moodLines(m).join(" ") : "";
 }
-$("#ins-on").addEventListener("click", async () => { await chrome.storage.local.set({ insights: { on: true, since: Date.now() } }); renderInsights(); });
+$("#ins-on").addEventListener("click", async () => { await chrome.storage.local.set({ insights: turnOn() }); renderInsights(); });
+$("#settings-btn").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("#ins-hide").addEventListener("click", async () => { await chrome.storage.local.set({ insights: { hidden: true } }); renderInsights(); });
 $("#ins-open").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard/dashboard.html") }));
 
@@ -63,6 +70,13 @@ async function save() {
 }
 
 const focusOn = () => focusActive(st.focus);
+/** Can existing entries be removed, edited or paused right now? */
+const canChange = () => !focusOn() && !changesLocked(st.lock);
+function change(edit) {
+  if (!canChange()) return render();
+  edit();
+  save();
+}
 
 function showError(msg) {
   const el = $("#error");
@@ -70,17 +84,17 @@ function showError(msg) {
   el.hidden = !msg;
 }
 
-const newSite = (t) => ({ id: crypto.randomUUID(), domain: t.domain, ...(t.path ? { path: t.path } : {}), enabled: true, schedule: null });
+const newSite = (target) => ({ id: crypto.randomUUID(), domain: target.domain, ...(target.path ? { path: target.path } : {}), enabled: true, schedule: null });
 const onList = (key) => st.sites.some((s) => siteKey(s) === key);
 
 async function addDomain(raw) {
-  const t = parseTarget(raw);
-  if (!t) return showError("That doesn't look like a domain. Try “youtube.com”.");
+  const target = parseTarget(raw);
+  if (!target) return showError(t("errDomain", "youtube.com"));
   // A pasted link means the whole site; type "youtube.com/shorts" to block one part.
-  if (/^\s*[a-z]+:\/\//i.test(raw)) t.path = "";
-  if (onList(siteKey(t))) return showError(`${siteKey(t)} is already on the list.`);
+  if (/^\s*[a-z]+:\/\//i.test(raw)) target.path = "";
+  if (onList(siteKey(target))) return showError(t("errOnList", siteKey(target)));
   showError("");
-  st.sites.unshift(newSite(t));
+  st.sites.unshift(newSite(target));
   await save();
 }
 
@@ -93,6 +107,9 @@ function faviconUrl(domain) {
 }
 
 const minutes = (sec) => Math.ceil(sec / 60);
+const two = (n) => String(n).padStart(2, "0");
+/** "23:30" + 60 -> "00:30" */
+const addMinutes = (hhmm, add) => { const m = (toMinutes(hhmm) + add) % 1440; return `${two(Math.floor(m / 60))}:${two(m % 60)}`; };
 const clock = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -102,12 +119,13 @@ function render() {
   const list = $("#list");
   list.innerHTML = "";
   list.classList.toggle("locked", focusOn());
+  list.classList.toggle("changes-locked", changesLocked(st.lock));
   const now = new Date();
   const n = st.sites.length;
 
-  if (focusOn() && st.focus.mode === "all") $("#summary").textContent = "Focus session: everything is blocked";
-  else if (n) $("#summary").textContent = `${blockedNow(st, now).length} of ${n} site${n === 1 ? "" : "s"} blocked right now`;
-  else $("#summary").textContent = "Nothing blocked. Living dangerously.";
+  if (focusOn() && st.focus.mode === "all") $("#summary").textContent = t("sumFocusAll");
+  else if (n) $("#summary").textContent = tn("sumBlocked", n, blockedNow(st, now).length, n);
+  else $("#summary").textContent = t("sumNone");
   $("#empty").hidden = n > 0;
   $("#rate").hidden = !!rate.answer || !n || focusOn() || Date.now() - rate.since < RATE_AFTER_MS;
 
@@ -124,7 +142,8 @@ function presetSelected(p) {
 async function togglePreset(p) {
   showError("");
   if (presetSelected(p)) {
-    if (focusOn()) return showError("Nothing leaves the list during a focus session.");
+    if (focusOn()) return showError(t("errFocusRemove"));
+    if (!canChange()) return showError(t("errLockRemove"));
     st.sites = st.sites.filter((s) => !p.domains.includes(siteKey(s)));
   } else {
     const fresh = p.domains.filter((d) => !onList(d)).map((d) => newSite(parseTarget(d)));
@@ -141,7 +160,7 @@ function renderChips() {
     if (showAllPresets) {
       const h = document.createElement("div");
       h.className = "group-name";
-      h.textContent = g.name;
+      h.textContent = t(g.label);
       box.appendChild(h);
     }
     const row = document.createElement("div");
@@ -150,7 +169,7 @@ function renderChips() {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "chip" + (presetSelected(p) ? " sel" : "");
-      b.title = (presetSelected(p) ? "Unblock " : "Block ") + p.domains.join(", ");
+      b.title = t(presetSelected(p) ? "unblockSites" : "blockSites", p.domains.join(", "));
       const img = document.createElement("img");
       img.src = faviconUrl(p.domains[0]);
       img.alt = "";
@@ -161,7 +180,7 @@ function renderChips() {
     }
     box.appendChild(row);
   }
-  $("#more").textContent = showAllPresets ? "Less ▴" : "More ▾";
+  $("#more").textContent = showAllPresets ? t("less") : t("more");
 }
 
 // --- focus session ---
@@ -170,7 +189,7 @@ function renderFocus() {
   const btn = $("#focus-btn");
   btn.classList.toggle("on", on);
   btn.classList.toggle("open", focusOpen && !on);
-  btn.textContent = on ? `🎯 ${clock(st.focus.until - Date.now())}` : "🎯 Focus";
+  btn.textContent = on ? `🎯 ${clock(st.focus.until - Date.now())}` : t("focusBtn");
   $("#focus-panel").hidden = !(focusOpen || on);
   if (on) confirming = false;
   $("#focus-setup").hidden = on || confirming;
@@ -179,22 +198,22 @@ function renderFocus() {
 
   if (on) {
     $("#focus-left").textContent = clock(st.focus.until - Date.now());
-    const end = new Date(st.focus.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    $("#focus-what").textContent = (st.focus.mode === "all" ? "Everything is blocked" : "Your whole list is blocked") + ` until ${end}.`;
+    const end = timeText(new Date(st.focus.until));
+    $("#focus-what").textContent = t(st.focus.mode === "all" ? "focusAllUntil" : "focusListUntil", end);
     const leaving = !!st.focus.exitAt;
     $("#exit-note").hidden = !leaving;
-    if (leaving) $("#exit-note").textContent = `Ending in ${clock(focusEnd(st.focus) - Date.now())}. Changed your mind?`;
-    $("#focus-exit").textContent = leaving ? "Keep focusing" : "End session early";
+    if (leaving) $("#exit-note").textContent = t("focusEnding", clock(focusEnd(st.focus) - Date.now()));
+    $("#focus-exit").textContent = leaving ? t("focusKeep") : t("focusEndEarly");
     $("#focus-exit").classList.toggle("primary", leaving);
     return;
   }
 
   if (confirming) {
-    const end = new Date(Date.now() + prefs.minutes * 60000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    $("#confirm-title").textContent = `Lock in for ${prefs.minutes} ${prefs.minutes === 1 ? "minute" : "minutes"}?`;
+    const end = timeText(new Date(Date.now() + prefs.minutes * 60000));
+    $("#confirm-title").textContent = tn("focusConfirm", prefs.minutes);
     $("#confirm-what").textContent = prefs.mode === "all"
-      ? `Every website will be blocked until ${end}` + (st.allow.length ? `, except: ${st.allow.join(", ")}.` : ". You allowed no sites, so nothing will open.")
-      : `Your whole list will be blocked until ${end}, paused and off-hours sites included.`;
+      ? (st.allow.length ? t("focusWhatExcept", end, st.allow.join(", ")) : t("focusWhatAll", end))
+      : t("focusWhatList", end);
     return;
   }
 
@@ -212,7 +231,7 @@ function renderFocus() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip allowed";
-    b.title = `Stop allowing ${d}`;
+    b.title = t("allowStop", d);
     b.textContent = d;
     b.addEventListener("click", () => saveAllow(st.allow.filter((x) => x !== d)));
     chips.appendChild(b);
@@ -221,9 +240,9 @@ function renderFocus() {
   const start = $("#focus-start");
   const empty = prefs.mode === "list" && st.sites.length === 0;
   start.disabled = empty;
-  start.textContent = `Start ${prefs.minutes}-minute focus`;
-  $("#focus-hint").textContent = empty ? "Your list is empty. Add a site first, or block everything."
-    : `No pause and no changes. Ending early takes a ${FOCUS_EXIT_WAIT_SEC}-second wait.`;
+  start.textContent = t("focusStartMin", prefs.minutes);
+  $("#focus-hint").textContent = empty ? t("focusEmpty")
+    : t("focusHint", FOCUS_EXIT_WAIT_SEC);
 }
 
 async function savePrefs(patch) {
@@ -261,7 +280,7 @@ $("#confirm-back").addEventListener("click", () => { confirming = false; renderF
 $("#confirm-go").addEventListener("click", async () => {
   if (focusOn()) return;
   confirming = false;
-  st.focus = { until: Date.now() + prefs.minutes * 60000, mode: prefs.mode };
+  st.focus = { start: Date.now(), until: Date.now() + prefs.minutes * 60000, mode: prefs.mode };
   await chrome.storage.local.set({ focus: st.focus });
   openId = null;
   render();
@@ -293,52 +312,60 @@ function renderItem(site, now) {
   const status = siteStatus(site, st, now);
   const pill = q(".pill");
   const [text, cls] = {
-    focus: ["Focus", "focus"], paused: ["Paused", "paused"], pass: ["Wheel pass", "pass"],
-    blocked: ["Blocked", "on"], idle: ["Off-hours", "idle"], limit: ["Open", "idle"],
+    focus: ["pillFocus", "focus"], paused: ["pillPaused", "paused"], pass: ["pillPass", "pass"],
+    blocked: ["pillBlocked", "on"], idle: ["pillOffHours", "idle"], limit: ["pillOpen", "idle"],
   }[status];
-  pill.textContent = text;
+  pill.textContent = t(text);
   pill.className = `pill ${cls}`;
+  node.classList.toggle("off", !site.enabled);
   if (!site.limit) q(".sched").textContent = describeSchedule(site.schedule);
-  else if (limitLeft(site, st.usage, now) > 0) q(".sched").textContent = `${minutes(limitLeft(site, st.usage, now))} of ${site.limit} min left today`;
-  else q(".sched").textContent = `${site.limit} min used up, back tomorrow`;
+  else if (status === "idle") q(".sched").textContent = t("limitHours", site.limit, describeSchedule(site.schedule));
+  else if (limitLeft(site, st.usage, now) > 0) q(".sched").textContent = t("limitLeft", minutes(limitLeft(site, st.usage, now)), site.limit);
+  else {
+    const time = timeText(limitEnd(site, now));
+    q(".sched").textContent = time === "00:00" ? tn("limitUsed", site.limit) : tn("limitUsedUntil", site.limit, site.limit, time);
+  }
 
   const enabled = q(".enabled");
   enabled.checked = site.enabled;
   enabled.addEventListener("change", () => {
-    if (focusOn()) return render();
+    // Resuming a site is always fine; pausing one is not while the list is locked.
+    if (focusOn() || (!enabled.checked && !canChange())) return render();
     site.enabled = enabled.checked;
     save();
   });
 
   q(".remove").addEventListener("click", () => {
-    if (focusOn()) return;
-    st.sites = st.sites.filter((s) => s.id !== site.id);
-    save();
+    change(() => { st.sites = st.sites.filter((s) => s.id !== site.id); });
   });
 
   const editor = q(".editor");
   const toggle = q(".toggle-edit");
-  editor.hidden = openId !== site.id || focusOn();
+  editor.hidden = openId !== site.id || !canChange();
   toggle.classList.toggle("active", !editor.hidden);
   toggle.addEventListener("click", () => {
-    if (focusOn()) return;
+    if (!canChange()) return;
     openId = openId === site.id ? null : site.id;
     render();
   });
 
-  // --- editor: always / schedule / daily limit (one at a time) ---
+  // --- editor: always / schedule / daily limit, which can also have hours ---
   const mode = site.limit ? "limit" : site.schedule ? "schedule" : "always";
-  q(".sched-fields").hidden = mode !== "schedule";
+  q(".sched-fields").hidden = !site.schedule;
+  q(".hours-hint").hidden = mode !== "limit";
+  q(".in-hours").checked = !!site.schedule;
   q(".limit-fields").hidden = mode !== "limit";
   const sch = site.schedule || { ...DEFAULT_SCHEDULE, days: [...DEFAULT_SCHEDULE.days] };
 
   node.querySelectorAll(".seg button").forEach((b) => {
     b.classList.toggle("sel", b.dataset.mode === mode);
     b.addEventListener("click", () => {
-      site.schedule = b.dataset.mode === "schedule" ? (site.schedule || sch) : null;
-      if (b.dataset.mode === "limit") site.limit = site.limit || DEFAULT_LIMIT;
-      else delete site.limit;
-      save();
+      if (b.dataset.mode === mode) return;
+      change(() => {
+        site.schedule = b.dataset.mode === "schedule" ? (site.schedule || sch) : null;
+        if (b.dataset.mode === "limit") site.limit = DEFAULT_LIMIT;
+        else delete site.limit;
+      });
     });
   });
 
@@ -346,12 +373,10 @@ function renderItem(site, now) {
   for (const d of DAY_ORDER) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = DAY_LABELS[d].slice(0, 2);
+    b.textContent = dayShort(d);
     b.classList.toggle("sel", sch.days.includes(d));
     b.addEventListener("click", () => {
-      sch.days = sch.days.includes(d) ? sch.days.filter((x) => x !== d) : [...sch.days, d];
-      site.schedule = sch;
-      save();
+      change(() => { sch.days = sch.days.includes(d) ? sch.days.filter((x) => x !== d) : [...sch.days, d]; });
     });
     daysEl.appendChild(b);
   }
@@ -359,9 +384,7 @@ function renderItem(site, now) {
   const presets = { weekdays: [1, 2, 3, 4, 5], weekends: [0, 6], all: [0, 1, 2, 3, 4, 5, 6] };
   node.querySelectorAll(".presets button").forEach((b) =>
     b.addEventListener("click", () => {
-      sch.days = [...presets[b.dataset.preset]];
-      site.schedule = sch;
-      save();
+      change(() => { sch.days = [...presets[b.dataset.preset]]; });
     })
   );
 
@@ -371,21 +394,45 @@ function renderItem(site, now) {
   end.value = sch.end;
   const onTime = () => {
     if (!start.value || !end.value) return;
-    sch.start = start.value;
-    sch.end = end.value;
-    site.schedule = sch;
-    save();
+    change(() => { sch.start = start.value; sch.end = end.value; });
   };
   start.addEventListener("change", onTime);
   end.addEventListener("change", onTime);
+
+  // More hours on the same days.
+  (sch.more || []).forEach((w, i) => {
+    const row = q(".times").cloneNode(true);
+    const [from, to] = row.querySelectorAll("input");
+    from.className = "more-start"; to.className = "more-end";
+    from.value = w.start; to.value = w.end;
+    for (const input of [from, to]) {
+      input.addEventListener("change", () => { if (from.value && to.value) change(() => { sch.more[i] = { start: from.value, end: to.value }; }); });
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "icon more-remove";
+    remove.title = t("hoursRemove");
+    remove.textContent = "✕";
+    remove.addEventListener("click", () => change(() => {
+      sch.more = sch.more.filter((_, k) => k !== i);
+      if (!sch.more.length) delete sch.more;
+    }));
+    row.append(remove);
+    q(".more-windows").append(row);
+  });
+  q(".add-window").hidden = (sch.more || []).length >= MAX_MORE_WINDOWS;
+  q(".add-window").addEventListener("click", () => change(() => {
+    const { end: last } = scheduleWindows(sch).at(-1);
+    sch.more = [...(sch.more || []), { start: addMinutes(last, 60), end: addMinutes(last, 180) }];
+  }));
+  q(".in-hours").addEventListener("change", (e) => change(() => { site.schedule = e.target.checked ? sch : null; }));
 
   const limitMin = q(".limit-min");
   limitMin.value = site.limit || DEFAULT_LIMIT;
   const setLimit = (m) => {
     m = Math.min(600, Math.floor(Number(m)));
     if (!(m >= 1)) return;
-    site.limit = m;
-    save();
+    change(() => { site.limit = m; });
   };
   limitMin.addEventListener("change", () => setLimit(limitMin.value));
   node.querySelectorAll(".limit-row button").forEach((b) => {
@@ -404,7 +451,7 @@ $("#add-form").addEventListener("submit", (e) => {
 
 $("#block-current").addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url || !/^https?:/.test(tab.url)) return showError("Current tab isn't a regular website.");
+  if (!tab?.url || !/^https?:/.test(tab.url)) return showError(t("errTab"));
   addDomain(new URL(tab.url).hostname);
 });
 
@@ -436,4 +483,11 @@ $("#rate-go").addEventListener("click", async () => {
 });
 
 $("#domain").focus();
-load();
+load().then(() => mountLock($("#lock-bar"), (lock) => { st.lock = lock; render(); }));
+
+// Lets the worker know that the popup is open, so it keeps counting the page behind it and brings today's time
+// up to date. Chrome ends the connection when the worker goes to sleep, so connect again while the popup is open.
+(function stayConnected() {
+  if (!chrome.runtime?.id) return; // the extension was just updated or removed
+  chrome.runtime.connect({ name: "popup" }).onDisconnect.addListener(stayConnected);
+})();

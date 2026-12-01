@@ -1,6 +1,5 @@
 // Shared helpers used by background, popup and blocked page.
-
-export const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+import { dayName, t } from "./i18n.js";
 
 /** "https://www.YouTube.com/watch?v=1" -> "youtube.com" ; returns "" if invalid */
 export function normalizeDomain(input) {
@@ -39,10 +38,16 @@ export function toMinutes(hhmm) {
   return h * 60 + m;
 }
 
+/** A schedule can have this many windows besides its first one. */
+export const MAX_MORE_WINDOWS = 5;
+
+/** Every time window of a schedule: its own start and end, then any extra ones. */
+export const scheduleWindows = (sch) => [{ start: sch.start, end: sch.end }, ...(sch.more || [])];
+
 /**
  * Is a site's block active at `now`?
  * site.schedule = null  -> always blocked
- * site.schedule = { days: [0..6], start: "09:00", end: "17:00" }
+ * site.schedule = { days: [0..6], start: "09:00", end: "17:00", more?: [{ start, end }] }
  * If start > end the window wraps past midnight (e.g. 22:00 -> 02:00);
  * the after-midnight part belongs to the previous day.
  */
@@ -50,9 +55,12 @@ export function isActive(site, now = new Date()) {
   if (!site.enabled) return false;
   const sch = site.schedule;
   if (!sch) return true;
-  const days = sch.days || [];
-  const start = toMinutes(sch.start);
-  const end = toMinutes(sch.end);
+  return scheduleWindows(sch).some((w) => windowActive(sch.days || [], w, now));
+}
+
+function windowActive(days, w, now) {
+  const start = toMinutes(w.start);
+  const end = toMinutes(w.end);
   const cur = now.getHours() * 60 + now.getMinutes();
   const today = now.getDay();
   const yesterday = (today + 6) % 7;
@@ -63,6 +71,22 @@ export function isActive(site, now = new Date()) {
   return (days.includes(today) && cur >= start) || (days.includes(yesterday) && cur < end);
 }
 
+/** When the schedule window that is active now ends (a Date), or null if it isn't active or never ends. */
+export function scheduleEnd(site, now = new Date()) {
+  if (!site.schedule || !isActive(site, now)) return null;
+  const times = [0, ...scheduleWindows(site.schedule).flatMap((w) => [toMinutes(w.start), toMinutes(w.end)])].sort((a, b) => a - b);
+  for (let d = 0; d <= 8; d++) {
+    for (const m of times) {
+      const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 0, m);
+      if (t > now && !isActive(site, t)) return t;
+    }
+  }
+  return null;
+}
+
+/** "18:05", with 24 hours everywhere, like the schedules. */
+export const timeText = (date) => [date.getHours(), date.getMinutes()].map((n) => String(n).padStart(2, "0")).join(":");
+
 /** Does hostname belong to domain (exact or subdomain)? */
 export function hostMatches(hostname, domain) {
   const h = hostname.toLowerCase().replace(/^www\./, "");
@@ -70,17 +94,18 @@ export function hostMatches(hostname, domain) {
 }
 
 export function describeSchedule(sch) {
-  if (!sch) return "Always";
+  if (!sch) return t("dayAlways");
   const days = [...(sch.days || [])].sort();
   let d;
   const key = days.join(",");
-  if (key === "0,1,2,3,4,5,6") d = "Every day";
-  else if (key === "1,2,3,4,5") d = "Weekdays";
-  else if (key === "0,6") d = "Weekends";
-  else if (days.length === 0) d = "No days";
-  else d = days.map((i) => DAY_LABELS[i]).join(" ");
-  const time = sch.start === sch.end ? "all day" : `${sch.start}-${sch.end}`;
-  return `${d}, ${time}`;
+  if (key === "0,1,2,3,4,5,6") d = t("dayEvery");
+  else if (key === "1,2,3,4,5") d = t("dayWeekdays");
+  else if (key === "0,6") d = t("dayWeekends");
+  else if (days.length === 0) d = t("dayNone");
+  else d = days.map((i) => dayName(i)).join(" ");
+  const windows = scheduleWindows(sch);
+  const time = windows.some((w) => w.start === w.end) ? t("dayAllDay") : windows.map((w) => `${w.start}-${w.end}`).join(", ");
+  return t("schedule", d, time);
 }
 
 export function todayKey(now = new Date()) {
@@ -97,11 +122,11 @@ export function urlMatches(u, site) {
 }
 
 // --- state: { sites, passes, usage, focus, allow } as read by loadState() ---
-export const STATE_KEYS = ["sites", "passes", "usage", "focus", "focusAllow"];
+export const STATE_KEYS = ["sites", "passes", "usage", "focus", "focusAllow", "lock"];
 
 export async function loadState() {
   const s = await chrome.storage.local.get(STATE_KEYS);
-  return { sites: s.sites || [], passes: s.passes || {}, usage: s.usage || {}, focus: s.focus || null, allow: s.focusAllow || [] };
+  return { sites: s.sites || [], passes: s.passes || {}, usage: s.usage || {}, focus: s.focus || null, allow: s.focusAllow || [], lock: s.lock };
 }
 
 /** focus = { until: timestamp, mode: "list" | "all", exitAt?: timestamp of a requested early end } */
@@ -119,17 +144,25 @@ export function limitLeft(site, usage, now = new Date()) {
   return Math.max(0, site.limit * 60 - usedSeconds(site, usage, now));
 }
 
+/** When a used-up daily limit stops blocking: at midnight, or at the end of its hours if that comes first. */
+export function limitEnd(site, now = new Date()) {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const end = scheduleEnd(site, now);
+  return end && end < midnight ? end : midnight;
+}
+
 /**
  * One word for where a list entry stands right now:
  * "focus" (blocked by a focus session), "paused", "pass" (wheel pass running),
  * "limit" (daily limit not used up yet), "idle" (outside its schedule) or "blocked".
+ * With both a limit and a schedule, the limit works during those hours and the site is open outside them.
  */
 export function siteStatus(site, st, now = new Date()) {
   const pass = (st.passes[siteKey(site)] || 0) > now.getTime();
   if (focusActive(st.focus, now) && st.focus.mode === "list") return pass ? "pass" : "focus";
   if (!site.enabled) return "paused";
-  const due = site.limit ? limitLeft(site, st.usage, now) <= 0 : isActive(site, now);
-  if (!due) return site.limit ? "limit" : "idle";
+  if (!isActive(site, now)) return "idle";
+  if (site.limit && limitLeft(site, st.usage, now) > 0) return "limit";
   return pass ? "pass" : "blocked";
 }
 
@@ -138,6 +171,32 @@ export const siteBlocked = (site, st, now = new Date()) => ["focus", "blocked"].
 /** Sites that stay open during a block-everything session: the allowed ones, plus any with a running wheel pass. */
 export const focusOpenHosts = (st, now = new Date()) =>
   [...new Set([...st.allow, ...Object.keys(st.passes).filter((k) => st.passes[k] > now.getTime() && !k.includes("/"))])];
+
+/**
+ * Does anything have to start or end on time? An enabled schedule or daily limit, a focus session or a running pass.
+ * Sites that are always blocked don't: Chrome's own rules block them without waking the extension.
+ */
+export const needsTick = (st, now = new Date()) =>
+  focusActive(st.focus, now) ||
+  Object.values(st.passes).some((t) => t > now.getTime()) ||
+  st.sites.some((s) => s.enabled && !!(s.schedule || s.limit));
+
+/**
+ * Minutes between checks: 1 while something has to start or end on time, 5 while only Insights is `counting` a page someone is looking at, 0 for none.
+ * Changing site, tab or window always counts at once, so this is only for long stays on one page.
+ */
+export const tickMinutes = (st, counting, now = new Date()) => (needsTick(st, now) ? 1 : counting ? 5 : 0);
+
+/**
+ * Why `name` (a list entry, or a bare host during a block-everything session) is blocked now:
+ * { kind: "focus" | "limit" | "schedule" | "always", entry }, or null if it isn't blocked.
+ */
+export function blockReason(name, st, now = new Date()) {
+  const entry = st.sites.find((s) => siteKey(s) === name) || null;
+  if (focusActive(st.focus, now)) return { kind: "focus", entry };
+  if (!entry || siteStatus(entry, st, now) !== "blocked") return null;
+  return { kind: entry.limit ? "limit" : entry.schedule ? "schedule" : "always", entry };
+}
 
 /** List entries blocked right now. */
 export function blockedNow(st, now = new Date()) {

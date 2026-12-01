@@ -1,0 +1,1013 @@
+{
+  "locale": {
+    "message": "ro"
+  },
+  "extName": {
+    "message": "Busted: Website Blocker & Focus Mode"
+  },
+  "extDescription": {
+    "message": "Blochează site-uri după un program sau cu limite zilnice, blochează YouTube Shorts și urmărește timpul pe ecran. Gratuit, privat."
+  },
+  "days3": {
+    "message": "Dum,Lun,Mar,Mie,Joi,Vin,Sâm"
+  },
+  "days2": {
+    "message": "Du,Lu,Ma,Mi,Jo,Vi,Sâ"
+  },
+  "dayAlways": {
+    "message": "Mereu"
+  },
+  "dayEvery": {
+    "message": "Zilnic"
+  },
+  "dayWeekdays": {
+    "message": "Luni-vineri"
+  },
+  "dayWeekends": {
+    "message": "În weekend"
+  },
+  "dayNone": {
+    "message": "Nicio zi"
+  },
+  "dayAllDay": {
+    "message": "toată ziua"
+  },
+  "schedule": {
+    "message": "$1, $2"
+  },
+  "durMin": {
+    "message": "$1 min"
+  },
+  "durLess": {
+    "message": "<1 min"
+  },
+  "durHour": {
+    "message": "$1 h"
+  },
+  "durHourMin": {
+    "message": "$1 h $2 min"
+  },
+  "kindWork": {
+    "message": "Muncă"
+  },
+  "kindDistraction": {
+    "message": "Distragere"
+  },
+  "kindNeutral": {
+    "message": "Neutru"
+  },
+  "groupPopular": {
+    "message": "Populare"
+  },
+  "groupSocial": {
+    "message": "Social și chat"
+  },
+  "groupVideo": {
+    "message": "Video și streaming"
+  },
+  "groupNews": {
+    "message": "Știri"
+  },
+  "groupShopping": {
+    "message": "Cumpărături"
+  },
+  "groupGames": {
+    "message": "Jocuri"
+  },
+  "backupWrong": {
+    "message": "Acesta nu e un fișier de backup Busted."
+  },
+  "backupNewer": {
+    "message": "Backupul e dintr-o versiune mai nouă de Busted. Actualizează întâi Busted."
+  },
+  "backupBadSite": {
+    "message": "Backupul conține un site pe care Busted nu îl poate citi, așa că nu s-a schimbat nimic."
+  },
+  "moodCalm1": {
+    "message": "Nimic de văzut aici."
+  },
+  "moodCalm2": {
+    "message": "Suspect."
+  },
+  "moodWatching1": {
+    "message": "Sunt cu ochii pe tine."
+  },
+  "moodWatching2": {
+    "message": "Continuă. Cu prudență."
+  },
+  "moodAnnoyed1": {
+    "message": "Așa mult? Pe bune?"
+  },
+  "moodAnnoyed2": {
+    "message": "Mai închide o filă, două."
+  },
+  "moodFurious1": {
+    "message": "Ajunge."
+  },
+  "moodFurious2": {
+    "message": "Închide fila. Ieși la aer."
+  },
+  "cardEmpty": {
+    "message": "Încă nu sunt destule date"
+  },
+  "cardEmptyText": {
+    "message": "Navighează ca de obicei. Primele cifre apar după vreo zece minute de utilizare."
+  },
+  "cardMore": {
+    "message": "Mai mult timp pe distrageri"
+  },
+  "cardMoreText": {
+    "message": "Site-urile care îți distrag atenția ți-au luat cu $1 mai mult timp decât în perioada anterioară: $2 față de $3."
+  },
+  "cardLess": {
+    "message": "Mai puțin timp pe distrageri"
+  },
+  "cardLessText": {
+    "message": "Site-urile care îți distrag atenția ți-au luat cu $1 mai puțin timp decât în perioada anterioară: $2 față de $3."
+  },
+  "cardTop": {
+    "message": "$1 îți distrage cel mai mult atenția"
+  },
+  "cardTopText": {
+    "message": "$1 îți ia în medie $2 pe zi, în total $3 în această perioadă."
+  },
+  "cardPeak": {
+    "message": "Orele când îți fuge mintea"
+  },
+  "cardPeakText": {
+    "message": "Se întâmplă mai ales între $1 și $2: atunci se adună $3 din timpul petrecut pe distrageri."
+  },
+  "cardOpens": {
+    "message": "Mai mult reflex decât vizită"
+  },
+  "cardOpensText_one": {
+    "message": "Ai deschis $1 o singură dată, cam $3 pe zi."
+  },
+  "cardOpensText_few": {
+    "message": "Ai deschis $1 de $2 ori, cam $3 pe zi."
+  },
+  "cardOpensText_other": {
+    "message": "Ai deschis $1 de $2 de ori, cam $3 pe zi."
+  },
+  "cardWork": {
+    "message": "Mai mult muncă"
+  },
+  "cardWorkText": {
+    "message": "Pe site-urile de muncă ai stat $1, adică $2 din timpul tău de navigare."
+  },
+  "suggCheck": {
+    "message": "Arunci des câte un ochi"
+  },
+  "suggCheckText_one": {
+    "message": "Deschizi $1 cam o dată pe zi, câte $3. Vizite scurte care se adună: $4 pe zi."
+  },
+  "suggCheckText_few": {
+    "message": "Deschizi $1 cam de $2 ori pe zi, câte $3 de fiecare dată. Vizite scurte care se adună: $4 pe zi."
+  },
+  "suggCheckText_other": {
+    "message": "Deschizi $1 cam de $2 de ori pe zi, câte $3 de fiecare dată. Vizite scurte care se adună: $4 pe zi."
+  },
+  "suggHours": {
+    "message": "Mai ales $1"
+  },
+  "suggHoursText": {
+    "message": "$1 îți ia $2 pe zi, din care $3 între $4 și $5."
+  },
+  "perDay": {
+    "message": "$1 pe zi"
+  },
+  "suggSpreadText": {
+    "message": "$1 îți ia $2 pe zi, câte puțin de-a lungul zilei."
+  },
+  "lockType": {
+    "message": "Scrie codul acesta ca să poți face modificări:"
+  },
+  "lockCode": {
+    "message": "Cod"
+  },
+  "lockUnlock": {
+    "message": "Descuie"
+  },
+  "cancel": {
+    "message": "Anulează"
+  },
+  "lockWrong": {
+    "message": "Codul nu se potrivește. Încearcă din nou:"
+  },
+  "lockLocked": {
+    "message": "Lista ta e încuiată"
+  },
+  "lockWithCode": {
+    "message": "Descuie cu un cod"
+  },
+  "lockNow": {
+    "message": "Încuie lista acum"
+  },
+  "lockWait": {
+    "message": "Descuie (aștepți $1 min)"
+  },
+  "lockOpensIn": {
+    "message": "Lista se descuie în $1"
+  },
+  "lockOpenFor": {
+    "message": "Listă descuiată încă $1"
+  },
+  "insightsOff": {
+    "message": "Statisticile sunt oprite"
+  },
+  "todayTime": {
+    "message": "Azi: $1 pe site-uri, $2 pe distrageri"
+  },
+  "errDomain": {
+    "message": "Nu pare a fi un domeniu. Încearcă „$1”."
+  },
+  "errOnList": {
+    "message": "$1 e deja pe listă."
+  },
+  "sumFocusAll": {
+    "message": "Sesiune de concentrare: totul e blocat"
+  },
+  "sumBlocked_one": {
+    "message": "Blocat acum: $1 din $2 site"
+  },
+  "sumBlocked_few": {
+    "message": "Blocate acum: $1 din $2 site-uri"
+  },
+  "sumBlocked_other": {
+    "message": "Blocate acum: $1 din $2 de site-uri"
+  },
+  "sumNone": {
+    "message": "Nimic blocat. Trăiești periculos."
+  },
+  "errFocusRemove": {
+    "message": "Nimic nu iese de pe listă în timpul unei sesiuni de concentrare."
+  },
+  "errLockRemove": {
+    "message": "Lista ta e încuiată. Descuie-o mai jos ca să poți elimina un site."
+  },
+  "unblockSites": {
+    "message": "Deblochează $1"
+  },
+  "blockSites": {
+    "message": "Blochează $1"
+  },
+  "less": {
+    "message": "Mai puține ▴"
+  },
+  "more": {
+    "message": "Mai multe ▾"
+  },
+  "focusBtn": {
+    "message": "🎯 Concentrare"
+  },
+  "focusAllUntil": {
+    "message": "Totul e blocat până la $1."
+  },
+  "focusListUntil": {
+    "message": "Toată lista ta e blocată până la $1."
+  },
+  "focusEnding": {
+    "message": "Se încheie în $1. Rămâi totuși în sesiune?"
+  },
+  "focusKeep": {
+    "message": "Continuă sesiunea"
+  },
+  "focusEndEarly": {
+    "message": "Încheie mai devreme"
+  },
+  "focusConfirm_one": {
+    "message": "Începi o sesiune de $1 minut?"
+  },
+  "focusConfirm_few": {
+    "message": "Începi o sesiune de $1 minute?"
+  },
+  "focusConfirm_other": {
+    "message": "Începi o sesiune de $1 de minute?"
+  },
+  "focusWhatExcept": {
+    "message": "Toate site-urile vor fi blocate până la $1, în afară de: $2."
+  },
+  "focusWhatAll": {
+    "message": "Toate site-urile vor fi blocate până la $1. Nu ai permis niciun site, deci nu se va deschide nimic."
+  },
+  "focusWhatList": {
+    "message": "Toată lista ta va fi blocată până la $1, inclusiv site-urile în pauză și cele aflate în afara programului."
+  },
+  "allowStop": {
+    "message": "Nu mai permite $1"
+  },
+  "focusStartMin": {
+    "message": "Începe sesiunea de $1 min"
+  },
+  "focusEmpty": {
+    "message": "Lista ta e goală. Adaugă întâi un site sau blochează tot."
+  },
+  "focusHint": {
+    "message": "Fără pauze, fără modificări. Ca să închei mai devreme, aștepți $1 s."
+  },
+  "pillFocus": {
+    "message": "Concentrare"
+  },
+  "pillPaused": {
+    "message": "În pauză"
+  },
+  "pillPass": {
+    "message": "Învoire"
+  },
+  "pillBlocked": {
+    "message": "Blocat"
+  },
+  "pillOffHours": {
+    "message": "Liber acum"
+  },
+  "pillOpen": {
+    "message": "Deschis"
+  },
+  "limitHours": {
+    "message": "$1 min, $2"
+  },
+  "limitLeft": {
+    "message": "Azi mai ai $1 din $2 min"
+  },
+  "limitUsed_one": {
+    "message": "$1 min consumat, se deschide mâine"
+  },
+  "limitUsed_few": {
+    "message": "$1 min consumate, se deschide mâine"
+  },
+  "limitUsed_other": {
+    "message": "$1 min consumate, se deschide mâine"
+  },
+  "limitUsedUntil_one": {
+    "message": "$1 min consumat, se deschide la $2"
+  },
+  "limitUsedUntil_few": {
+    "message": "$1 min consumate, se deschide la $2"
+  },
+  "limitUsedUntil_other": {
+    "message": "$1 min consumate, se deschide la $2"
+  },
+  "hoursRemove": {
+    "message": "Elimină intervalul"
+  },
+  "errTab": {
+    "message": "Fila curentă nu e un site obișnuit."
+  },
+  "loading": {
+    "message": "Se încarcă…"
+  },
+  "min25": {
+    "message": "25 min"
+  },
+  "min50": {
+    "message": "50 min"
+  },
+  "focusList": {
+    "message": "Blochează lista"
+  },
+  "focusAll": {
+    "message": "Blochează tot"
+  },
+  "allowHint": {
+    "message": "Totul e blocat, în afară de:"
+  },
+  "allow": {
+    "message": "Permite"
+  },
+  "focusStart": {
+    "message": "Începe sesiunea"
+  },
+  "focusHint60": {
+    "message": "Fără pauze, fără modificări. Ca să închei mai devreme, aștepți 60 s."
+  },
+  "focusWarn": {
+    "message": "Cât durează sesiunea, nu poți pune pauză și nu poți modifica nimic. Ca să închei mai devreme, aștepți 60 s."
+  },
+  "goBack": {
+    "message": "Înapoi"
+  },
+  "focusGo": {
+    "message": "Da, încep"
+  },
+  "block": {
+    "message": "Blochează"
+  },
+  "blockCurrent": {
+    "message": "＋ Blochează site-ul curent"
+  },
+  "quickAdd": {
+    "message": "Adaugă rapid"
+  },
+  "emptyTitle": {
+    "message": "Încă niciun site interzis."
+  },
+  "emptyText": {
+    "message": "Adaugă-ți mai sus dușmanul de moarte."
+  },
+  "insOffer": {
+    "message": "📊 Vezi unde ți se duce timpul. Datele se păstrează doar în acest browser."
+  },
+  "turnOn": {
+    "message": "Pornește"
+  },
+  "insights": {
+    "message": "Statistici"
+  },
+  "rateText": {
+    "message": "Hoot te tot judecă de ceva vreme. Îl judeci și tu?"
+  },
+  "rateGo": {
+    "message": "Evaluează Busted"
+  },
+  "rateNo": {
+    "message": "Nu, mersi"
+  },
+  "modeSchedule": {
+    "message": "Program"
+  },
+  "modeLimit": {
+    "message": "Limită zilnică"
+  },
+  "minADay": {
+    "message": "min pe zi"
+  },
+  "inHours": {
+    "message": "Doar în anumite intervale orare"
+  },
+  "limitHint": {
+    "message": "Când se termină minutele, site-ul e blocat până la miezul nopții sau până la sfârșitul intervalului setat, dacă acesta vine mai devreme. Se pune la socoteală doar timpul în care ai site-ul în față."
+  },
+  "hoursHint": {
+    "message": "În afara acestor intervale, site-ul e deschis și timpul nu se contorizează."
+  },
+  "from": {
+    "message": "De la"
+  },
+  "to": {
+    "message": "Până la"
+  },
+  "hoursAdd": {
+    "message": "+ Adaugă interval"
+  },
+  "schedHint": {
+    "message": "Început și sfârșit la aceeași oră = toată ziua. Sfârșit înainte de început = peste noapte."
+  },
+  "focusSession": {
+    "message": "Sesiune de concentrare"
+  },
+  "settings": {
+    "message": "Setări"
+  },
+  "custom": {
+    "message": "Altă durată"
+  },
+  "minutesMax": {
+    "message": "Minute (cel mult 180)"
+  },
+  "hideThis": {
+    "message": "Nu mai afișa"
+  },
+  "editTitle": {
+    "message": "Program sau limită zilnică"
+  },
+  "switchTitle": {
+    "message": "Activează / pune pe pauză"
+  },
+  "remove": {
+    "message": "Elimină"
+  },
+  "ofYourTime": {
+    "message": "$1 din timpul tău"
+  },
+  "insOffMood": {
+    "message": "Statisticile sunt oprite."
+  },
+  "moodToday": {
+    "message": "Azi, $1 pe distrageri. $2"
+  },
+  "moodOff": {
+    "message": "Nu văd nimic. Deocamdată."
+  },
+  "today": {
+    "message": "azi"
+  },
+  "longestDay": {
+    "message": "cel mai mult într-o zi: $1"
+  },
+  "dayTitle": {
+    "message": "$1: muncă $2, distrageri $3, neutru $4"
+  },
+  "hourTitle": {
+    "message": "$1-$2, $3"
+  },
+  "hoursNote": {
+    "message": "Cu cât culoarea e mai închisă, cu atât ai stat mai mult pe distrageri în ora respectivă."
+  },
+  "hoursNone": {
+    "message": "Niciun minut pe distrageri în această perioadă."
+  },
+  "onYourList": {
+    "message": "Pe lista ta: $1"
+  },
+  "actBlock": {
+    "message": "Blochează-l"
+  },
+  "actLimit": {
+    "message": "Limitează la $1 min pe zi"
+  },
+  "actHours": {
+    "message": "Blochează zilnic $1"
+  },
+  "lockedFocus": {
+    "message": "listă încuiată în timpul sesiunii"
+  },
+  "locked": {
+    "message": "listă încuiată"
+  },
+  "ruleLimit": {
+    "message": "Limită de $1 min pe zi"
+  },
+  "ruleHours": {
+    "message": "Blocat $1"
+  },
+  "whenMostly": {
+    "message": "mai ales $1"
+  },
+  "whenSpread": {
+    "message": "câte puțin toată ziua"
+  },
+  "kindTitle": {
+    "message": "Ce tip de site e acesta?"
+  },
+  "opens_one": {
+    "message": "$1 accesare"
+  },
+  "opens_few": {
+    "message": "$1 accesări"
+  },
+  "opens_other": {
+    "message": "$1 de accesări"
+  },
+  "sitesNone": {
+    "message": "Încă niciun site în această perioadă."
+  },
+  "removeTitle": {
+    "message": "Elimină $1 din lista ta de blocare"
+  },
+  "blockTitle": {
+    "message": "Blochează $1 tot timpul"
+  },
+  "limitTitle": {
+    "message": "Setează o limită zilnică de timp pentru $1"
+  },
+  "limit": {
+    "message": "Limitează"
+  },
+  "minPerDay": {
+    "message": "$1 min pe zi"
+  },
+  "insightsPage": {
+    "message": "Statistici Busted"
+  },
+  "todayCap": {
+    "message": "Azi"
+  },
+  "days7": {
+    "message": "7 zile"
+  },
+  "days30": {
+    "message": "30 de zile"
+  },
+  "offTitle": {
+    "message": "Vezi unde ți se duce timpul"
+  },
+  "offText": {
+    "message": "Busted poate ține o evidență simplă a site-urilor pe care petreci timp și o poate afișa aici: cât s-a dus pe muncă, cât pe distrageri și când îți fuge mintea."
+  },
+  "offList1": {
+    "message": "Evidența rămâne în acest browser. Nu se trimite nimic nicăieri, iar Busted nu are conturi de utilizator."
+  },
+  "offList2": {
+    "message": "Se păstrează doar numele site-urilor și intervalele în care ai fost pe ele, de exemplu „youtube.com, 21:05-21:40”. Niciodată adresele complete, titlurile paginilor sau căutările."
+  },
+  "offList3": {
+    "message": "Se numără și încercările tale de a deschide site-uri blocate."
+  },
+  "offList4": {
+    "message": "Din Setări, poți oricând să oprești statisticile sau să ștergi totul."
+  },
+  "turnOnInsights": {
+    "message": "Pornește statisticile"
+  },
+  "kpiTotal": {
+    "message": "Timp pe site-uri"
+  },
+  "distractions": {
+    "message": "Distrageri"
+  },
+  "dayByDay": {
+    "message": "Pe zile"
+  },
+  "whenTitle": {
+    "message": "Când apar distragerile"
+  },
+  "standsOut": {
+    "message": "Ce sare în ochi"
+  },
+  "suggested": {
+    "message": "Blocări sugerate"
+  },
+  "sites": {
+    "message": "Site-uri"
+  },
+  "sitesText": {
+    "message": "Când a fost deschis fiecare site, cât timp și ce tip de site e. Busted ghicește tipul; dacă a greșit, schimbă-l, iar cifrele se actualizează."
+  },
+  "showAll": {
+    "message": "Arată toate site-urile"
+  },
+  "insFoot": {
+    "message": "Se păstrează doar în acest browser: numele site-urilor, intervalele de timp și încercările tale de a deschide site-uri blocate. Datele mai vechi de 90 de zile se șterg. Din Setări, poți opri statisticile sau poți șterge datele."
+  },
+  "line1": {
+    "message": "Frumoasă încercare."
+  },
+  "line2": {
+    "message": "Nici vorbă."
+  },
+  "line3": {
+    "message": "Respins. Fără drept de apel."
+  },
+  "line4": {
+    "message": "Azi nu. Mâine, nici atât."
+  },
+  "line5": {
+    "message": "Curaj ai. Acces n-ai."
+  },
+  "line6": {
+    "message": "Refuzomatul 3000 zice nu."
+  },
+  "line7": {
+    "message": "Stop! Control de procrastinare."
+  },
+  "line8": {
+    "message": "Browserul tău e în arest la domiciliu."
+  },
+  "line9": {
+    "message": "Hoot ți-a analizat cererea. Hoot e dezamăgit."
+  },
+  "line10": {
+    "message": "O să fie tot aici și după ce termini. Probabil."
+  },
+  "line11": {
+    "message": "Versiunea ta din viitor tocmai ți-a trimis un mail. Cu majuscule."
+  },
+  "line12": {
+    "message": "Și site-ului îi e dor de tine. E o relație toxică. Pleacă."
+  },
+  "line13": {
+    "message": "Azi n-ai tastat nimic util cu viteza asta."
+  },
+  "line14": {
+    "message": "Undeva, un deadline își ascute cuțitul în liniște."
+  },
+  "again1": {
+    "message": "Deja se vede un tipar."
+  },
+  "again2": {
+    "message": "Hoot își ia notițe."
+  },
+  "again3": {
+    "message": "Sincer, începe să fie un pic penibil."
+  },
+  "again4": {
+    "message": "De-acum ar cam trebui să plătești chirie aici."
+  },
+  "again5": {
+    "message": "Devotament legendar pentru pierdutul vremii. N-ai rival."
+  },
+  "triesToday_one": {
+    "message": "$1 încercare azi"
+  },
+  "triesToday_few": {
+    "message": "$1 încercări azi"
+  },
+  "triesToday_other": {
+    "message": "$1 de încercări azi"
+  },
+  "until": {
+    "message": "Blocat până la $1"
+  },
+  "untilMidnight": {
+    "message": "Blocat până la miezul nopții"
+  },
+  "untilDayEnd": {
+    "message": "Blocat până la sfârșitul zilei de $1"
+  },
+  "endingIn": {
+    "message": "Se încheie în $1"
+  },
+  "changedMind": {
+    "message": "Rămâi totuși în sesiune?"
+  },
+  "leftToFocus": {
+    "message": "Încă $1 de concentrare"
+  },
+  "focusProgress": {
+    "message": "Progresul sesiunii de concentrare"
+  },
+  "minSession": {
+    "message": "Sesiune de $1 min"
+  },
+  "focusDone": {
+    "message": "Sesiunea de concentrare s-a încheiat"
+  },
+  "opening": {
+    "message": "Se deschide $1..."
+  },
+  "limitReached": {
+    "message": "Ai atins limita zilnică"
+  },
+  "limitUp": {
+    "message": "Timpul de azi s-a terminat"
+  },
+  "limitUsedOf_one": {
+    "message": "$1 din $2 min consumat"
+  },
+  "limitUsedOf_few": {
+    "message": "$1 din $2 min consumate"
+  },
+  "limitUsedOf_other": {
+    "message": "$1 din $2 min consumate"
+  },
+  "resetsMidnight": {
+    "message": "Se resetează la miezul nopții"
+  },
+  "opensAt": {
+    "message": "Se deschide la $1"
+  },
+  "youBlocked": {
+    "message": "Ai blocat acest site"
+  },
+  "isBlocked": {
+    "message": "Acest site e blocat"
+  },
+  "thisSite": {
+    "message": "acest site"
+  },
+  "wheelWait": {
+    "message": "Hoot a confiscat roata. O restituie peste $1 min. 🔒"
+  },
+  "wheelReady": {
+    "message": "O învârți sau nu?"
+  },
+  "wheelSpinning": {
+    "message": "Se învârte… 🤞"
+  },
+  "spinAgainBtn": {
+    "message": "MAI ÎNVÂRTE"
+  },
+  "spinBtn": {
+    "message": "ÎNVÂRTE"
+  },
+  "wheelJackpot": {
+    "message": "🎰 UAU! ÎNVOIRE DE 5 MIN?!"
+  },
+  "wheelLucky": {
+    "message": "Vulpoiul Lucky a intrat pe chat… 🦊"
+  },
+  "wheelWon_one": {
+    "message": "Lucky l-a prins pe Hoot în plasă. Ai $1 minut pe $2."
+  },
+  "wheelWon_few": {
+    "message": "Lucky l-a prins pe Hoot în plasă. Ai $1 minute pe $2."
+  },
+  "wheelWon_other": {
+    "message": "Lucky l-a prins pe Hoot în plasă. Ai $1 de minute pe $2."
+  },
+  "slicePass": {
+    "message": "ÎNVOIRE 5 MIN"
+  },
+  "sliceWork": {
+    "message": "La treabă"
+  },
+  "wheelMsgWork": {
+    "message": "Înapoi la treabă. Roata a vorbit."
+  },
+  "slicePush": {
+    "message": "10 flotări"
+  },
+  "wheelMsgPush": {
+    "message": "10 flotări. Hoot numără."
+  },
+  "sliceWater": {
+    "message": "Bea apă"
+  },
+  "wheelMsgWater": {
+    "message": "Bea un pahar cu apă. Apoi, la treabă."
+  },
+  "sliceAgain": {
+    "message": "Mai învârte"
+  },
+  "wheelMsgAgain": {
+    "message": "Mai învârte o dată! Hoot e în toane bune."
+  },
+  "sliceNo": {
+    "message": "Hoot zice nu"
+  },
+  "wheelMsgNo": {
+    "message": "Hoot zice nu. Hoot zice mereu nu."
+  },
+  "sliceStep": {
+    "message": "Un pas mic"
+  },
+  "wheelMsgStep": {
+    "message": "Notează următorul pas mic. Apoi fă-l."
+  },
+  "sliceNothing": {
+    "message": "Nimic"
+  },
+  "wheelMsgNothing": {
+    "message": "Te-ai ales cu... absolut nimic. Felicitări."
+  },
+  "wheelTitle": {
+    "message": "ROATA LIBERTĂȚII"
+  },
+  "blockedPage": {
+    "message": "Blocat de Busted"
+  },
+  "backToWork": {
+    "message": "Înapoi la treabă"
+  },
+  "tryPass": {
+    "message": "Cere o învoire de 5 min"
+  },
+  "tabTime": {
+    "message": "Timp"
+  },
+  "tabTries": {
+    "message": "Încercări"
+  },
+  "tabHours": {
+    "message": "Ore"
+  },
+  "savedOnly": {
+    "message": "Date salvate doar în browserul tău"
+  },
+  "offerText": {
+    "message": "Statisticile îți arată cât timp petreci pe site-uri, când le folosești și de câte ori ai încercat să le deschizi pe cele blocate. Datele se salvează doar în browserul tău, timp de 90 de zile."
+  },
+  "wheelText": {
+    "message": "O singură felie îți aduce 5 minute. Ghici cât e de mare."
+  },
+  "hootLabel": {
+    "message": "Hoot. Dă clic pentru altă replică."
+  },
+  "useLabel": {
+    "message": "Cum folosești acest site"
+  },
+  "close": {
+    "message": "Închide"
+  },
+  "wheelLabel": {
+    "message": "Roata libertății"
+  },
+  "tries_one": {
+    "message": "$1 încercare"
+  },
+  "tries_few": {
+    "message": "$1 încercări"
+  },
+  "tries_other": {
+    "message": "$1 de încercări"
+  },
+  "triesNote": {
+    "message": "azi, $1 în ultimele 7 zile"
+  },
+  "noDataYet": {
+    "message": "Încă nu sunt date"
+  },
+  "range": {
+    "message": "$1-$2"
+  },
+  "busiest": {
+    "message": "cele 2 ore de vârf, ultimele 7 zile"
+  },
+  "last7": {
+    "message": "ultimele 7 zile"
+  },
+  "last7Same": {
+    "message": "ultimele 7 zile, la fel ca în cele 7 dinainte"
+  },
+  "last7Less": {
+    "message": "ultimele 7 zile, cu $1 mai puțin decât în cele 7 dinainte"
+  },
+  "last7More": {
+    "message": "ultimele 7 zile, cu $1 mai mult decât în cele 7 dinainte"
+  },
+  "noData": {
+    "message": "Fără date"
+  },
+  "showChart": {
+    "message": "Arată graficul"
+  },
+  "showNumbers": {
+    "message": "Arată cifrele"
+  },
+  "allOfSite": {
+    "message": "Tot site-ul $1, $2"
+  },
+  "settingsPage": {
+    "message": "Setări Busted"
+  },
+  "setIns": {
+    "message": "Îți arată unde ți se duce timpul și afișează graficele de pe pagina de blocare."
+  },
+  "setInsText": {
+    "message": "Cât timp sunt pornite statisticile, Busted salvează numele site-urilor pe care le vizitezi, când, cât timp și cât de des le folosești, precum și încercările tale de a deschide site-uri blocate. Nu salvează niciodată adrese complete, titluri de pagini sau căutări."
+  },
+  "setInsText2": {
+    "message": "Totul rămâne în acest browser și se șterge după 90 de zile. Nu se trimite nimic nici nouă, nici altcuiva."
+  },
+  "setData": {
+    "message": "Datele din statistici"
+  },
+  "setDataText": {
+    "message": "Șterge toate zilele și încercările salvate. Lista ta de blocare rămâne."
+  },
+  "deleteAll": {
+    "message": "Șterge toate datele"
+  },
+  "lock": {
+    "message": "Lacăt"
+  },
+  "lockText": {
+    "message": "Face mai dificil să pui pe pauză, să modifici sau să elimini o blocare din impuls."
+  },
+  "off": {
+    "message": "Dezactivat"
+  },
+  "lockModeWait": {
+    "message": "Întâi aștepți"
+  },
+  "lockModeCode": {
+    "message": "Scrii un cod aleatoriu"
+  },
+  "lockHowLong": {
+    "message": "Cât aștepți"
+  },
+  "wait1": {
+    "message": "1 minut"
+  },
+  "wait5": {
+    "message": "5 minute"
+  },
+  "wait15": {
+    "message": "15 minute"
+  },
+  "lockMore": {
+    "message": "După ce descui lista, ai 5 minute să faci modificări. Poți oricând să adaugi site-uri sau să le reactivezi pe cele puse pe pauză. Nu există nicio parolă pe care s-o uiți. Lacătul nu poate împiedica eliminarea extensiei Busted din Chrome."
+  },
+  "backup": {
+    "message": "Backup"
+  },
+  "backupText": {
+    "message": "Lista ta de blocare și setările, într-un fișier. Activitatea ta și lacătul nu sunt incluse."
+  },
+  "save": {
+    "message": "Salvează"
+  },
+  "load": {
+    "message": "Încarcă"
+  },
+  "replace": {
+    "message": "Înlocuiește"
+  },
+  "deleteAgain": {
+    "message": "Dă clic din nou ca să ștergi"
+  },
+  "deleted": {
+    "message": "Date șterse"
+  },
+  "backupLocked": {
+    "message": "Descuie întâi lista"
+  },
+  "backupFocus": {
+    "message": "Nu se poate în timpul unei sesiuni de concentrare"
+  },
+  "backupAsk": {
+    "message": "Înlocuiești lista? Site-uri pe lista actuală: $1. Site-uri în acest fișier: $2."
+  },
+  "backupDone_one": {
+    "message": "Gata. Lista ta are acum $1 site."
+  },
+  "backupDone_few": {
+    "message": "Gata. Lista ta are acum $1 site-uri."
+  },
+  "backupDone_other": {
+    "message": "Gata. Lista ta are acum $1 de site-uri."
+  },
+  "domainHint": {
+    "message": "youtube.com sau youtube.com/shorts"
+  }
+}

@@ -1,19 +1,19 @@
 // The Insights page. Everything shown here is read from chrome.storage.local in this browser.
-import { KINDS, KIND_LABEL, kindOf } from "../lib/categories.js";
-import { DAY_PREFIX, fmt, insights, lastDays, mood, MOOD_LINES, peakWindow, siteHours, spanText, suggestBlocks, summarize } from "../lib/insights.js";
+import { KINDS, kindLabel, kindOf } from "../lib/categories.js";
+import { DAY_PREFIX, fmt, insights, lastDays, mood, moodLines, peakWindow, percent, siteHours, spanText, suggestBlocks, summarize, turnOn } from "../lib/insights.js";
 import { PRESET_ICON } from "../lib/presets.js";
-import { DAY_LABELS, describeSchedule, focusActive, todayKey } from "../lib/shared.js";
+import { dayName, locale, localize, t, tn } from "../lib/i18n.js";
+import { changesLocked } from "../lib/lock.js";
+import { describeSchedule, focusActive, scheduleWindows, todayKey } from "../lib/shared.js";
 
+localize();
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const SHOW_SITES = 12;
 
 let range = 7;          // days shown: 1, 7 or 30
 let showAll = false;    // the whole site list, not just the top ones
-let wipeArmed = false;  // "Delete all data" needs a second click
-let data = { days: {}, kinds: {}, settings: {}, sites: [], focus: null };
-
-const MOOD = MOOD_LINES;
+let data = { days: {}, kinds: {}, settings: {}, sites: [], focus: null, lock: null };
 
 async function load() {
   const all = await chrome.storage.local.get(null);
@@ -23,6 +23,7 @@ async function load() {
     settings: all.insights || {},
     sites: all.sites || [],
     focus: all.focus || null,
+    lock: all.lock || null,
   };
   render();
 }
@@ -35,7 +36,7 @@ function faviconUrl(site) {
   return u.toString();
 }
 
-const pct = (part, whole) => (whole > 0 ? `${Math.round((part / whole) * 100)}% of your time` : "");
+const pct = (part, whole) => (whole > 0 ? t("ofYourTime", percent(Math.round((part / whole) * 100))) : "");
 
 function render() {
   const started = !!data.settings.since;       // Insights were turned on at some point
@@ -58,15 +59,15 @@ function renderBoard() {
   for (const b of $("#range").children) b.classList.toggle("on", +b.dataset.range === range);
 
   // Hoot reacts to today, whatever period is shown.
-  const m = mood(today.byKind.distraction);
+  const m = mood(today.byKind.distraction), [line, more] = moodLines(m);
   $("#hoot").className = `mood-${m}`;
-  $("#mood-line").textContent = data.settings.on ? MOOD[m][0] : "Recording is paused.";
-  $("#mood-sub").textContent = data.settings.on ? `${fmt(today.byKind.distraction)} on distractions today. ${MOOD[m][1]}` : "I see nothing. For now.";
+  $("#mood-line").textContent = data.settings.on ? line : t("insOffMood");
+  $("#mood-sub").textContent = data.settings.on ? t("moodToday", fmt(today.byKind.distraction), more) : t("moodOff");
 
   $("#k-total").textContent = fmt(cur.total);
   $("#k-work").textContent = fmt(cur.byKind.work);
   $("#k-distraction").textContent = fmt(cur.byKind.distraction);
-  $("#k-total-sub").textContent = range === 1 ? "today" : `${fmt(cur.total / Math.max(1, cur.days))} a day`;
+  $("#k-total-sub").textContent = range === 1 ? t("today") : t("perDay", fmt(cur.total / Math.max(1, cur.days)));
   $("#k-work-sub").textContent = pct(cur.byKind.work, cur.total);
   $("#k-distraction-sub").textContent = pct(cur.byKind.distraction, cur.total);
 
@@ -76,9 +77,6 @@ function renderBoard() {
   renderCards(cur, prev);
   renderSuggest(cur, hours);
   renderSites(cur, hours, range === 1 ? data.days[todayKey(now)]?.t || {} : null);
-
-  $("#pause").textContent = data.settings.on ? "Pause recording" : "Resume recording";
-  $("#wipe").textContent = wipeArmed ? "Click again to delete everything" : "Delete all data";
 }
 
 function renderChart(sum, today) {
@@ -86,19 +84,19 @@ function renderChart(sum, today) {
   box.textContent = "";
   box.classList.toggle("many", sum.perDay.length > 10);
   const max = Math.max(1, ...sum.perDay.map((d) => d.work + d.distraction + d.neutral));
-  $("#chart-max").textContent = max > 1 ? `longest day ${fmt(max)}` : "";
+  $("#chart-max").textContent = max > 1 ? t("longestDay", fmt(max)) : "";
   for (const d of sum.perDay) {
     const [y, mo, da] = d.key.split("-").map(Number);
     const date = new Date(y, mo - 1, da);
     const col = el("div", "day" + (d.key === today ? " today" : ""));
-    col.title = `${DAY_LABELS[date.getDay()]} ${da}.${mo}: work ${fmt(d.work)}, distractions ${fmt(d.distraction)}, neutral ${fmt(d.neutral)}`;
+    col.title = t("dayTitle", `${dayName(date.getDay())} ${date.toLocaleDateString(locale(), { day: "numeric", month: "numeric" })}`, fmt(d.work), fmt(d.distraction), fmt(d.neutral));
     const bar = el("div", "bar");
     for (const [k, cls] of [["neutral", "n"], ["distraction", "d"], ["work", "w"]]) {
       const seg = el("i", cls);
       seg.style.height = `${(d[k] / max) * 100}%`;
       bar.appendChild(seg);
     }
-    col.append(bar, el("span", "", sum.perDay.length > 10 ? String(da) : DAY_LABELS[date.getDay()]));
+    col.append(bar, el("span", "", sum.perDay.length > 10 ? String(da) : dayName(date.getDay())));
     box.appendChild(col);
   }
 }
@@ -110,10 +108,10 @@ function renderHours(sum) {
   sum.hours.forEach((secs, h) => {
     const cell = el("i");
     cell.style.opacity = max > 0 ? String(0.08 + 0.92 * (secs / max)) : "0.08";
-    cell.title = `${String(h).padStart(2, "0")}:00 to ${String(h + 1).padStart(2, "0")}:00, ${fmt(secs)}`;
+    cell.title = t("hourTitle", `${String(h).padStart(2, "0")}:00`, `${String(h + 1).padStart(2, "0")}:00`, fmt(secs));
     box.appendChild(cell);
   });
-  $("#hours-note").textContent = max > 0 ? "Darker means more time on distracting sites in that hour." : "No distraction time in this period.";
+  $("#hours-note").textContent = max > 0 ? t("hoursNote") : t("hoursNone");
 }
 
 function renderCards(cur, prev) {
@@ -123,16 +121,16 @@ function renderCards(cur, prev) {
     const card = el("div", `card ${c.tone}`);
     card.dataset.id = c.id;
     card.append(el("h3", "", c.title), el("p", "", c.text));
-    const s = c.id === "top" && data.sites.find((x) => c.title.startsWith(x.domain + " "));
-    if (s) card.appendChild(el("p", "done", `On your list: ${ruleText(s).toLowerCase()}.`));
+    const s = c.id === "top" && ruleFor(c.site);
+    if (s) card.appendChild(el("p", "done", t("onYourList", ruleText(s))));
     box.appendChild(card);
   }
 }
 
 const ACTION_LABEL = {
-  block: () => "Block it",
-  limit: (a) => `Limit to ${a.minutes} min a day`,
-  schedule: (a) => `Block ${a.start}-${a.end} every day`,
+  block: () => t("actBlock"),
+  limit: (a) => t("actLimit", a.minutes),
+  schedule: (a) => t("actHours", `${a.start}-${a.end}`),
 };
 
 function actionButton(action, cls) {
@@ -162,14 +160,17 @@ function renderSuggest(cur, hours) {
   }
 }
 
+/** Why existing blocks can't be changed now, or "". */
+const whyLocked = ({ focus, lock }) => (focusActive(focus) ? t("lockedFocus") : changesLocked(lock) ? t("locked") : "");
+
 /** The list entry that covers a whole site, if any. */
 const ruleFor = (site) => data.sites.find((s) => s.domain === site && !s.path);
 
 function ruleText(s) {
-  if (!s.enabled) return "Paused";
-  if (s.limit) return `Limit ${s.limit} min a day`;
-  if (!s.schedule) return "Blocked";
-  return `Blocked ${s.schedule.start}-${s.schedule.end}`;
+  if (!s.enabled) return t("pillPaused");
+  if (s.limit) return t("ruleLimit", s.limit);
+  if (!s.schedule) return t("pillBlocked");
+  return t("ruleHours", scheduleWindows(s.schedule).map((w) => `${w.start}-${w.end}`).join(", "));
 }
 
 const LIMITS = [15, 30, 45, 60, 90, 120];
@@ -182,7 +183,7 @@ function renderSites(sum, hours, todaySpans) {
   const box = $("#sites");
   box.textContent = "";
   const rows = sum.sites.filter((s) => s.secs >= 1);
-  const locked = focusActive(data.focus);
+  const locked = whyLocked(data);
   const max = rows[0]?.secs || 1;
   for (const s of showAll ? rows : rows.slice(0, SHOW_SITES)) {
     const row = el("div", `site-row ${s.kind}`);
@@ -192,7 +193,7 @@ function renderSites(sum, hours, todaySpans) {
     const h = hours[s.site];
     let when = "";
     if (todaySpans) when = spanText(todaySpans[s.site]);
-    else if (h) { const w = peakWindow(h); when = w ? `mostly ${w.start}-${w.end}` : "spread through the day"; }
+    else if (h) { const w = peakWindow(h); when = w ? t("whenMostly", `${w.start}-${w.end}`) : t("whenSpread"); }
     const who = el("div", "who");
     const whenEl = el("span", "when muted");
     whenEl.title = when;
@@ -203,15 +204,15 @@ function renderSites(sum, hours, todaySpans) {
     const track = el("div", "track"); const fill = el("i"); fill.style.width = `${(s.secs / max) * 100}%`; track.appendChild(fill);
 
     const sel = el("select", "kind");
-    sel.title = "What kind of site is this?";
-    for (const k of KINDS) { const o = el("option", "", KIND_LABEL[k]); o.value = k; sel.appendChild(o); }
+    sel.title = t("kindTitle");
+    for (const k of KINDS) { const o = el("option", "", kindLabel(k)); o.value = k; sel.appendChild(o); }
     sel.value = s.kind;
     sel.addEventListener("change", () => setKind(s.site, sel.value));
 
-    row.append(img, who, track, el("span", "time", fmt(s.secs)), el("span", "opens muted", s.visits ? `${s.visits} opens` : ""), sel, siteActions(s.site, locked));
+    row.append(img, who, track, el("span", "time", fmt(s.secs)), el("span", "opens muted", s.visits ? tn("opens", s.visits) : ""), sel, siteActions(s.site, locked));
     box.appendChild(row);
   }
-  if (!rows.length) box.appendChild(el("p", "muted", "No sites in this period yet."));
+  if (!rows.length) box.appendChild(el("p", "muted", t("sitesNone")));
   $("#more").hidden = showAll || rows.length <= SHOW_SITES;
 }
 
@@ -221,26 +222,26 @@ function siteActions(site, locked) {
   const rule = ruleFor(site);
   if (rule) {
     const tag = el("span", "rule", ruleText(rule));
-    tag.title = rule.limit ? "" : describeSchedule(rule.schedule);
+    tag.title = rule.limit && !rule.schedule ? "" : describeSchedule(rule.schedule);
     box.appendChild(tag);
-    if (locked) { const l = el("span", "lock muted", "locked while focusing"); box.appendChild(l); }
+    if (locked) { const l = el("span", "lock muted", locked); box.appendChild(l); }
     else {
-      const rm = el("button", "do-remove", "Remove");
+      const rm = el("button", "do-remove", t("remove"));
       rm.type = "button";
-      rm.title = `Take ${site} off your block list`;
+      rm.title = t("removeTitle", site);
       rm.addEventListener("click", () => removeRule(site));
       box.appendChild(rm);
     }
     return box;
   }
-  const block = el("button", "do-block", "Block");
+  const block = el("button", "do-block", t("block"));
   block.type = "button";
-  block.title = `Block ${site} all the time`;
+  block.title = t("blockTitle", site);
   block.addEventListener("click", () => apply({ type: "block", site }));
   const lim = el("select", "do-limit");
-  lim.title = `Give ${site} a daily time limit`;
-  lim.appendChild(Object.assign(el("option", "", "Limit"), { value: "" }));
-  for (const m of LIMITS) lim.appendChild(Object.assign(el("option", "", `${m} min a day`), { value: String(m) }));
+  lim.title = t("limitTitle", site);
+  lim.appendChild(Object.assign(el("option", "", t("limit")), { value: "" }));
+  for (const m of LIMITS) lim.appendChild(Object.assign(el("option", "", t("minPerDay", m)), { value: String(m) }));
   lim.addEventListener("change", () => { if (lim.value) apply({ type: "limit", site, minutes: +lim.value }); });
   box.append(block, lim);
   return box;
@@ -255,8 +256,9 @@ async function setKind(site, kind) {
 
 /** Turn a suggestion into a real rule on the block list. */
 async function apply(action) {
-  const { sites = [] } = await chrome.storage.local.get("sites");
+  const { sites = [], focus, lock } = await chrome.storage.local.get(["sites", "focus", "lock"]);
   let site = sites.find((s) => s.domain === action.site && !s.path);
+  if (site && whyLocked({ focus, lock })) return load();
   if (!site) { site = { id: crypto.randomUUID(), domain: action.site, enabled: true, schedule: null }; sites.unshift(site); }
   site.enabled = true;
   if (action.type === "limit") { site.limit = action.minutes; site.schedule = null; }
@@ -265,10 +267,10 @@ async function apply(action) {
   await chrome.storage.local.set({ sites });
 }
 
-/** Take a whole-site entry off the block list. Not during a focus session, same as in the popup. */
+/** Take a whole-site entry off the block list. Not during a focus session or while locked, same as in the popup. */
 async function removeRule(domain) {
-  const { sites = [], focus } = await chrome.storage.local.get(["sites", "focus"]);
-  if (focusActive(focus)) return;
+  const { sites = [], focus, lock } = await chrome.storage.local.get(["sites", "focus", "lock"]);
+  if (whyLocked({ focus, lock })) return load();
   await chrome.storage.local.set({ sites: sites.filter((s) => !(s.domain === domain && !s.path)) });
 }
 
@@ -277,17 +279,19 @@ $("#range").addEventListener("click", (e) => {
   if (b) { range = +b.dataset.range; render(); }
 });
 $("#more").addEventListener("click", () => { showAll = true; render(); });
-$("#turn-on").addEventListener("click", () => chrome.storage.local.set({ insights: { on: true, since: Date.now() } }));
-$("#pause").addEventListener("click", () => chrome.storage.local.set({ insights: { ...data.settings, on: !data.settings.on } }));
-$("#wipe").addEventListener("click", async () => {
-  if (!wipeArmed) { wipeArmed = true; render(); setTimeout(() => { wipeArmed = false; render(); }, 5000); return; }
-  wipeArmed = false;
-  await chrome.storage.local.remove(Object.keys(data.days).map((d) => DAY_PREFIX + d));
-});
+$("#turn-on").addEventListener("click", () => chrome.storage.local.set({ insights: turnOn() }));
+$("#settings-link").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
 // Today's record changes about once a minute while the page is open: redraw from fresh data.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && Object.keys(changes).some((k) => k.startsWith(DAY_PREFIX) || ["insights", "siteKinds", "sites", "focus"].includes(k))) load();
+  if (area === "local" && Object.keys(changes).some((k) => k.startsWith(DAY_PREFIX) || ["insights", "siteKinds", "sites", "focus", "lock"].includes(k))) load();
 });
 
 load();
+
+// The lock opens and closes, and a focus session ends, without a storage change: redraw when that happens.
+let lockedBefore = "";
+setInterval(() => {
+  const now = whyLocked(data);
+  if (now !== lockedBefore) { lockedBefore = now; render(); }
+}, 1000);

@@ -5,6 +5,7 @@
   <title>Busted</title>
   <link rel="icon" href="/icons/icon32.png" />
   <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="/lib/lock.css" />
 </head>
 <body>
   <header>
@@ -12,89 +13,96 @@
       <img class="logo" src="/icons/icon128.png" alt="" />
       <div>
         <h1>Busted</h1>
-        <p id="summary" class="muted">Loading…</p>
+        <p data-i18n="loading" id="summary" class="muted">Loading…</p>
       </div>
     </div>
-    <button id="focus-btn" class="focus-btn" type="button" title="Focus session">🎯 Focus</button>
+    <div class="head-btns">
+      <button data-i18n="focusBtn" id="focus-btn" class="focus-btn" type="button" title="Focus session" data-i18n-title="focusSession">🎯 Focus</button>
+      <button id="settings-btn" class="icon" type="button" title="Settings" data-i18n-title="settings" aria-label="Settings" data-i18n-label="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+      </button>
+    </div>
   </header>
 
   <section id="focus-panel" class="panel" hidden>
     <div id="focus-setup">
       <div class="seg" id="focus-mins">
-        <button type="button" data-min="25">25 min</button>
-        <button type="button" data-min="50">50 min</button>
-        <input id="focus-custom" type="number" min="1" max="180" placeholder="Custom" title="Minutes (up to 180)" />
+        <button data-i18n="min25" type="button" data-min="25">25 min</button>
+        <button data-i18n="min50" type="button" data-min="50">50 min</button>
+        <input id="focus-custom" type="number" min="1" max="180" placeholder="Custom" data-i18n-placeholder="custom" title="Minutes (up to 180)" data-i18n-title="minutesMax" />
       </div>
       <div class="seg" id="focus-mode">
-        <button type="button" data-mode="list">Block my list</button>
-        <button type="button" data-mode="all">Block everything</button>
+        <button data-i18n="focusList" type="button" data-mode="list">Block my list</button>
+        <button data-i18n="focusAll" type="button" data-mode="all">Block everything</button>
       </div>
       <div id="focus-allow" hidden>
-        <p class="hint muted">Everything is blocked, except:</p>
+        <p data-i18n="allowHint" class="hint muted">Everything is blocked, except:</p>
         <div id="allow-chips" class="chip-row"></div>
         <form id="allow-form" autocomplete="off">
           <input id="allow-input" type="text" placeholder="docs.google.com" spellcheck="false" />
-          <button type="submit">Allow</button>
+          <button data-i18n="allow" type="submit">Allow</button>
         </form>
       </div>
-      <button id="focus-start" class="primary wide" type="button">Start focus</button>
-      <p id="focus-hint" class="hint muted">No pause and no changes. Ending early takes a 60-second wait.</p>
+      <button data-i18n="focusStart" id="focus-start" class="primary wide" type="button">Start focus</button>
+      <p data-i18n="focusHint60" id="focus-hint" class="hint muted">No pause and no changes. Ending early takes a 60-second wait.</p>
     </div>
     <div id="focus-confirm" hidden>
       <p id="confirm-title" class="confirm-title"></p>
       <p id="confirm-what" class="confirm-what"></p>
-      <p class="confirm-warn">No pause and no changes while it runs. Ending early takes a 60-second wait.</p>
+      <p data-i18n="focusWarn" class="confirm-warn">No pause and no changes while it runs. Ending early takes a 60-second wait.</p>
       <div class="confirm-row">
-        <button id="confirm-back" type="button">Go back</button>
-        <button id="confirm-go" class="primary" type="button">Lock me in</button>
+        <button data-i18n="goBack" id="confirm-back" type="button">Go back</button>
+        <button data-i18n="focusGo" id="confirm-go" class="primary" type="button">Lock me in</button>
       </div>
     </div>
     <div id="focus-running" hidden>
       <div id="focus-left" class="big">00:00</div>
       <p id="focus-what" class="muted"></p>
       <p id="exit-note" class="exit-note" hidden></p>
-      <button id="focus-exit" class="wide" type="button">End session early</button>
+      <button data-i18n="focusEndEarly" id="focus-exit" class="wide" type="button">End session early</button>
     </div>
   </section>
 
   <form id="add-form" autocomplete="off">
-    <input id="domain" type="text" placeholder="youtube.com or youtube.com/shorts" spellcheck="false" />
-    <button type="submit" class="primary">Block</button>
+    <input id="domain" type="text" placeholder="youtube.com or youtube.com/shorts" data-i18n-placeholder="domainHint" spellcheck="false" />
+    <button data-i18n="block" type="submit" class="primary">Block</button>
   </form>
-  <button id="block-current" class="ghost wide">＋ Block current site</button>
+  <button data-i18n="blockCurrent" id="block-current" class="ghost wide">＋ Block current site</button>
   <p id="error" class="error" hidden></p>
 
   <section class="quick">
     <div class="quick-head">
-      <span class="muted">Quick add</span>
-      <button id="more" class="link" type="button">More ▾</button>
+      <span data-i18n="quickAdd" class="muted">Quick add</span>
+      <button data-i18n="more" id="more" class="link" type="button">More ▾</button>
     </div>
     <div id="chips"></div>
   </section>
 
+  <div id="lock-bar" class="lock-bar" hidden></div>
+
   <ul id="list"></ul>
   <div id="empty" class="empty" hidden>
     <div class="empty-emoji">🧘</div>
-    <p>No banned sites yet.<br />Add your nemesis above.</p>
+    <p><span data-i18n="emptyTitle">No banned sites yet.</span><br /><span data-i18n="emptyText">Add your nemesis above.</span></p>
   </div>
 
   <div id="ins" class="ins" hidden>
     <div id="ins-off" hidden>
-      <span>📊 See where your time goes. Kept only in this browser.</span>
-      <span class="ins-btns"><button id="ins-on" class="primary" type="button">Turn on</button><button id="ins-hide" class="icon" type="button" title="Don't show this">✕</button></span>
+      <span data-i18n="insOffer">📊 See where your time goes. Kept only in this browser.</span>
+      <span class="ins-btns"><button data-i18n="turnOn" id="ins-on" class="primary" type="button">Turn on</button><button id="ins-hide" class="icon" type="button" title="Don't show this" data-i18n-title="hideThis">✕</button></span>
     </div>
     <div id="ins-live" hidden>
       <img id="ins-hoot" class="mood-calm" src="/art/hoot_v2.webp" alt="" />
       <span class="ins-text"><span id="ins-today"></span><span id="ins-mood" class="muted"></span></span>
-      <button id="ins-open" type="button">Insights</button>
+      <button data-i18n="insights" id="ins-open" type="button">Insights</button>
     </div>
   </div>
 
   <div id="rate" class="rate" hidden>
-    <p>Hoot has been judging you for a while. Judge him back?</p>
+    <p data-i18n="rateText">Hoot has been judging you for a while. Judge him back?</p>
     <div class="rate-row">
-      <button id="rate-go" class="primary" type="button">Rate Busted</button>
-      <button id="rate-no" type="button">No thanks</button>
+      <button data-i18n="rateGo" id="rate-go" class="primary" type="button">Rate Busted</button>
+      <button data-i18n="rateNo" id="rate-no" type="button">No thanks</button>
     </div>
   </div>
 
@@ -109,18 +117,18 @@
             <span class="sched muted"></span>
           </div>
         </div>
-        <button class="icon toggle-edit" title="Schedule or daily limit">⏱</button>
-        <label class="switch" title="Enable / pause">
+        <button class="icon toggle-edit" title="Schedule or daily limit" data-i18n-title="editTitle">⏱</button>
+        <label class="switch" title="Enable / pause" data-i18n-title="switchTitle">
           <input type="checkbox" class="enabled" />
           <span></span>
         </label>
-        <button class="icon remove" title="Remove">✕</button>
+        <button class="icon remove" title="Remove" data-i18n-title="remove">✕</button>
       </div>
       <div class="editor" hidden>
         <div class="seg">
-          <button type="button" data-mode="always">Always</button>
-          <button type="button" data-mode="schedule">Schedule</button>
-          <button type="button" data-mode="limit">Daily limit</button>
+          <button data-i18n="dayAlways" type="button" data-mode="always">Always</button>
+          <button data-i18n="modeSchedule" type="button" data-mode="schedule">Schedule</button>
+          <button data-i18n="modeLimit" type="button" data-mode="limit">Daily limit</button>
         </div>
         <div class="limit-fields">
           <div class="limit-row">
@@ -128,22 +136,26 @@
             <button type="button" data-limit="30">30</button>
             <button type="button" data-limit="60">60</button>
             <input type="number" class="limit-min" min="1" max="600" />
-            <span class="muted">min a day</span>
+            <span data-i18n="minADay" class="muted">min a day</span>
           </div>
-          <p class="hint muted">Open until the minutes run out, then blocked until midnight. Only time with the site in front of you counts.</p>
+          <label class="check"><input type="checkbox" class="in-hours" /> <span data-i18n="inHours">Only during set hours</span></label>
+          <p data-i18n="limitHint" class="hint muted">When the minutes run out, the site is blocked until midnight, or until its set hours end if that's sooner. Only time with the site in front of you counts.</p>
         </div>
         <div class="sched-fields">
+          <p data-i18n="hoursHint" class="hint hours-hint muted">Outside these hours the site is open and no time is counted.</p>
           <div class="days"></div>
           <div class="presets">
-            <button type="button" data-preset="weekdays">Weekdays</button>
-            <button type="button" data-preset="weekends">Weekends</button>
-            <button type="button" data-preset="all">Every day</button>
+            <button data-i18n="dayWeekdays" type="button" data-preset="weekdays">Weekdays</button>
+            <button data-i18n="dayWeekends" type="button" data-preset="weekends">Weekends</button>
+            <button data-i18n="dayEvery" type="button" data-preset="all">Every day</button>
           </div>
           <div class="times">
-            <label>From <input type="time" class="start" /></label>
-            <label>To <input type="time" class="end" /></label>
+            <label><span data-i18n="from">From</span> <input type="time" class="start" /></label>
+            <label><span data-i18n="to">To</span> <input type="time" class="end" /></label>
           </div>
-          <p class="hint muted">Same start &amp; end = all day. End before start = overnight.</p>
+          <div class="more-windows"></div>
+          <button data-i18n="hoursAdd" type="button" class="link add-window">+ Add hours</button>
+          <p data-i18n="schedHint" class="hint muted">Same start &amp; end = all day. End before start = overnight.</p>
         </div>
       </div>
     </li>

@@ -1,0 +1,941 @@
+{
+  "locale": {
+    "message": "vi"
+  },
+  "extName": {
+    "message": "Busted: Website Blocker & Focus Mode"
+  },
+  "extDescription": {
+    "message": "Chặn trang web và theo dõi thời gian dùng web. Chặn theo lịch hoặc giới hạn hằng ngày, chặn YouTube Shorts. Miễn phí, riêng tư."
+  },
+  "days3": {
+    "message": "CN,T2,T3,T4,T5,T6,T7"
+  },
+  "days2": {
+    "message": "CN,T2,T3,T4,T5,T6,T7"
+  },
+  "dayAlways": {
+    "message": "Luôn chặn"
+  },
+  "dayEvery": {
+    "message": "Mỗi ngày"
+  },
+  "dayWeekdays": {
+    "message": "Ngày thường"
+  },
+  "dayWeekends": {
+    "message": "Cuối tuần"
+  },
+  "dayNone": {
+    "message": "Chưa chọn ngày"
+  },
+  "dayAllDay": {
+    "message": "cả ngày"
+  },
+  "schedule": {
+    "message": "$1, $2"
+  },
+  "durMin": {
+    "message": "$1p"
+  },
+  "durLess": {
+    "message": "<1p"
+  },
+  "durHour": {
+    "message": "$1h"
+  },
+  "durHourMin": {
+    "message": "$1h $2p"
+  },
+  "kindWork": {
+    "message": "Công việc"
+  },
+  "kindDistraction": {
+    "message": "Xao nhãng"
+  },
+  "kindNeutral": {
+    "message": "Trung tính"
+  },
+  "groupPopular": {
+    "message": "Phổ biến"
+  },
+  "groupSocial": {
+    "message": "Mạng xã hội & chat"
+  },
+  "groupVideo": {
+    "message": "Video & phát trực tuyến"
+  },
+  "groupNews": {
+    "message": "Tin tức"
+  },
+  "groupShopping": {
+    "message": "Mua sắm"
+  },
+  "groupGames": {
+    "message": "Trò chơi"
+  },
+  "backupWrong": {
+    "message": "Đây không phải tệp sao lưu của Busted."
+  },
+  "backupNewer": {
+    "message": "Bản sao lưu này được tạo từ phiên bản Busted mới hơn. Hãy cập nhật Busted trước."
+  },
+  "backupBadSite": {
+    "message": "Bản sao lưu này có một trang web mà Busted không đọc được, nên không có gì thay đổi."
+  },
+  "moodCalm1": {
+    "message": "Chưa có gì để soi."
+  },
+  "moodCalm2": {
+    "message": "Đáng ngờ."
+  },
+  "moodWatching1": {
+    "message": "Hoot đang nhìn đấy."
+  },
+  "moodWatching2": {
+    "message": "Cứ tiếp tục. Nhưng cẩn thận."
+  },
+  "moodAnnoyed1": {
+    "message": "Nhiều vậy? Thật luôn?"
+  },
+  "moodAnnoyed2": {
+    "message": "Đóng bớt vài tab đi."
+  },
+  "moodFurious1": {
+    "message": "Đủ rồi đấy."
+  },
+  "moodFurious2": {
+    "message": "Đóng tab. Ra ngoài hít thở đi."
+  },
+  "cardEmpty": {
+    "message": "Chưa đủ dữ liệu"
+  },
+  "cardEmptyText": {
+    "message": "Cứ lướt web như bình thường. Những con số đầu tiên sẽ xuất hiện sau khoảng 10 phút sử dụng."
+  },
+  "cardMore": {
+    "message": "Xao nhãng nhiều hơn"
+  },
+  "cardMoreText": {
+    "message": "Thời gian trên các trang gây xao nhãng tăng $1 so với giai đoạn trước: $2 so với $3."
+  },
+  "cardLess": {
+    "message": "Xao nhãng ít hơn"
+  },
+  "cardLessText": {
+    "message": "Thời gian trên các trang gây xao nhãng giảm $1 so với giai đoạn trước: $2 so với $3."
+  },
+  "cardTop": {
+    "message": "$1 khiến bạn xao nhãng nhất"
+  },
+  "cardTopText": {
+    "message": "$1 chiếm trung bình $2 mỗi ngày, tổng cộng $3 trong giai đoạn này."
+  },
+  "cardPeak": {
+    "message": "Giờ bạn dễ xao nhãng"
+  },
+  "cardPeakText": {
+    "message": "Nhiều nhất là từ $1 đến $2: chiếm $3 thời gian xao nhãng của bạn."
+  },
+  "cardOpens": {
+    "message": "Mở theo thói quen"
+  },
+  "cardOpensText_other": {
+    "message": "Bạn đã mở $1 $2 lần, khoảng $3 lần mỗi ngày."
+  },
+  "cardWork": {
+    "message": "Chủ yếu là công việc"
+  },
+  "cardWorkText": {
+    "message": "Các trang công việc chiếm $1, tức $2 thời gian lướt web của bạn."
+  },
+  "suggCheck": {
+    "message": "Thói quen ngó qua"
+  },
+  "suggCheckText_other": {
+    "message": "Bạn mở $1 khoảng $2 lần mỗi ngày, mỗi lần $3. Chỉ ngó qua một chút, nhưng cộng lại thành $4 mỗi ngày."
+  },
+  "suggHours": {
+    "message": "Chủ yếu $1"
+  },
+  "suggHoursText": {
+    "message": "$1 chiếm $2 mỗi ngày, trong đó $3 là từ $4 đến $5."
+  },
+  "perDay": {
+    "message": "$1 mỗi ngày"
+  },
+  "suggSpreadText": {
+    "message": "$1 chiếm $2 mỗi ngày, rải rác trong ngày."
+  },
+  "lockType": {
+    "message": "Nhập mã này để thay đổi:"
+  },
+  "lockCode": {
+    "message": "Mã"
+  },
+  "lockUnlock": {
+    "message": "Mở khóa"
+  },
+  "cancel": {
+    "message": "Hủy"
+  },
+  "lockWrong": {
+    "message": "Mã không khớp. Thử lại:"
+  },
+  "lockLocked": {
+    "message": "Danh sách đang khóa"
+  },
+  "lockWithCode": {
+    "message": "Mở khóa bằng mã"
+  },
+  "lockNow": {
+    "message": "Khóa ngay"
+  },
+  "lockWait": {
+    "message": "Mở khóa (chờ $1 phút)"
+  },
+  "lockOpensIn": {
+    "message": "Mở khóa sau $1"
+  },
+  "lockOpenFor": {
+    "message": "Đã mở khóa, còn $1"
+  },
+  "insightsOff": {
+    "message": "Thống kê đang tắt"
+  },
+  "todayTime": {
+    "message": "Hôm nay: $1 trên web, $2 xao nhãng"
+  },
+  "errDomain": {
+    "message": "Có vẻ đây không phải tên miền. Hãy thử “$1”."
+  },
+  "errOnList": {
+    "message": "$1 đã có trong danh sách."
+  },
+  "sumFocusAll": {
+    "message": "Phiên tập trung: đang chặn tất cả"
+  },
+  "sumBlocked_other": {
+    "message": "Đang chặn $1/$2 trang"
+  },
+  "sumNone": {
+    "message": "Không chặn trang nào. Sống liều ghê."
+  },
+  "errFocusRemove": {
+    "message": "Không thể xóa trang nào khỏi danh sách trong phiên tập trung."
+  },
+  "errLockRemove": {
+    "message": "Danh sách đang khóa. Hãy mở khóa bên dưới để xóa trang web."
+  },
+  "unblockSites": {
+    "message": "Bỏ chặn $1"
+  },
+  "blockSites": {
+    "message": "Chặn $1"
+  },
+  "less": {
+    "message": "Thu gọn ▴"
+  },
+  "more": {
+    "message": "Xem thêm ▾"
+  },
+  "focusBtn": {
+    "message": "🎯 Tập trung"
+  },
+  "focusAllUntil": {
+    "message": "Mọi trang web đều bị chặn đến $1."
+  },
+  "focusListUntil": {
+    "message": "Toàn bộ danh sách bị chặn đến $1."
+  },
+  "focusEnding": {
+    "message": "Kết thúc sau $1. Bạn đổi ý rồi à?"
+  },
+  "focusKeep": {
+    "message": "Tập trung tiếp"
+  },
+  "focusEndEarly": {
+    "message": "Kết thúc sớm"
+  },
+  "focusConfirm_other": {
+    "message": "Chốt tập trung $1 phút?"
+  },
+  "focusWhatExcept": {
+    "message": "Mọi trang web sẽ bị chặn đến $1, trừ: $2."
+  },
+  "focusWhatAll": {
+    "message": "Mọi trang web sẽ bị chặn đến $1. Bạn chưa cho phép trang nào nên sẽ không mở được gì."
+  },
+  "focusWhatList": {
+    "message": "Toàn bộ danh sách sẽ bị chặn đến $1, kể cả các trang đang tạm dừng hoặc ngoài giờ chặn."
+  },
+  "allowStop": {
+    "message": "Ngừng cho phép $1"
+  },
+  "focusStartMin": {
+    "message": "Bắt đầu $1 phút tập trung"
+  },
+  "focusEmpty": {
+    "message": "Danh sách đang trống. Hãy thêm trang web trước hoặc chặn tất cả."
+  },
+  "focusHint": {
+    "message": "Không thể tạm dừng hay thay đổi. Muốn kết thúc sớm phải chờ $1 giây."
+  },
+  "pillFocus": {
+    "message": "Tập trung"
+  },
+  "pillPaused": {
+    "message": "Tạm dừng"
+  },
+  "pillPass": {
+    "message": "Vé 5 phút"
+  },
+  "pillBlocked": {
+    "message": "Đang chặn"
+  },
+  "pillOffHours": {
+    "message": "Ngoài giờ"
+  },
+  "pillOpen": {
+    "message": "Mở được"
+  },
+  "limitHours": {
+    "message": "$1 phút, $2"
+  },
+  "limitLeft": {
+    "message": "Hôm nay còn $1/$2 phút"
+  },
+  "limitUsed_other": {
+    "message": "Đã hết $1 phút, mai mở lại"
+  },
+  "limitUsedUntil_other": {
+    "message": "Đã hết $1 phút, mở lại lúc $2"
+  },
+  "hoursRemove": {
+    "message": "Xóa khung giờ này"
+  },
+  "errTab": {
+    "message": "Tab hiện tại không phải trang web thông thường."
+  },
+  "loading": {
+    "message": "Đang tải…"
+  },
+  "min25": {
+    "message": "25 phút"
+  },
+  "min50": {
+    "message": "50 phút"
+  },
+  "focusList": {
+    "message": "Chặn danh sách"
+  },
+  "focusAll": {
+    "message": "Chặn tất cả"
+  },
+  "allowHint": {
+    "message": "Chặn tất cả, trừ:"
+  },
+  "allow": {
+    "message": "Cho phép"
+  },
+  "focusStart": {
+    "message": "Bắt đầu tập trung"
+  },
+  "focusHint60": {
+    "message": "Không thể tạm dừng hay thay đổi. Muốn kết thúc sớm phải chờ 60 giây."
+  },
+  "focusWarn": {
+    "message": "Trong phiên, bạn không thể tạm dừng hay thay đổi. Muốn kết thúc sớm phải chờ 60 giây."
+  },
+  "goBack": {
+    "message": "Quay lại"
+  },
+  "focusGo": {
+    "message": "Chốt luôn"
+  },
+  "block": {
+    "message": "Chặn"
+  },
+  "blockCurrent": {
+    "message": "＋ Chặn trang hiện tại"
+  },
+  "quickAdd": {
+    "message": "Thêm nhanh"
+  },
+  "emptyTitle": {
+    "message": "Chưa có trang nào bị cấm."
+  },
+  "emptyText": {
+    "message": "Điền kẻ thù số một của bạn vào ô phía trên."
+  },
+  "insOffer": {
+    "message": "📊 Xem thời gian của bạn trôi đi đâu. Chỉ lưu trong trình duyệt này."
+  },
+  "turnOn": {
+    "message": "Bật"
+  },
+  "insights": {
+    "message": "Thống kê"
+  },
+  "rateText": {
+    "message": "Hoot phán xét bạn bấy lâu rồi. Muốn phán xét lại không?"
+  },
+  "rateGo": {
+    "message": "Đánh giá Busted"
+  },
+  "rateNo": {
+    "message": "Không, cảm ơn"
+  },
+  "modeSchedule": {
+    "message": "Theo lịch"
+  },
+  "modeLimit": {
+    "message": "Giới hạn ngày"
+  },
+  "minADay": {
+    "message": "phút/ngày"
+  },
+  "inHours": {
+    "message": "Chỉ trong khung giờ đã đặt"
+  },
+  "limitHint": {
+    "message": "Khi hết số phút, trang web bị chặn đến nửa đêm, hoặc đến hết khung giờ đã đặt nếu khung giờ kết thúc sớm hơn. Chỉ tính thời gian trang đang hiển thị trước mắt bạn."
+  },
+  "hoursHint": {
+    "message": "Ngoài khung giờ này, trang web mở bình thường và không bị tính thời gian."
+  },
+  "from": {
+    "message": "Từ"
+  },
+  "to": {
+    "message": "Đến"
+  },
+  "hoursAdd": {
+    "message": "+ Thêm khung giờ"
+  },
+  "schedHint": {
+    "message": "Giờ bắt đầu và kết thúc giống nhau = cả ngày. Kết thúc trước giờ bắt đầu = qua đêm."
+  },
+  "focusSession": {
+    "message": "Phiên tập trung"
+  },
+  "settings": {
+    "message": "Cài đặt"
+  },
+  "custom": {
+    "message": "Khác"
+  },
+  "minutesMax": {
+    "message": "Số phút (tối đa 180)"
+  },
+  "hideThis": {
+    "message": "Không hiện mục này nữa"
+  },
+  "editTitle": {
+    "message": "Lịch chặn hoặc giới hạn hằng ngày"
+  },
+  "switchTitle": {
+    "message": "Bật / tạm dừng"
+  },
+  "remove": {
+    "message": "Xóa"
+  },
+  "ofYourTime": {
+    "message": "$1 thời gian của bạn"
+  },
+  "insOffMood": {
+    "message": "Thống kê đang tắt."
+  },
+  "moodToday": {
+    "message": "Hôm nay xao nhãng $1. $2"
+  },
+  "moodOff": {
+    "message": "Hoot không thấy gì hết. Tạm thời thôi."
+  },
+  "today": {
+    "message": "hôm nay"
+  },
+  "longestDay": {
+    "message": "ngày nhiều nhất: $1"
+  },
+  "dayTitle": {
+    "message": "$1: công việc $2, xao nhãng $3, trung tính $4"
+  },
+  "hourTitle": {
+    "message": "$1 đến $2, $3"
+  },
+  "hoursNote": {
+    "message": "Màu càng đậm, giờ đó bạn càng dành nhiều thời gian cho các trang gây xao nhãng."
+  },
+  "hoursNone": {
+    "message": "Không có thời gian xao nhãng trong giai đoạn này."
+  },
+  "onYourList": {
+    "message": "Trong danh sách: $1"
+  },
+  "actBlock": {
+    "message": "Chặn trang này"
+  },
+  "actLimit": {
+    "message": "Giới hạn $1 phút/ngày"
+  },
+  "actHours": {
+    "message": "Chặn $1 mỗi ngày"
+  },
+  "lockedFocus": {
+    "message": "không thể sửa khi tập trung"
+  },
+  "locked": {
+    "message": "danh sách đang khóa"
+  },
+  "ruleLimit": {
+    "message": "Giới hạn $1 phút/ngày"
+  },
+  "ruleHours": {
+    "message": "Chặn $1"
+  },
+  "whenMostly": {
+    "message": "chủ yếu $1"
+  },
+  "whenSpread": {
+    "message": "rải rác trong ngày"
+  },
+  "kindTitle": {
+    "message": "Trang web này thuộc loại nào?"
+  },
+  "opens_other": {
+    "message": "$1 lần mở"
+  },
+  "sitesNone": {
+    "message": "Chưa có trang web nào trong giai đoạn này."
+  },
+  "removeTitle": {
+    "message": "Xóa $1 khỏi danh sách chặn"
+  },
+  "blockTitle": {
+    "message": "Luôn chặn $1"
+  },
+  "limitTitle": {
+    "message": "Đặt giới hạn thời gian hằng ngày cho $1"
+  },
+  "limit": {
+    "message": "Giới hạn"
+  },
+  "minPerDay": {
+    "message": "$1 phút/ngày"
+  },
+  "insightsPage": {
+    "message": "Thống kê Busted"
+  },
+  "todayCap": {
+    "message": "Hôm nay"
+  },
+  "days7": {
+    "message": "7 ngày"
+  },
+  "days30": {
+    "message": "30 ngày"
+  },
+  "offTitle": {
+    "message": "Xem thời gian của bạn trôi đi đâu"
+  },
+  "offText": {
+    "message": "Busted có thể ghi lại và thống kê đơn giản thời gian bạn dành cho từng trang web và hiển thị tại đây: bao nhiêu cho công việc, bao nhiêu cho xao nhãng và bạn hay xao nhãng vào lúc nào."
+  },
+  "offList1": {
+    "message": "Dữ liệu chỉ nằm trong trình duyệt này. Không có gì được gửi đi đâu và cũng không có tài khoản nào."
+  },
+  "offList2": {
+    "message": "Chỉ lưu tên trang web và thời gian bạn ở trên đó, ví dụ “youtube.com, 21:05-21:40”. Không bao giờ lưu địa chỉ đầy đủ, tiêu đề trang hay nội dung tìm kiếm."
+  },
+  "offList3": {
+    "message": "Busted cũng đếm số lần bạn thử mở các trang bị chặn."
+  },
+  "offList4": {
+    "message": "Bạn có thể tắt tính năng này hoặc xóa toàn bộ dữ liệu trong Cài đặt bất cứ lúc nào."
+  },
+  "turnOnInsights": {
+    "message": "Bật Thống kê"
+  },
+  "kpiTotal": {
+    "message": "Thời gian trên web"
+  },
+  "distractions": {
+    "message": "Xao nhãng"
+  },
+  "dayByDay": {
+    "message": "Theo ngày"
+  },
+  "whenTitle": {
+    "message": "Bạn hay xao nhãng lúc nào"
+  },
+  "standsOut": {
+    "message": "Điểm nổi bật"
+  },
+  "suggested": {
+    "message": "Gợi ý chặn"
+  },
+  "sites": {
+    "message": "Trang web"
+  },
+  "sitesText": {
+    "message": "Bạn mở từng trang web lúc nào, trong bao lâu và trang đó thuộc loại nào. Busted tự đoán loại trang. Nếu đoán sai, bạn cứ đổi lại, các con số sẽ thay đổi theo."
+  },
+  "showAll": {
+    "message": "Hiện tất cả trang web"
+  },
+  "insFoot": {
+    "message": "Chỉ lưu trong trình duyệt này: tên trang web, thời gian và số lần bạn thử mở các trang bị chặn. Dữ liệu cũ hơn 90 ngày sẽ bị xóa. Bạn có thể tắt Thống kê hoặc xóa dữ liệu trong Cài đặt."
+  },
+  "line1": {
+    "message": "Khá khen cho nỗ lực này."
+  },
+  "line2": {
+    "message": "Đừng có mơ."
+  },
+  "line3": {
+    "message": "Từ chối. Bằng cả tấm lòng."
+  },
+  "line4": {
+    "message": "Hôm nay thì không, nhà vô địch."
+  },
+  "line5": {
+    "message": "Nước đi táo bạo. Bác đơn."
+  },
+  "line6": {
+    "message": "Máy Nói Không 3000 bảo: không."
+  },
+  "line7": {
+    "message": "Đứng lại, trùm trì hoãn!"
+  },
+  "line8": {
+    "message": "Trình duyệt của bạn đang bị cấm túc."
+  },
+  "line9": {
+    "message": "Hoot đã xem xét yêu cầu của bạn. Hoot rất thất vọng."
+  },
+  "line10": {
+    "message": "Làm xong việc thì nó vẫn còn đó thôi. Chắc vậy."
+  },
+  "line11": {
+    "message": "Chính bạn ở tương lai vừa gửi một email lời lẽ khá gắt."
+  },
+  "line12": {
+    "message": "Nó cũng nhớ bạn. Nhưng mối quan hệ này độc hại lắm. Buông đi."
+  },
+  "line13": {
+    "message": "Giá mà lúc làm việc bạn cũng gõ nhanh thế này."
+  },
+  "line14": {
+    "message": "Đâu đó, một deadline đang lặng lẽ mài dao."
+  },
+  "again1": {
+    "message": "Bắt đầu thấy có quy luật rồi đấy."
+  },
+  "again2": {
+    "message": "Hoot đang ghi sổ đấy."
+  },
+  "again3": {
+    "message": "Nói thật, Hoot bắt đầu thấy ngại giùm bạn."
+  },
+  "again4": {
+    "message": "Đến mức này thì bạn nên đóng tiền trọ ở đây."
+  },
+  "again5": {
+    "message": "Trốn việc bền bỉ đến mức huyền thoại. Không ai sánh bằng."
+  },
+  "triesToday_other": {
+    "message": "$1 lần thử hôm nay"
+  },
+  "until": {
+    "message": "Bị chặn đến $1"
+  },
+  "untilMidnight": {
+    "message": "Bị chặn đến nửa đêm"
+  },
+  "untilDayEnd": {
+    "message": "Bị chặn đến hết $1"
+  },
+  "endingIn": {
+    "message": "Kết thúc sau $1"
+  },
+  "changedMind": {
+    "message": "Bạn đổi ý rồi à?"
+  },
+  "leftToFocus": {
+    "message": "Phiên tập trung còn $1"
+  },
+  "focusProgress": {
+    "message": "Tiến trình phiên tập trung"
+  },
+  "minSession": {
+    "message": "Phiên $1 phút"
+  },
+  "focusDone": {
+    "message": "Đã xong phiên tập trung"
+  },
+  "opening": {
+    "message": "Đang mở $1..."
+  },
+  "limitReached": {
+    "message": "Đã hết giới hạn hằng ngày"
+  },
+  "limitUp": {
+    "message": "Đã hết thời gian hôm nay"
+  },
+  "limitUsedOf_other": {
+    "message": "Đã dùng $1/$2 phút"
+  },
+  "resetsMidnight": {
+    "message": "Đặt lại lúc nửa đêm"
+  },
+  "opensAt": {
+    "message": "Mở lại lúc $1"
+  },
+  "youBlocked": {
+    "message": "Bạn đã chặn trang web này"
+  },
+  "isBlocked": {
+    "message": "Trang web này bị chặn"
+  },
+  "thisSite": {
+    "message": "trang web này"
+  },
+  "wheelWait": {
+    "message": "Hoot tịch thu vòng quay rồi. $1 phút nữa mới trả. 🔒"
+  },
+  "wheelReady": {
+    "message": "Sẵn sàng quay chưa?"
+  },
+  "wheelSpinning": {
+    "message": "Đang quay… 🤞"
+  },
+  "spinAgainBtn": {
+    "message": "QUAY TIẾP"
+  },
+  "spinBtn": {
+    "message": "QUAY"
+  },
+  "wheelJackpot": {
+    "message": "🎰 ĐỈNH QUÁ! VÉ 5 PHÚT?!"
+  },
+  "wheelLucky": {
+    "message": "Cáo Lucky đã tham gia cuộc trò chuyện… 🦊"
+  },
+  "wheelWon_other": {
+    "message": "Lucky đã tóm gọn Hoot vào lưới. Bạn có $1 phút trên $2."
+  },
+  "slicePass": {
+    "message": "VÉ 5 PHÚT"
+  },
+  "sliceWork": {
+    "message": "Làm việc tiếp"
+  },
+  "wheelMsgWork": {
+    "message": "Làm việc tiếp đi. Vòng quay đã phán."
+  },
+  "slicePush": {
+    "message": "Hít đất 10 cái"
+  },
+  "wheelMsgPush": {
+    "message": "Hít đất 10 cái. Hoot đang đếm đấy."
+  },
+  "sliceWater": {
+    "message": "Uống nước"
+  },
+  "wheelMsgWater": {
+    "message": "Uống một ly nước đi. Rồi làm việc."
+  },
+  "sliceAgain": {
+    "message": "Quay tiếp"
+  },
+  "wheelMsgAgain": {
+    "message": "Quay tiếp đi! Hoot đang hào phóng."
+  },
+  "sliceNo": {
+    "message": "Hoot từ chối"
+  },
+  "wheelMsgNo": {
+    "message": "Hoot từ chối. Hoot lúc nào cũng từ chối."
+  },
+  "sliceStep": {
+    "message": "Một bước nhỏ"
+  },
+  "wheelMsgStep": {
+    "message": "Viết ra một bước nhỏ tiếp theo. Rồi làm luôn."
+  },
+  "sliceNothing": {
+    "message": "Chẳng có gì"
+  },
+  "wheelMsgNothing": {
+    "message": "Bạn nhận được... chẳng gì cả. Chúc mừng nhé."
+  },
+  "wheelTitle": {
+    "message": "VÒNG QUAY {của} TỰ DO"
+  },
+  "blockedPage": {
+    "message": "Bị Busted chặn"
+  },
+  "backToWork": {
+    "message": "Làm việc tiếp"
+  },
+  "tryPass": {
+    "message": "Thử kiếm vé 5 phút"
+  },
+  "tabTime": {
+    "message": "Thời gian"
+  },
+  "tabTries": {
+    "message": "Lần thử"
+  },
+  "tabHours": {
+    "message": "Theo giờ"
+  },
+  "savedOnly": {
+    "message": "Chỉ lưu trong trình duyệt của bạn"
+  },
+  "offerText": {
+    "message": "Thống kê cho biết bạn ở trên các trang web bao lâu, vào lúc nào và đã thử mở các trang bị chặn bao nhiêu lần. Dữ liệu chỉ lưu trong trình duyệt của bạn, trong 90 ngày."
+  },
+  "wheelText": {
+    "message": "Có một ô cho bạn 5 phút. Đoán xem ô đó to cỡ nào."
+  },
+  "hootLabel": {
+    "message": "Hoot. Nhấp để xem câu khác."
+  },
+  "useLabel": {
+    "message": "Mức sử dụng trang web này của bạn"
+  },
+  "close": {
+    "message": "Đóng"
+  },
+  "wheelLabel": {
+    "message": "Vòng quay của tự do"
+  },
+  "tries_other": {
+    "message": "$1 lần thử"
+  },
+  "triesNote": {
+    "message": "hôm nay, $1 lần trong 7 ngày qua"
+  },
+  "noDataYet": {
+    "message": "Chưa có dữ liệu"
+  },
+  "range": {
+    "message": "$1 đến $2"
+  },
+  "busiest": {
+    "message": "khung 2 giờ bạn dùng nhiều nhất, 7 ngày qua"
+  },
+  "last7": {
+    "message": "7 ngày qua"
+  },
+  "last7Same": {
+    "message": "7 ngày qua, bằng 7 ngày trước đó"
+  },
+  "last7Less": {
+    "message": "7 ngày qua, ít hơn 7 ngày trước đó $1"
+  },
+  "last7More": {
+    "message": "7 ngày qua, nhiều hơn 7 ngày trước đó $1"
+  },
+  "noData": {
+    "message": "Không có dữ liệu"
+  },
+  "showChart": {
+    "message": "Hiện biểu đồ"
+  },
+  "showNumbers": {
+    "message": "Hiện số liệu"
+  },
+  "allOfSite": {
+    "message": "Toàn bộ $1, $2"
+  },
+  "settingsPage": {
+    "message": "Cài đặt Busted"
+  },
+  "setIns": {
+    "message": "Cho biết thời gian của bạn trôi đi đâu và hiện biểu đồ khi bạn mở một trang bị chặn."
+  },
+  "setInsText": {
+    "message": "Khi bật, Busted lưu tên các trang web bạn truy cập, thời điểm, thời lượng và tần suất sử dụng, cùng số lần bạn thử mở các trang bị chặn. Busted không bao giờ lưu địa chỉ đầy đủ, tiêu đề trang hay nội dung tìm kiếm."
+  },
+  "setInsText2": {
+    "message": "Toàn bộ dữ liệu này chỉ nằm trong trình duyệt này và sẽ bị xóa sau 90 ngày. Không có gì được gửi cho chúng tôi hay bất kỳ ai khác."
+  },
+  "setData": {
+    "message": "Dữ liệu Thống kê"
+  },
+  "setDataText": {
+    "message": "Xóa dữ liệu của mọi ngày và mọi lần thử đã lưu. Danh sách chặn vẫn được giữ nguyên."
+  },
+  "deleteAll": {
+    "message": "Xóa toàn bộ dữ liệu"
+  },
+  "lock": {
+    "message": "Khóa"
+  },
+  "lockText": {
+    "message": "Giúp bạn không dễ tạm dừng, sửa hay bỏ chặn trong lúc bốc đồng."
+  },
+  "off": {
+    "message": "Tắt"
+  },
+  "lockModeWait": {
+    "message": "Chờ trước khi mở"
+  },
+  "lockModeCode": {
+    "message": "Nhập mã ngẫu nhiên"
+  },
+  "lockHowLong": {
+    "message": "Thời gian chờ"
+  },
+  "wait1": {
+    "message": "1 phút"
+  },
+  "wait5": {
+    "message": "5 phút"
+  },
+  "wait15": {
+    "message": "15 phút"
+  },
+  "lockMore": {
+    "message": "Sau khi mở khóa, bạn có 5 phút để thay đổi. Bạn luôn có thể thêm trang web hoặc bật lại các trang đang tạm dừng. Không có mật khẩu nên không lo quên. Khóa không thể ngăn việc gỡ Busted khỏi Chrome."
+  },
+  "backup": {
+    "message": "Sao lưu"
+  },
+  "backupText": {
+    "message": "Lưu danh sách chặn và cài đặt vào một tệp. Không bao gồm hoạt động của bạn và phần khóa danh sách."
+  },
+  "save": {
+    "message": "Lưu"
+  },
+  "load": {
+    "message": "Khôi phục"
+  },
+  "replace": {
+    "message": "Thay thế"
+  },
+  "deleteAgain": {
+    "message": "Nhấp lần nữa để xóa"
+  },
+  "deleted": {
+    "message": "Đã xóa"
+  },
+  "backupLocked": {
+    "message": "Hãy mở khóa danh sách trước"
+  },
+  "backupFocus": {
+    "message": "Không thể làm trong phiên tập trung"
+  },
+  "backupAsk": {
+    "message": "Thay thế danh sách? Số trang hiện có: $1. Số trang trong tệp: $2."
+  },
+  "backupDone_other": {
+    "message": "Xong. Danh sách của bạn hiện có $1 trang web."
+  },
+  "domainHint": {
+    "message": "youtube.com hoặc youtube.com/shorts"
+  }
+}

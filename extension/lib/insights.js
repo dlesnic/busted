@@ -6,6 +6,7 @@
 // Only the site name is kept (for example "youtube.com"): never a full address, a page title or a search.
 
 import { kindOf } from "./categories.js";
+import { locale, t, tn } from "./i18n.js";
 import { todayKey } from "./shared.js";
 
 export const DAY_PREFIX = "act:";
@@ -27,6 +28,22 @@ export function hostOf(url) {
  */
 export function countable(state, audible) {
   return state === "active" || (state === "idle" && !!audible);
+}
+
+const MAX_STEP_SEC = 70;
+/**
+ * Seconds to count for a step, when checks run every `minutes` minutes. A step longer than a check could take
+ * means the computer slept or Chrome was closed, so only a little of it counts. The first check can come 31 s late.
+ */
+export function stepSeconds(elapsed, minutes) {
+  const longest = minutes > 1 ? minutes * 60 + 40 : MAX_STEP_SEC;
+  return Math.max(0, elapsed <= longest ? elapsed : MAX_STEP_SEC);
+}
+
+/** The day, hour and minute of the day in which a step of `secs` seconds that ends at `end` started. */
+export function stepStart(end, secs) {
+  const t = new Date(end.getTime() - secs * 1000);
+  return { day: todayKey(t), hour: t.getHours(), from: t.getHours() * 60 + t.getMinutes() + t.getSeconds() / 60 };
 }
 
 /** Add seconds spent on a site to a day record. */
@@ -152,12 +169,7 @@ export function suggestLimit(avgMinutes) {
 
 export const MOOD_LEVEL = { calm: 0, watching: 1, annoyed: 2, furious: 3 };
 /** What Hoot says in each mood: [short line, follow-up]. */
-export const MOOD_LINES = {
-  calm: ["Nothing to see here.", "Suspicious."],
-  watching: ["I am watching.", "Carry on. Carefully."],
-  annoyed: ["That much? Really?", "Close a tab or two."],
-  furious: ["Enough.", "Close the tab. Go outside."],
-};
+export const moodLines = (m) => [1, 2].map((n) => t(`mood${m[0].toUpperCase()}${m.slice(1)}${n}`));
 
 /** The toolbar badge color for each mood: green while it is fine, red when it is not. */
 export const BADGE_COLOR = { calm: "#3ddc97", watching: "#7c5cff", annoyed: "#ff5c8a", furious: "#ff3b5c" };
@@ -177,13 +189,16 @@ export function mood(distractionSecs) {
   return m < 30 ? "calm" : m < 90 ? "watching" : m < 180 ? "annoyed" : "furious";
 }
 
+/** 35 -> "35%", written the way the language does */
+export const percent = (n) => (n / 100).toLocaleString(locale(), { style: "percent" });
+
 /** 7500 -> "2h 5m" */
 export function fmt(secs) {
-  if (secs <= 0) return "0m";
-  if (secs < 60) return "<1m";
+  if (secs <= 0) return t("durMin", 0);
+  if (secs < 60) return t("durLess");
   const m = Math.round(secs / 60);
-  if (m < 60) return `${m}m`;
-  return m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`;
+  if (m < 60) return t("durMin", m);
+  return m % 60 ? t("durHourMin", Math.floor(m / 60), m % 60) : t("durHour", m / 60);
 }
 
 
@@ -194,7 +209,7 @@ export function fmt(secs) {
  */
 export function insights(cur, prev) {
   if (cur.total < 600) {
-    return [{ id: "empty", tone: "info", title: "Not enough data yet", text: "Browse as usual. The first numbers show up after about ten minutes of use." }];
+    return [{ id: "empty", tone: "info", title: t("cardEmpty"), text: t("cardEmptyText") }];
   }
   const out = [];
   const days = Math.max(1, cur.days);
@@ -205,14 +220,14 @@ export function insights(cur, prev) {
     if (Math.abs(change) >= 0.1) {
       const pct = Math.round(Math.abs(change) * 100);
       out.push(change > 0
-        ? { id: "trend", tone: "bad", title: "More time on distractions", text: `Distracting sites took ${pct}% more time than the period before: ${fmt(dis)} against ${fmt(prev.byKind.distraction)}.` }
-        : { id: "trend", tone: "good", title: "Less time on distractions", text: `Distracting sites took ${pct}% less time than the period before: ${fmt(dis)} against ${fmt(prev.byKind.distraction)}.` });
+        ? { id: "trend", tone: "bad", title: t("cardMore"), text: t("cardMoreText", percent(pct), fmt(dis), fmt(prev.byKind.distraction)) }
+        : { id: "trend", tone: "good", title: t("cardLess"), text: t("cardLessText", percent(pct), fmt(dis), fmt(prev.byKind.distraction)) });
     }
   }
 
   const top = cur.sites.find((s) => s.kind === "distraction");
   if (top && top.secs / days >= 20 * 60) {
-    out.push({ id: "top", tone: "bad", title: `${top.site} is your biggest distraction`, text: `${top.site} takes ${fmt(top.secs / days)} a day on average, ${fmt(top.secs)} in this period.` });
+    out.push({ id: "top", tone: "bad", site: top.site, title: t("cardTop", top.site), text: t("cardTopText", top.site, fmt(top.secs / days), fmt(top.secs)) });
   }
 
   // The two hours in a row with the most distraction, wrapping past midnight.
@@ -225,17 +240,17 @@ export function insights(cur, prev) {
     }
     const share = best / totalHours;
     if (share >= 0.35) {
-      out.push({ id: "peak", tone: "info", title: "Your drift hours", text: `Most of it happens between ${hh(start)} and ${hh(start + 2)}: ${Math.round(share * 100)}% of your distracting time.` });
+      out.push({ id: "peak", tone: "info", title: t("cardPeak"), text: t("cardPeakText", hh(start), hh(start + 2), percent(Math.round(share * 100))) });
     }
   }
 
   const opened = [...cur.sites].sort((a, b) => b.visits - a.visits)[0];
   if (opened && opened.visits / days >= 15) {
-    out.push({ id: "opens", tone: "info", title: "A habit more than a visit", text: `You opened ${opened.site} ${opened.visits} times, about ${Math.round(opened.visits / days)} a day.` });
+    out.push({ id: "opens", tone: "info", title: t("cardOpens"), text: tn("cardOpensText", opened.visits, opened.site, opened.visits, Math.round(opened.visits / days)) });
   }
 
   if (cur.byKind.work >= cur.total * 0.5) {
-    out.push({ id: "split", tone: "good", title: "Mostly work", text: `Work sites got ${fmt(cur.byKind.work)}, ${Math.round(cur.byKind.work / cur.total * 100)}% of your browsing.` });
+    out.push({ id: "split", tone: "good", title: t("cardWork"), text: t("cardWorkText", fmt(cur.byKind.work), percent(Math.round(cur.byKind.work / cur.total * 100))) });
   }
   return out;
 }
@@ -257,13 +272,58 @@ export function suggestBlocks(cur, hours, managed = []) {
     const limit = { type: "limit", site: s.site, minutes: suggestLimit(perDay / 60) };
     const win = hours[s.site] ? peakWindow(hours[s.site]) : null;
     if (opens >= 10 && s.visits && s.secs / s.visits <= 180) {
-      out.push({ site: s.site, title: "A checking habit", text: `You open ${s.site} about ${Math.round(opens)} times a day, ${fmt(s.secs / s.visits)} at a time. Short checks that add up to ${fmt(perDay)} a day.`, actions: [block, limit] });
+      out.push({ site: s.site, title: t("suggCheck"), text: tn("suggCheckText", Math.round(opens), s.site, Math.round(opens), fmt(s.secs / s.visits), fmt(perDay)), actions: [block, limit] });
     } else if (win && perDay >= 15 * 60) {
-      out.push({ site: s.site, title: `Mostly ${win.start}-${win.end}`, text: `${s.site} takes ${fmt(perDay)} a day, ${Math.round(win.share * 100)}% of it between ${win.start} and ${win.end}.`, actions: [{ type: "schedule", site: s.site, start: win.start, end: win.end }, limit] });
+      out.push({ site: s.site, title: t("suggHours", `${win.start}-${win.end}`), text: t("suggHoursText", s.site, fmt(perDay), percent(Math.round(win.share * 100)), win.start, win.end), actions: [{ type: "schedule", site: s.site, start: win.start, end: win.end }, limit] });
     } else if (perDay >= 30 * 60) {
-      out.push({ site: s.site, title: `${fmt(perDay)} a day`, text: `${s.site} takes ${fmt(perDay)} a day, spread through the day.`, actions: [limit, block] });
+      out.push({ site: s.site, title: t("perDay", fmt(perDay)), text: t("suggSpreadText", s.site, fmt(perDay)), actions: [limit, block] });
     }
     if (out.length === 4) break;
   }
   return out;
+}
+
+/** The Insights setting once it is on. It keeps the first day it was turned on. */
+export function turnOn(prev = {}, now = Date.now()) {
+  return { on: true, since: prev.since || now };
+}
+
+// Tries to open a blocked site, per day, saved only while Insights is on: { "<YYYY-MM-DD>": { entry: n } }
+/** Count one more try today, and drop the days that are older than we keep. */
+export function addTry(tries, entry, now = new Date()) {
+  const keep = new Set(lastDays(KEEP_DAYS, now));
+  const out = Object.fromEntries(Object.entries(tries || {}).filter(([d]) => keep.has(d)));
+  const key = todayKey(now);
+  out[key] = { ...out[key], [entry]: (out[key]?.[entry] || 0) + 1 };
+  return out;
+}
+
+const sum = (list) => list.reduce((a, b) => a + (b || 0), 0);
+
+/**
+ * The charts on the blocked page, for the last 7 days. `site` is the name time is saved under, `key` the list entry.
+ * A day before anything was saved is null (unknown), not 0. Times are in minutes.
+ */
+export function siteCharts({ days, tries = {}, since, site, key, now = new Date() }) {
+  const keys = lastDays(7, now), before = lastDays(14, now).slice(0, 7);
+  const first = todayKey(new Date(since)), firstTry = Object.keys(tries).sort()[0] || todayKey(now);
+  const minutes = (d) => Math.round((days[d]?.s?.[site] || 0) / 60);
+  const time = keys.map((d) => (d < first ? null : minutes(d)));
+  const hours = (siteHours(days, keys)[site] || new Array(24).fill(0)).map(Math.round);
+  let peak = null, best = 0;
+  for (let h = 0; h < 23; h++) if (hours[h] + hours[h + 1] > best) { best = hours[h] + hours[h + 1]; peak = h; }
+  const tried = keys.map((d) => (d < firstTry ? null : tries[d]?.[key] || 0));
+  return {
+    keys,
+    time: { values: time, total: sum(time), change: before[0] >= first ? sum(time) - sum(before.map(minutes)) : null },
+    tries: { values: tried, total: sum(tried) },
+    hours: { values: hours, peak },
+  };
+}
+
+/** The top of a chart: a round number at or above the tallest bar. */
+export function niceMax(values, unit) {
+  const top = Math.max(0, ...values.map((v) => v || 0));
+  const steps = unit === "min" ? [5, 10, 15, 30, 60, 90, 120, 180, 240, 360, 480, 720, 1440] : [5, 10, 20, 50, 100, 200, 500, 1000];
+  return steps.find((s) => s >= top) || top;
 }

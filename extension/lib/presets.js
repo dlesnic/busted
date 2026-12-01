@@ -1,4 +1,5 @@
-// One-click presets. A preset can cover several domains (e.g. X = x.com + twitter.com),
+// One-click presets. A group's label is a message name; site names are the same in every language.
+// A preset can cover several domains (e.g. X = x.com + twitter.com),
 // or only a part of a site (youtube.com/shorts).
 // Subdomains are covered automatically (youtube.com also blocks m.youtube.com).
 // Icons are bundled in /icons/sites/<first-domain>.png, or <icon>.png if the preset names one.
@@ -6,6 +7,7 @@
 export const PRESET_GROUPS = [
   {
     name: "Popular",
+    label: "groupPopular",
     items: [
       { label: "TikTok", domains: ["tiktok.com"] },
       { label: "Instagram", domains: ["instagram.com"] },
@@ -20,6 +22,7 @@ export const PRESET_GROUPS = [
   },
   {
     name: "Social & chat",
+    label: "groupSocial",
     items: [
       { label: "Threads", domains: ["threads.com", "threads.net"] },
       { label: "Snapchat", domains: ["snapchat.com"] },
@@ -36,6 +39,7 @@ export const PRESET_GROUPS = [
   },
   {
     name: "Video & streaming",
+    label: "groupVideo",
     items: [
       { label: "Twitch", domains: ["twitch.tv"] },
       { label: "Prime Video", domains: ["primevideo.com"] },
@@ -49,6 +53,7 @@ export const PRESET_GROUPS = [
   },
   {
     name: "News",
+    label: "groupNews",
     items: [
       { label: "Google News", domains: ["news.google.com"] },
       { label: "Hacker News", domains: ["news.ycombinator.com"] },
@@ -61,6 +66,7 @@ export const PRESET_GROUPS = [
   },
   {
     name: "Shopping",
+    label: "groupShopping",
     items: [
       {
         label: "Amazon",
@@ -78,6 +84,7 @@ export const PRESET_GROUPS = [
   },
   {
     name: "Games",
+    label: "groupGames",
     items: [
       { label: "Chess.com", domains: ["chess.com"] },
       { label: "Lichess", domains: ["lichess.org"] },

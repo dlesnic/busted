@@ -1,0 +1,977 @@
+{
+  "locale": {
+    "message": "sv"
+  },
+  "extName": {
+    "message": "Busted: Website Blocker & Focus Mode"
+  },
+  "extDescription": {
+    "message": "Blockera webbplatser med schema eller dagsgräns, blockera YouTube Shorts och håll koll på din skärmtid. Gratis och privat."
+  },
+  "days3": {
+    "message": "sön,mån,tis,ons,tors,fre,lör"
+  },
+  "days2": {
+    "message": "Sö,Må,Ti,On,To,Fr,Lö"
+  },
+  "dayAlways": {
+    "message": "Alltid"
+  },
+  "dayEvery": {
+    "message": "Varje dag"
+  },
+  "dayWeekdays": {
+    "message": "Vardagar"
+  },
+  "dayWeekends": {
+    "message": "Helger"
+  },
+  "dayNone": {
+    "message": "Inga dagar"
+  },
+  "dayAllDay": {
+    "message": "hela dagen"
+  },
+  "schedule": {
+    "message": "$1, $2"
+  },
+  "durMin": {
+    "message": "$1 min"
+  },
+  "durLess": {
+    "message": "<1 min"
+  },
+  "durHour": {
+    "message": "$1 h"
+  },
+  "durHourMin": {
+    "message": "$1 h $2 min"
+  },
+  "kindWork": {
+    "message": "Jobb"
+  },
+  "kindDistraction": {
+    "message": "Distraktion"
+  },
+  "kindNeutral": {
+    "message": "Neutralt"
+  },
+  "groupPopular": {
+    "message": "Populärt"
+  },
+  "groupSocial": {
+    "message": "Socialt och chatt"
+  },
+  "groupVideo": {
+    "message": "Video och streaming"
+  },
+  "groupNews": {
+    "message": "Nyheter"
+  },
+  "groupShopping": {
+    "message": "Shopping"
+  },
+  "groupGames": {
+    "message": "Spel"
+  },
+  "backupWrong": {
+    "message": "Det här är ingen säkerhetskopia från Busted."
+  },
+  "backupNewer": {
+    "message": "Säkerhetskopian kommer från en nyare version av Busted. Uppdatera Busted först."
+  },
+  "backupBadSite": {
+    "message": "Säkerhetskopian innehåller en sajt som Busted inte kan läsa, så inget har ändrats."
+  },
+  "moodCalm1": {
+    "message": "Inget att se här."
+  },
+  "moodCalm2": {
+    "message": "Misstänkt lugnt."
+  },
+  "moodWatching1": {
+    "message": "Jag håller ögonen på dig."
+  },
+  "moodWatching2": {
+    "message": "Fortsätt. Försiktigt."
+  },
+  "moodAnnoyed1": {
+    "message": "Så mycket? Seriöst?"
+  },
+  "moodAnnoyed2": {
+    "message": "Stäng en flik eller två."
+  },
+  "moodFurious1": {
+    "message": "Nu räcker det."
+  },
+  "moodFurious2": {
+    "message": "Stäng fliken. Gå ut."
+  },
+  "cardEmpty": {
+    "message": "Inte tillräckligt med data än"
+  },
+  "cardEmptyText": {
+    "message": "Surfa som vanligt. De första siffrorna dyker upp efter ungefär tio minuters användning."
+  },
+  "cardMore": {
+    "message": "Mer tid på distraktioner"
+  },
+  "cardMoreText": {
+    "message": "Distraherande sajter tog $1 mer tid än under föregående period: $2 jämfört med $3."
+  },
+  "cardLess": {
+    "message": "Mindre tid på distraktioner"
+  },
+  "cardLessText": {
+    "message": "Distraherande sajter tog $1 mindre tid än under föregående period: $2 jämfört med $3."
+  },
+  "cardTop": {
+    "message": "$1 är din största distraktion"
+  },
+  "cardTopText": {
+    "message": "$1 tar i snitt $2 om dagen, totalt $3 under perioden."
+  },
+  "cardPeak": {
+    "message": "Dina svaga timmar"
+  },
+  "cardPeakText": {
+    "message": "Du distraheras mest mellan $1 och $2: $3 av din tid på distraktioner."
+  },
+  "cardOpens": {
+    "message": "Mer en vana än ett besök"
+  },
+  "cardOpensText_one": {
+    "message": "Du öppnade $1 $2 gång, i snitt ungefär $3 om dagen."
+  },
+  "cardOpensText_other": {
+    "message": "Du öppnade $1 $2 gånger, i snitt ungefär $3 om dagen."
+  },
+  "cardWork": {
+    "message": "Mest jobb"
+  },
+  "cardWorkText": {
+    "message": "Du lade $1 på jobbsajter, vilket är $2 av din tid på nätet."
+  },
+  "suggCheck": {
+    "message": "Du kollar av ren vana"
+  },
+  "suggCheckText_one": {
+    "message": "Du öppnar $1 ungefär $2 gång om dagen, $3 åt gången. De korta besöken blir tillsammans $4 om dagen."
+  },
+  "suggCheckText_other": {
+    "message": "Du öppnar $1 ungefär $2 gånger om dagen, $3 åt gången. De korta besöken blir tillsammans $4 om dagen."
+  },
+  "suggHours": {
+    "message": "Mest $1"
+  },
+  "suggHoursText": {
+    "message": "$1 tar $2 om dagen, varav $3 mellan $4 och $5."
+  },
+  "perDay": {
+    "message": "$1 om dagen"
+  },
+  "suggSpreadText": {
+    "message": "$1 tar $2 om dagen, utspritt över dygnet."
+  },
+  "lockType": {
+    "message": "Skriv den här koden för att göra ändringar:"
+  },
+  "lockCode": {
+    "message": "Kod"
+  },
+  "lockUnlock": {
+    "message": "Lås upp"
+  },
+  "cancel": {
+    "message": "Avbryt"
+  },
+  "lockWrong": {
+    "message": "Koden stämmer inte. Försök igen:"
+  },
+  "lockLocked": {
+    "message": "Din lista är låst"
+  },
+  "lockWithCode": {
+    "message": "Lås upp med kod"
+  },
+  "lockNow": {
+    "message": "Lås nu"
+  },
+  "lockWait": {
+    "message": "Lås upp (vänta $1 min)"
+  },
+  "lockOpensIn": {
+    "message": "Låses upp om $1"
+  },
+  "lockOpenFor": {
+    "message": "Upplåst i $1 till"
+  },
+  "insightsOff": {
+    "message": "Insikter är av"
+  },
+  "todayTime": {
+    "message": "Idag: $1 på sajter, $2 på distraktioner"
+  },
+  "errDomain": {
+    "message": "Det där ser inte ut som en domän. Testa ”$1”."
+  },
+  "errOnList": {
+    "message": "$1 finns redan på listan."
+  },
+  "sumFocusAll": {
+    "message": "Fokuspass: allt är blockerat"
+  },
+  "sumBlocked_one": {
+    "message": "Blockerar $1 av $2 sajt just nu"
+  },
+  "sumBlocked_other": {
+    "message": "Blockerar $1 av $2 sajter just nu"
+  },
+  "sumNone": {
+    "message": "Inget blockerat. Du lever farligt."
+  },
+  "errFocusRemove": {
+    "message": "Inget lämnar listan under ett fokuspass."
+  },
+  "errLockRemove": {
+    "message": "Din lista är låst. Lås upp den nedan om du vill ta bort en sajt."
+  },
+  "unblockSites": {
+    "message": "Sluta blockera $1"
+  },
+  "blockSites": {
+    "message": "Blockera $1"
+  },
+  "less": {
+    "message": "Färre ▴"
+  },
+  "more": {
+    "message": "Fler ▾"
+  },
+  "focusBtn": {
+    "message": "🎯 Fokus"
+  },
+  "focusAllUntil": {
+    "message": "Allt är blockerat till $1."
+  },
+  "focusListUntil": {
+    "message": "Hela din lista är blockerad till $1."
+  },
+  "focusEnding": {
+    "message": "Avslutas om $1. Har du ändrat dig?"
+  },
+  "focusKeep": {
+    "message": "Fortsätt fokusera"
+  },
+  "focusEndEarly": {
+    "message": "Avsluta i förtid"
+  },
+  "focusConfirm_one": {
+    "message": "Fokusera i $1 minut?"
+  },
+  "focusConfirm_other": {
+    "message": "Fokusera i $1 minuter?"
+  },
+  "focusWhatExcept": {
+    "message": "Alla sajter blockeras till $1, utom: $2."
+  },
+  "focusWhatAll": {
+    "message": "Alla sajter blockeras till $1. Du har inte tillåtit några sajter, så ingenting går att öppna."
+  },
+  "focusWhatList": {
+    "message": "Hela din lista blockeras till $1, även pausade sajter och sajter utanför sina blockeringstider."
+  },
+  "allowStop": {
+    "message": "Sluta tillåta $1"
+  },
+  "focusStartMin": {
+    "message": "Starta $1 min fokus"
+  },
+  "focusEmpty": {
+    "message": "Din lista är tom. Lägg till en sajt först eller blockera allt."
+  },
+  "focusHint": {
+    "message": "Ingen paus och inga ändringar. Om du avslutar i förtid får du vänta $1 sekunder."
+  },
+  "pillFocus": {
+    "message": "Fokus"
+  },
+  "pillPaused": {
+    "message": "Pausad"
+  },
+  "pillPass": {
+    "message": "Frikort"
+  },
+  "pillBlocked": {
+    "message": "Blockerad"
+  },
+  "pillOffHours": {
+    "message": "Fri just nu"
+  },
+  "pillOpen": {
+    "message": "Öppen"
+  },
+  "limitHours": {
+    "message": "$1 min, $2"
+  },
+  "limitLeft": {
+    "message": "$1 av $2 min kvar idag"
+  },
+  "limitUsed_one": {
+    "message": "$1 min förbrukad, öppnar imorgon"
+  },
+  "limitUsed_other": {
+    "message": "$1 min förbrukade, öppnar imorgon"
+  },
+  "limitUsedUntil_one": {
+    "message": "$1 min förbrukad, öppnar $2"
+  },
+  "limitUsedUntil_other": {
+    "message": "$1 min förbrukade, öppnar $2"
+  },
+  "hoursRemove": {
+    "message": "Ta bort de här tiderna"
+  },
+  "errTab": {
+    "message": "Den aktuella fliken är ingen vanlig sajt."
+  },
+  "loading": {
+    "message": "Laddar…"
+  },
+  "min25": {
+    "message": "25 min"
+  },
+  "min50": {
+    "message": "50 min"
+  },
+  "focusList": {
+    "message": "Blockera min lista"
+  },
+  "focusAll": {
+    "message": "Blockera allt"
+  },
+  "allowHint": {
+    "message": "Allt är blockerat, utom:"
+  },
+  "allow": {
+    "message": "Tillåt"
+  },
+  "focusStart": {
+    "message": "Starta fokus"
+  },
+  "focusHint60": {
+    "message": "Ingen paus och inga ändringar. Om du avslutar i förtid får du vänta 60 sekunder."
+  },
+  "focusWarn": {
+    "message": "Ingen paus och inga ändringar under passet. Om du avslutar i förtid får du vänta 60 sekunder."
+  },
+  "goBack": {
+    "message": "Gå tillbaka"
+  },
+  "focusGo": {
+    "message": "Ja, jag kör"
+  },
+  "block": {
+    "message": "Blockera"
+  },
+  "blockCurrent": {
+    "message": "＋ Blockera den här sajten"
+  },
+  "quickAdd": {
+    "message": "Lägg till snabbt"
+  },
+  "emptyTitle": {
+    "message": "Inga bannlysta sajter än."
+  },
+  "emptyText": {
+    "message": "Lägg till din ärkefiende ovan."
+  },
+  "insOffer": {
+    "message": "📊 Se vart tiden tar vägen. Sparas bara i den här webbläsaren."
+  },
+  "turnOn": {
+    "message": "Slå på"
+  },
+  "insights": {
+    "message": "Insikter"
+  },
+  "rateText": {
+    "message": "Hoot har bedömt dig ett tag nu. Din tur att bedöma honom?"
+  },
+  "rateGo": {
+    "message": "Betygsätt Busted"
+  },
+  "rateNo": {
+    "message": "Nej tack"
+  },
+  "modeSchedule": {
+    "message": "Schema"
+  },
+  "modeLimit": {
+    "message": "Dagsgräns"
+  },
+  "minADay": {
+    "message": "min om dagen"
+  },
+  "inHours": {
+    "message": "Bara under valda tider"
+  },
+  "limitHint": {
+    "message": "När minuterna är slut blockeras sajten till midnatt, eller tills de valda tiderna tar slut om det sker tidigare. Tiden räknas bara när du har sajten framför dig."
+  },
+  "hoursHint": {
+    "message": "Utanför de här tiderna är sajten öppen och ingen tid räknas."
+  },
+  "from": {
+    "message": "Från"
+  },
+  "to": {
+    "message": "Till"
+  },
+  "hoursAdd": {
+    "message": "+ Lägg till tider"
+  },
+  "schedHint": {
+    "message": "Samma start och slut = hela dagen. Slut före start = över natten."
+  },
+  "focusSession": {
+    "message": "Fokuspass"
+  },
+  "settings": {
+    "message": "Inställningar"
+  },
+  "custom": {
+    "message": "Annat"
+  },
+  "minutesMax": {
+    "message": "Minuter (högst 180)"
+  },
+  "hideThis": {
+    "message": "Visa inte igen"
+  },
+  "editTitle": {
+    "message": "Schema eller dagsgräns"
+  },
+  "switchTitle": {
+    "message": "Aktivera / pausa"
+  },
+  "remove": {
+    "message": "Ta bort"
+  },
+  "ofYourTime": {
+    "message": "$1 av din tid"
+  },
+  "insOffMood": {
+    "message": "Insikter är av."
+  },
+  "moodToday": {
+    "message": "$1 på distraktioner idag. $2"
+  },
+  "moodOff": {
+    "message": "Jag ser ingenting. Än så länge."
+  },
+  "today": {
+    "message": "idag"
+  },
+  "longestDay": {
+    "message": "längsta dagen $1"
+  },
+  "dayTitle": {
+    "message": "$1: jobb $2, distraktioner $3, neutralt $4"
+  },
+  "hourTitle": {
+    "message": "$1 till $2, $3"
+  },
+  "hoursNote": {
+    "message": "Ju mörkare färg, desto mer tid på distraherande sajter den timmen."
+  },
+  "hoursNone": {
+    "message": "Ingen tid på distraktioner under den här perioden."
+  },
+  "onYourList": {
+    "message": "På din lista: $1"
+  },
+  "actBlock": {
+    "message": "Blockera sajten"
+  },
+  "actLimit": {
+    "message": "Begränsa till $1 min om dagen"
+  },
+  "actHours": {
+    "message": "Blockera $1 varje dag"
+  },
+  "lockedFocus": {
+    "message": "låst under fokuspass"
+  },
+  "locked": {
+    "message": "låst"
+  },
+  "ruleLimit": {
+    "message": "Gräns på $1 min om dagen"
+  },
+  "ruleHours": {
+    "message": "Blockerad $1"
+  },
+  "whenMostly": {
+    "message": "mest $1"
+  },
+  "whenSpread": {
+    "message": "utspritt över dygnet"
+  },
+  "kindTitle": {
+    "message": "Vilken typ av sajt är det här?"
+  },
+  "opens_one": {
+    "message": "$1 besök"
+  },
+  "opens_other": {
+    "message": "$1 besök"
+  },
+  "sitesNone": {
+    "message": "Inga sajter under den här perioden än."
+  },
+  "removeTitle": {
+    "message": "Ta bort $1 från din blockeringslista"
+  },
+  "blockTitle": {
+    "message": "Blockera $1 hela tiden"
+  },
+  "limitTitle": {
+    "message": "Sätt en dagsgräns för $1"
+  },
+  "limit": {
+    "message": "Begränsa"
+  },
+  "minPerDay": {
+    "message": "$1 min om dagen"
+  },
+  "insightsPage": {
+    "message": "Insikter i Busted"
+  },
+  "todayCap": {
+    "message": "Idag"
+  },
+  "days7": {
+    "message": "7 dagar"
+  },
+  "days30": {
+    "message": "30 dagar"
+  },
+  "offTitle": {
+    "message": "Se vart tiden tar vägen"
+  },
+  "offText": {
+    "message": "Busted kan föra enkel statistik över sajterna du lägger tid på och visa den här: hur mycket som gick till jobb, hur mycket som gick till distraktioner och när du tappar fokus."
+  },
+  "offList1": {
+    "message": "Allt stannar i den här webbläsaren. Inget skickas någonstans och det finns inget konto."
+  },
+  "offList2": {
+    "message": "Bara sajternas namn och tiderna då du var där sparas, till exempel ”youtube.com, 21:05-21:40”. Aldrig fullständiga adresser, sidtitlar eller sökningar."
+  },
+  "offList3": {
+    "message": "Dina försök att öppna blockerade sajter räknas också."
+  },
+  "offList4": {
+    "message": "Du kan när som helst stänga av Insikter eller radera allt i Inställningar."
+  },
+  "turnOnInsights": {
+    "message": "Slå på Insikter"
+  },
+  "kpiTotal": {
+    "message": "Tid på sajter"
+  },
+  "distractions": {
+    "message": "Distraktioner"
+  },
+  "dayByDay": {
+    "message": "Dag för dag"
+  },
+  "whenTitle": {
+    "message": "När du blir distraherad"
+  },
+  "standsOut": {
+    "message": "Det här sticker ut"
+  },
+  "suggested": {
+    "message": "Föreslagna blockeringar"
+  },
+  "sites": {
+    "message": "Sajter"
+  },
+  "sitesText": {
+    "message": "När varje sajt var öppen, hur länge och vilken typ av sajt det är. Busted gissar typen. Ändra den om gissningen är fel, så uppdateras siffrorna."
+  },
+  "showAll": {
+    "message": "Visa alla sajter"
+  },
+  "insFoot": {
+    "message": "Sparas bara i den här webbläsaren: sajtnamn, tider och dina försök att öppna blockerade sajter. Dagar som är äldre än 90 dagar raderas. Du kan stänga av Insikter eller radera dina data i Inställningar."
+  },
+  "line1": {
+    "message": "Bra försök."
+  },
+  "line2": {
+    "message": "Aldrig i livet."
+  },
+  "line3": {
+    "message": "Nekat. Med kärlek."
+  },
+  "line4": {
+    "message": "Inte idag, mästarn."
+  },
+  "line5": {
+    "message": "Djärvt drag. Avslag."
+  },
+  "line6": {
+    "message": "Nejomaten 3000 säger nej."
+  },
+  "line7": {
+    "message": "Stopp! Prokrastineringskontroll."
+  },
+  "line8": {
+    "message": "Din webbläsare har fått utegångsförbud."
+  },
+  "line9": {
+    "message": "Hoot har granskat din ansökan. Hoot är besviken."
+  },
+  "line10": {
+    "message": "Den finns kvar när du är klar. Förmodligen."
+  },
+  "line11": {
+    "message": "Ditt framtida jag har just mejlat. Tonen var skarp."
+  },
+  "line12": {
+    "message": "Den saknar dig också. Men relationen är toxisk. Gå vidare."
+  },
+  "line13": {
+    "message": "Så snabbt har du inte skrivit något vettigt på hela dagen."
+  },
+  "line14": {
+    "message": "Någonstans sitter en deadline och slipar kniven i lugn och ro."
+  },
+  "again1": {
+    "message": "Ett mönster börjar framträda."
+  },
+  "again2": {
+    "message": "Hoot antecknar."
+  },
+  "again3": {
+    "message": "Ärligt talat börjar det här bli lite pinsamt."
+  },
+  "again4": {
+    "message": "Vid det här laget borde du betala hyra här."
+  },
+  "again5": {
+    "message": "Legendarisk envishet i distraktionens tjänst. Helt utan motstycke."
+  },
+  "triesToday_one": {
+    "message": "$1 försök idag"
+  },
+  "triesToday_other": {
+    "message": "$1 försök idag"
+  },
+  "until": {
+    "message": "Blockerad till $1"
+  },
+  "untilMidnight": {
+    "message": "Blockerad till midnatt"
+  },
+  "untilDayEnd": {
+    "message": "Blockerad till och med $1"
+  },
+  "endingIn": {
+    "message": "Avslutas om $1"
+  },
+  "changedMind": {
+    "message": "Har du ändrat dig?"
+  },
+  "leftToFocus": {
+    "message": "$1 kvar av fokuspasset"
+  },
+  "focusProgress": {
+    "message": "Fokuspassets förlopp"
+  },
+  "minSession": {
+    "message": "Fokuspass på $1 min"
+  },
+  "focusDone": {
+    "message": "Fokuspasset är klart"
+  },
+  "opening": {
+    "message": "Öppnar $1..."
+  },
+  "limitReached": {
+    "message": "Dagsgränsen är nådd"
+  },
+  "limitUp": {
+    "message": "Dagens tid är slut"
+  },
+  "limitUsedOf_one": {
+    "message": "$1 av $2 min förbrukad"
+  },
+  "limitUsedOf_other": {
+    "message": "$1 av $2 min förbrukade"
+  },
+  "resetsMidnight": {
+    "message": "Nollställs vid midnatt"
+  },
+  "opensAt": {
+    "message": "Öppnar $1"
+  },
+  "youBlocked": {
+    "message": "Du har blockerat den här sajten"
+  },
+  "isBlocked": {
+    "message": "Den här sajten är blockerad"
+  },
+  "thisSite": {
+    "message": "den här sajten"
+  },
+  "wheelWait": {
+    "message": "Hoot har beslagtagit hjulet. Tillbaka om $1 min. 🔒"
+  },
+  "wheelReady": {
+    "message": "Nyfiken?"
+  },
+  "wheelSpinning": {
+    "message": "Snurrar… 🤞"
+  },
+  "spinAgainBtn": {
+    "message": "SNURRA IGEN"
+  },
+  "spinBtn": {
+    "message": "SNURRA"
+  },
+  "wheelJackpot": {
+    "message": "🎰 HURRA! 5 MIN FRIKORT?!"
+  },
+  "wheelLucky": {
+    "message": "Räven Lucky har anslutit till chatten… 🦊"
+  },
+  "wheelWon_one": {
+    "message": "Lucky har fångat Hoot i ett nät. $1 minut på $2."
+  },
+  "wheelWon_other": {
+    "message": "Lucky har fångat Hoot i ett nät. $1 minuter på $2."
+  },
+  "slicePass": {
+    "message": "5 MIN FRIKORT"
+  },
+  "sliceWork": {
+    "message": "Jobba vidare"
+  },
+  "wheelMsgWork": {
+    "message": "Jobba vidare. Hjulet har talat."
+  },
+  "slicePush": {
+    "message": "Armhävningar"
+  },
+  "wheelMsgPush": {
+    "message": "10 armhävningar. Hoot räknar."
+  },
+  "sliceWater": {
+    "message": "Drick vatten"
+  },
+  "wheelMsgWater": {
+    "message": "Drick ett glas vatten. Sen jobbar du."
+  },
+  "sliceAgain": {
+    "message": "Snurra igen"
+  },
+  "wheelMsgAgain": {
+    "message": "Snurra igen! Hoot är på givmilt humör."
+  },
+  "sliceNo": {
+    "message": "Hoot säger nej"
+  },
+  "wheelMsgNo": {
+    "message": "Hoot säger nej. Hoot säger alltid nej."
+  },
+  "sliceStep": {
+    "message": "Nästa steg"
+  },
+  "wheelMsgStep": {
+    "message": "Skriv ner nästa lilla steg. Gör det direkt."
+  },
+  "sliceNothing": {
+    "message": "Ingenting"
+  },
+  "wheelMsgNothing": {
+    "message": "Du fick... absolut ingenting. Grattis."
+  },
+  "wheelTitle": {
+    "message": "FRIHETENS {stora} HJUL"
+  },
+  "blockedPage": {
+    "message": "Blockerad av Busted"
+  },
+  "backToWork": {
+    "message": "Jobba vidare"
+  },
+  "tryPass": {
+    "message": "Ansök om 5 min frikort"
+  },
+  "tabTime": {
+    "message": "Tid"
+  },
+  "tabTries": {
+    "message": "Försök"
+  },
+  "tabHours": {
+    "message": "Timmar"
+  },
+  "savedOnly": {
+    "message": "Sparas bara i din webbläsare"
+  },
+  "offerText": {
+    "message": "Insikter visar din tid på sajter, när du använder dem och dina försök att öppna blockerade sajter. Allt sparas bara i din webbläsare, i 90 dagar."
+  },
+  "wheelText": {
+    "message": "En av tårtbitarna ger dig 5 minuter. Gissa hur stor den är."
+  },
+  "hootLabel": {
+    "message": "Hoot. Klicka för en ny replik."
+  },
+  "useLabel": {
+    "message": "Din användning av den här sajten"
+  },
+  "close": {
+    "message": "Stäng"
+  },
+  "wheelLabel": {
+    "message": "Frihetens stora hjul"
+  },
+  "tries_one": {
+    "message": "$1 försök"
+  },
+  "tries_other": {
+    "message": "$1 försök"
+  },
+  "triesNote": {
+    "message": "idag, $1 de senaste 7 dagarna"
+  },
+  "noDataYet": {
+    "message": "Inga data än"
+  },
+  "range": {
+    "message": "$1 till $2"
+  },
+  "busiest": {
+    "message": "dina 2 mest aktiva timmar, senaste 7 dagarna"
+  },
+  "last7": {
+    "message": "senaste 7 dagarna"
+  },
+  "last7Same": {
+    "message": "senaste 7 dagarna, lika mycket som de 7 dagarna innan"
+  },
+  "last7Less": {
+    "message": "senaste 7 dagarna, $1 mindre än de 7 dagarna innan"
+  },
+  "last7More": {
+    "message": "senaste 7 dagarna, $1 mer än de 7 dagarna innan"
+  },
+  "noData": {
+    "message": "Inga data"
+  },
+  "showChart": {
+    "message": "Visa diagram"
+  },
+  "showNumbers": {
+    "message": "Visa siffror"
+  },
+  "allOfSite": {
+    "message": "Hela $1, $2"
+  },
+  "settingsPage": {
+    "message": "Inställningar för Busted"
+  },
+  "setIns": {
+    "message": "Visar vart tiden tar vägen, och diagrammen på blockeringssidan."
+  },
+  "setInsText": {
+    "message": "När Insikter är på sparar Busted namnen på sajterna du besöker, när, hur länge och hur ofta du använder dem samt dina försök att öppna blockerade sajter. Fullständiga adresser, sidtitlar och sökningar sparas aldrig."
+  },
+  "setInsText2": {
+    "message": "Allt stannar i den här webbläsaren och raderas efter 90 dagar. Inget skickas till oss eller någon annan."
+  },
+  "setData": {
+    "message": "Data i Insikter"
+  },
+  "setDataText": {
+    "message": "Raderar alla sparade dagar och försök. Din blockeringslista finns kvar."
+  },
+  "deleteAll": {
+    "message": "Radera alla data"
+  },
+  "lock": {
+    "message": "Lås"
+  },
+  "lockText": {
+    "message": "Gör det svårare att pausa, ändra eller ta bort en blockering på impuls."
+  },
+  "off": {
+    "message": "Av"
+  },
+  "lockModeWait": {
+    "message": "Vänta först"
+  },
+  "lockModeCode": {
+    "message": "Skriv en slumpad kod"
+  },
+  "lockHowLong": {
+    "message": "Väntetid"
+  },
+  "wait1": {
+    "message": "1 minut"
+  },
+  "wait5": {
+    "message": "5 minuter"
+  },
+  "wait15": {
+    "message": "15 minuter"
+  },
+  "lockMore": {
+    "message": "När du har låst upp listan har du 5 minuter på dig att göra ändringar. Du kan alltid lägga till sajter eller återaktivera pausade sajter. Det finns inget lösenord att glömma. Låset kan inte hindra att Busted tas bort från Chrome."
+  },
+  "backup": {
+    "message": "Säkerhetskopia"
+  },
+  "backupText": {
+    "message": "Din blockeringslista och dina inställningar i en fil. Din aktivitet och låset ingår inte."
+  },
+  "save": {
+    "message": "Spara"
+  },
+  "load": {
+    "message": "Läs in"
+  },
+  "replace": {
+    "message": "Ersätt"
+  },
+  "deleteAgain": {
+    "message": "Klicka igen för att radera"
+  },
+  "deleted": {
+    "message": "Raderat"
+  },
+  "backupLocked": {
+    "message": "Lås upp listan först"
+  },
+  "backupFocus": {
+    "message": "Inte under ett fokuspass"
+  },
+  "backupAsk": {
+    "message": "Ersätta din lista? Sajter på den nu: $1. Sajter i filen: $2."
+  },
+  "backupDone_one": {
+    "message": "Klart. Din lista har nu $1 sajt."
+  },
+  "backupDone_other": {
+    "message": "Klart. Din lista har nu $1 sajter."
+  },
+  "domainHint": {
+    "message": "youtube.com eller youtube.com/shorts"
+  }
+}

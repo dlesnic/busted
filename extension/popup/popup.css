@@ -30,6 +30,8 @@ body {
 .muted { color: var(--muted); }
 
 header { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.head-btns { display: flex; align-items: center; gap: 4px; flex: none; }
+#settings-btn svg { display: block; }
 .focus-btn { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
 .focus-btn.open { border-color: var(--accent); }
 .focus-btn.on { border: none; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
@@ -45,7 +47,7 @@ header { margin-bottom: 14px; display: flex; align-items: center; justify-conten
 #allow-input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; outline: none; }
 #allow-form button { padding: 5px 10px; }
 .chip.allowed { cursor: pointer; }
-.chip.allowed::after { content: "✕"; color: var(--muted); margin-left: 2px; font-size: 10px; }
+.chip.allowed::after { content: "✕"; color: var(--muted); margin-inline-start: 2px; font-size: 10px; }
 #focus-start:disabled { opacity: 0.45; cursor: default; filter: none; }
 .big { font-size: 34px; font-weight: 800; text-align: center; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
 .confirm-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
@@ -109,8 +111,9 @@ button:active { transform: scale(0.97); }
 .fav { width: 20px; height: 20px; border-radius: 5px; background: var(--card2); flex: none; }
 .info { flex: 1; min-width: 0; }
 .domain { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.meta { display: flex; gap: 6px; align-items: center; font-size: 11px; margin-top: 2px; }
-.sched { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center; font-size: 11px; margin-top: 2px; }
+/* Wraps instead of being cut off: the end often says when the site opens again. */
+.sched { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 
 .pill {
   flex: none; padding: 1px 7px; border-radius: 99px; font-weight: 600; font-size: 10px;
@@ -135,7 +138,7 @@ button:active { transform: scale(0.97); }
   background: var(--line); transition: background 0.15s;
 }
 .switch span::after {
-  content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px;
+  content: ""; position: absolute; inset-inline-start: 2px; top: 2px; width: 14px; height: 14px;
   border-radius: 50%; background: #fff; transition: transform 0.15s;
 }
 .switch input:checked + span { background: var(--accent); }
@@ -184,7 +187,7 @@ button:active { transform: scale(0.97); }
 }
 .chip img { width: 14px; height: 14px; border-radius: 3px; }
 .chip.sel { background: rgba(255, 92, 108, 0.14); border-color: rgba(255, 92, 108, 0.6); }
-.chip.sel::after { content: "✓"; color: var(--red); font-weight: 700; margin-left: 2px; }
+.chip.sel::after { content: "✓"; color: var(--red); font-weight: 700; margin-inline-start: 2px; }
 
 .rate { margin-top: 12px; padding: 12px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); text-align: center; }
 .rate p { margin: 0 0 10px; }
@@ -205,3 +208,14 @@ button:active { transform: scale(0.97); }
 #ins-hoot.mood-annoyed { animation: ins-huff 2.4s ease-in-out infinite; }
 #ins-hoot.mood-furious { animation: ins-rage 0.35s linear infinite; filter: drop-shadow(0 0 8px rgba(255, 92, 108, 0.8)); }
 @media (prefers-reduced-motion: reduce) { #ins-hoot { animation: none !important; } }
+
+/* extra hours, and a limit during set hours */
+.more-windows .times { align-items: center; }
+.add-window { margin-top: 8px; }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; cursor: pointer; }
+.check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.hours-hint { margin: 0 0 8px; }
+/* the lock: nothing can be removed, edited or paused, but a paused site can be resumed */
+#list.changes-locked .icon, #list.changes-locked .item:not(.off) .switch { opacity: 0.3; pointer-events: none; }
+[dir="rtl"] .switch input:checked + span::after { transform: translateX(-14px); }
+[dir="rtl"] #domain:not(:placeholder-shown), .times input { direction: ltr; }

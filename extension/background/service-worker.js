@@ -1,8 +1,8 @@
-import { blockedNow, findBlock, focusActive, focusEnd, focusOpenHosts, limitLeft, loadState, siteBlocked, siteKey, todayKey, urlMatches } from "../lib/shared.js";
+import { blockedNow, findBlock, focusActive, focusEnd, focusOpenHosts, isActive, limitLeft, loadState, siteBlocked, siteKey, tickMinutes, todayKey, urlMatches } from "../lib/shared.js";
 import { kindOf, siteOf } from "../lib/categories.js";
-import { addSpan, addTime, addVisit, BADGE_COLOR, badgeText, countable, DAY_PREFIX, hostOf, KEEP_DAYS, lastDays, mood, summarize } from "../lib/insights.js";
+import { addSpan, addTime, addVisit, BADGE_COLOR, badgeText, countable, DAY_PREFIX, hostOf, KEEP_DAYS, lastDays, mood, stepSeconds, stepStart, summarize, turnOn } from "../lib/insights.js";
 
-// Re-evaluate schedules every minute.
+// Re-check regularly, but only while something needs it, and no more often than it needs (see tickMinutes).
 const ALARM = "focus-tick";
 const PASS_ALARM = "pass-end";
 const FOCUS_ALARM = "focus-end";
@@ -11,11 +11,10 @@ const LIMIT_ALARM = "limit-end";
 // Opened by Chrome after the extension is removed, with only the extension's version attached.
 const UNINSTALL_URL = "https://gotbusted.app/uninstall/";
 
-// Daily limits: time is added in steps, at least once a minute. A longer gap
-// means the computer slept or Chrome was closed, so it is never counted in full.
-const MAX_STEP_SEC = 70;
 // No keyboard or mouse for this long means nobody is at the computer, unless the tab in front plays sound.
 const IDLE_SEC = 120;
+// Opening the popup looks like leaving the window until the popup connects, so wait this long before checking.
+const FOCUS_SETTLE_MS = 500;
 
 // Serialize all work so overlapping triggers never race on rule IDs or counters.
 let chain = Promise.resolve();
@@ -25,12 +24,13 @@ function run(job) {
 }
 const sync = () => run(doSync);
 /** Count daily-limit and insights time, and re-sync only if a limit just ran out. */
-const count = () => run(async () => { if (await settle()) await doSync(); });
+const count = () => run(async () => { if (await settle()) await doSync(); else await updateTick(); });
 
 async function doSync() {
   await settle();
   await endFocusIfOver();
   await schedulePassEnd();
+  await updateTick();
   const st = await loadState();
   const active = blockedNow(st);
   const everything = focusActive(st.focus) && st.focus.mode === "all";
@@ -81,35 +81,50 @@ async function frontTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (!tab?.url || !/^https?:/.test(tab.url)) return null;
   const win = await chrome.windows.get(tab.windowId).catch(() => null);
-  return win?.focused ? tab : null;
+  // Busted's popup takes the focus from its window, but the page behind it is still in front.
+  return win?.focused || (win && popups.size) ? tab : null;
 }
 
-/** Daily-limit entries that cover the page in front. */
+/**
+ * The popup keeps a connection open while it is open. Chrome sends no event when it closes, so this is how
+ * the worker knows: it checks again after the popup opens, and once the focus has settled after it closes.
+ */
+const popups = new Set();
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== "popup" || port.sender?.tab) return;
+  popups.add(port);
+  count();
+  port.onDisconnect.addListener(() => { popups.delete(port); setTimeout(count, FOCUS_SETTLE_MS); });
+});
+
+/** Daily-limit entries that cover the page in front, and whose limit works at this hour. */
 function watchedLimits(st, url) {
   if (!url) return [];
   const u = new URL(url);
-  return st.sites.filter((s) => s.limit && s.enabled && !siteBlocked(s, st) && urlMatches(u, s)).map(siteKey);
+  return st.sites.filter((s) => s.limit && isActive(s) && !siteBlocked(s, st) && urlMatches(u, s)).map(siteKey);
 }
 
 /**
  * Insights: add the time just spent on a site to today's record (seconds, and the minutes of the day it covered),
- * and count an open of the site now in front. Only the site name is stored. One read and one write of today's small record; nothing else is touched.
+ * and count an open of the site now in front. Only the site name is stored. One read and one write of a small record;
+ * only a step that crosses midnight touches two.
  */
 async function recordActivity(prevSite, secs, site, kinds) {
   const opened = site && site !== prevSite;
   if (!(prevSite && secs > 0) && !opened) return;
   const key = DAY_PREFIX + todayKey();
-  const got = await chrome.storage.local.get(key);
-  const day = got[key] || {};
+  // A step that ends just after midnight belongs to the day, and the hour, it started in.
+  const start = stepStart(new Date(), secs), startKey = DAY_PREFIX + start.day;
+  const got = await chrome.storage.local.get([key, startKey]);
+  const changed = {};
   if (prevSite && secs > 0) {
-    const n = new Date();
-    const min = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
-    addTime(day, prevSite, kindOf(prevSite, kinds), secs, n.getHours());
-    addSpan(day, prevSite, min - secs / 60, min);
+    const day = (changed[startKey] = got[startKey] || {});
+    addTime(day, prevSite, kindOf(prevSite, kinds), secs, start.hour);
+    addSpan(day, prevSite, start.from, start.from + secs / 60);
   }
-  if (opened) addVisit(day, site);
-  await chrome.storage.local.set({ [key]: day });
-  if (!got[key]) {
+  if (opened) addVisit((changed[key] ||= got[key] || {}), site);
+  await chrome.storage.local.set(changed);
+  if (changed[key] && !got[key]) {
     // First record of a new day: drop the days that are older than we keep.
     const keep = new Set(lastDays(KEEP_DAYS).map((d) => DAY_PREFIX + d));
     const old = Object.keys(await chrome.storage.local.get(null)).filter((k) => k.startsWith(DAY_PREFIX) && !keep.has(k));
@@ -149,7 +164,7 @@ async function settle() {
   const url = tab?.url || null;
   // Time counts only while someone is there: at the start of the step and now.
   const here = countable(await chrome.idle.queryState(IDLE_SEC), tab?.audible || track?.audible);
-  const add = track && here && !track.away ? Math.min(MAX_STEP_SEC, Math.max(0, (now - track.since) / 1000)) : 0;
+  const add = track && here && !track.away ? stepSeconds((now - track.since) / 1000, track.every) : 0;
   let crossed = false;
 
   if (track?.keys.length) {
@@ -166,11 +181,14 @@ async function settle() {
   }
 
   const keys = watchedLimits(st, url);
-  // Insights are recorded only after the user has turned them on.
-  const site = insights?.on && url ? siteOf(hostOf(url)) : "";
+  // Insights are recorded only while they are on (Settings turns them off), and never from incognito windows.
+  const site = insights?.on && url && !tab.incognito ? siteOf(hostOf(url)) : "";
   if (insights?.on) await recordActivity(track?.site || "", add, site, siteKinds || {});
   await showBadge(insights, siteKinds || {});
-  if (keys.length || track?.keys.length || site || track?.site) await chrome.storage.session.set({ track: { keys, since: now, site, audible: !!tab?.audible, away: !here } });
+  if (keys.length || track?.keys.length || site || track?.site) {
+    // `every` says how long this step may get before it must have been a gap, such as sleep.
+    await chrome.storage.session.set({ track: { keys, since: now, site, audible: !!tab?.audible, away: !here, every: tickMinutes(st, !!site && here) } });
+  }
   // Wake up at the moment the first of the watched limits runs out.
   const left = Math.min(...st.sites.filter((s) => keys.includes(siteKey(s))).map((s) => limitLeft(s, st.usage)));
   if (Number.isFinite(left) && left > 0) chrome.alarms.create(LIMIT_ALARM, { when: now + left * 1000 + 200 });
@@ -212,35 +230,57 @@ chrome.tabs.onReplaced.addListener(async (addedTabId) => {
 
 // Daily limits and insights count only the tab being looked at: follow tab and window switches.
 chrome.tabs.onActivated.addListener(count);
-chrome.windows.onFocusChanged.addListener(count);
+chrome.windows.onFocusChanged.addListener(() => setTimeout(count, FOCUS_SETTLE_MS));
 // And only while someone is at the computer: note the moment they leave or come back.
 chrome.idle.setDetectionInterval(IDLE_SEC);
 chrome.idle.onStateChanged.addListener(count);
 
 /**
- * Tick on whole minutes, so a schedule switches at its start/end time instead
- * of up to a minute late. Chrome won't fire an alarm sooner than 30 s from now,
- * so aim at the first whole minute that is at least that far away.
+ * Tick on whole minutes (or whole 5 minutes), so a schedule switches at its start/end
+ * time instead of up to a minute late. Chrome won't fire an alarm sooner than 30 s from
+ * now, so aim at the first whole one that is at least that far away.
  */
-function startTicking() {
-  const when = Math.ceil((Date.now() + 31000) / 60000) * 60000;
-  chrome.alarms.create(ALARM, { when, periodInMinutes: 1 });
-  // If a whole minute comes up before that first alarm, catch it with a plain
+async function startTicking(minutes) {
+  const step = minutes * 60000;
+  const when = Math.ceil((Date.now() + 31000) / step) * step;
+  await chrome.alarms.create(ALARM, { when, periodInMinutes: minutes });
+  // If one comes up before that first alarm, catch it with a plain
   // timer: the worker is awake right now and stays awake that long.
-  const next = Math.ceil(Date.now() / 60000) * 60000;
+  const next = Math.ceil(Date.now() / step) * step;
   if (next < when) setTimeout(sync, next - Date.now() + 20);
+}
+
+/** Run the regular check only as often as something needs it, so the worker can sleep the rest of the time. */
+async function updateTick() {
+  const { insights } = await chrome.storage.local.get("insights");
+  const { track } = await chrome.storage.session.get("track");
+  // Insights only needs it while a web page is in front and someone is there. Coming back to one wakes the worker anyway.
+  const counting = !!(insights?.on && track?.site && !track.away);
+  const minutes = tickMinutes(await loadState(), counting);
+  if (!minutes) await chrome.alarms.clear(ALARM);
+  else if ((await chrome.alarms.get(ALARM))?.periodInMinutes !== minutes) await startTicking(minutes);
 }
 
 function boot() {
   chrome.runtime.setUninstallURL(`${UNINSTALL_URL}?v=${chrome.runtime.getManifest().version}`);
-  startTicking();
+  // Start from a fresh alarm, so it lands on whole minutes again.
+  run(() => chrome.alarms.clear(ALARM));
   sync();
 }
-chrome.runtime.onInstalled.addListener(boot);
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  // Insights is on from the start for new users. An update never changes the user's choice.
+  if (reason === "install") {
+    run(async () => {
+      const { insights } = await chrome.storage.local.get("insights");
+      if (!insights) await chrome.storage.local.set({ insights: turnOn() });
+    });
+  }
+  boot();
+});
 chrome.runtime.onStartup.addListener(boot);
 
-// Safety net: if the tick alarm is ever missing when the worker wakes up, recreate it.
-chrome.alarms.get(ALARM).then((a) => { if (!a) startTicking(); });
+// Safety net: if the tick alarm is needed but missing when the worker wakes up, recreate it.
+run(updateTick);
 
 chrome.alarms.onAlarm.addListener((a) => {
   if ([ALARM, PASS_ALARM, FOCUS_ALARM, LIMIT_ALARM].includes(a.name)) sync();

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/dashboard.png" width="800" alt="The Insights page for 7 days: 45h 27m on sites, 27h 41m of work and 17h 34m of distractions, a day by day chart, and the hours when distractions happen.">
+  <img src="docs/dashboard.png" width="800" alt="The Insights page for 7 days: 35h 4m on sites, 24h 41m of work and 10h 23m of distractions, a day by day chart, and the hours when distractions happen.">
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" width="800" alt="The page you get on tiktok.com when it is blocked. The cursor goes for the Unblock button three times and the button jumps away each time.">
+  <img src="docs/blocked.png" width="800" alt="The page you get when youtube.com reaches its daily limit: the reason, a Back to work button, a 5 minute pass button, a chart of the time spent there in the last 7 days, and Hoot the owl saying: Bold move. Rejected.">
 </p>
 
 <p align="center"><i>Go on, click "Unblock it".</i></p>
@@ -52,8 +52,8 @@ A website blocker sees the address of every tab you open. The Chrome Web Store h
   ```sh
   grep -rnE "fetch\(|XMLHttpRequest|WebSocket|sendBeacon" extension/
   ```
-- **No account, no analytics.** Your list, schedules and counters stay in `chrome.storage.local` on your device. So do Insights, if you turn them on.
-- **The store version is built from this code.** `tools/package.sh` zips the `extension/` folder as it is, and that zip is what I upload. The tag [`v1.4.0`](https://github.com/dlesnic/busted/tree/v1.4.0) is the exact source of the version in the store today.
+- **No account, no analytics.** Your list, schedules and counters stay in `chrome.storage.local` on your device. So does everything Insights saves.
+- **The store version is built from this code.** `tools/package.sh` zips the `extension/` folder as it is, and that zip is what I upload. The tag [`v1.4.1`](https://github.com/dlesnic/busted/tree/v1.4.1) is the exact source of the version in the store today.
 
 Two things open a web page in your browser. Removing the extension opens a short "why did you leave" page on gotbusted.app, with the version number in the address and nothing else. The "Rate Busted" button opens the Chrome Web Store.
 
@@ -76,7 +76,15 @@ Two things open a web page in your browser. Removing the extension opens a short
 
 **Focus sessions.** 25, 50 or up to 180 minutes. Block your list, or block everything except the few sites you need. There is no pause, and ending early takes a 60 second wait. When the session ends, blocked tabs go back to the page they were on.
 
-**Insights, if you turn them on.** A page that shows where your browsing time goes: time per site, work against distractions, day by day, and the hours when you drift. It shows when each site was open, suggests blocks (a daily limit, a block for the hours you usually drift, or a full block for a site you keep checking), and every site has its own Block and Limit buttons. The toolbar icon shows today's time on distracting sites. Only site names and times are kept, in your browser, for 90 days. It is off until you switch it on, and you can pause it or delete everything.
+**Insights.** See your time per site, work against distractions, day by day, and the hours when you drift. Busted also suggests blocks, and the blocked page shows your time, tries and busiest hours. Insights is on for new installs. It keeps site names, when, how long and how often you use them, and your tries to open blocked sites, only in your browser and for 90 days. It never saves anything from incognito windows. You can turn it off or delete the data in Settings.
+
+**Several time windows.** Up to 6 per site, on the same days. For example, 09:00 to 12:00 and 13:00 to 18:00.
+
+**Daily limits during set hours.** For example, 30 minutes of YouTube while you work. Outside those hours, the site is open and no time is counted.
+
+**A lock for your list.** To pause, change or remove a block, wait 1, 5 or 15 minutes, or type a random 24-character code. Then you have 5 minutes to make changes. You can always add sites or resume paused ones. It's there to stop impulses, so it can't stop someone from removing Busted or using Chrome's developer tools.
+
+**Backup.** Save your list and settings to a file and load them on another computer. Your activity and the lock are never included.
 
 **No way around it through an open tab.** Tabs already on a site you just blocked are sent to the blocked page. The Back button and cached pages are covered too.
 
@@ -91,7 +99,7 @@ Chrome's own error page would do the job. Busted shows Hoot, who counts how many
 <table>
   <tr>
     <td width="50%" align="center"><img src="docs/wheel.gif" alt="The wheel spins and stops on the slice called Nothing. Hoot pops up over the wheel."></td>
-    <td width="50%" align="center"><img src="docs/jackpot.gif" alt="The wheel stops on the 5 minute pass. Lucky the fox throws a net over Hoot and the site opens for 5 minutes."></td>
+    <td width="50%" align="center"><img src="docs/jackpot.gif" alt="The wheel stops on the 5 minute pass. Lucky the fox throws a net over Hoot."></td>
   </tr>
   <tr>
     <td align="center">Most slices send you back to work, or to do 10 push-ups.</td>
@@ -99,7 +107,7 @@ Chrome's own error page would do the job. Busted shows Hoot, who counts how many
   </tr>
 </table>
 
-The pass slice is drawn smaller than your real chance of hitting it. The actual odds are in [`blocked.js`](extension/blocked/blocked.js), if you want to spoil it.
+The pass slice is drawn smaller than your real chance of hitting it. Your first spin each day for each entry on your list always wins. Later spins win 25% of the time. You can check it in [`blocked.js`](extension/blocked/blocked.js).
 
 ## Install
 
@@ -118,17 +126,22 @@ Tested in Chrome and Chromium. I have not tried Edge, Brave or other Chromium br
 ```
 extension/
   manifest.json
-  background/service-worker.js   turns the list into block rules, checks schedules every minute,
+  background/service-worker.js   turns the list into block rules, checks schedules,
                                  counts daily-limit time, sends blocked tabs to the blocked page
   popup/                         the popup: the list, the schedule and limit editor, focus sessions
-  blocked/                       the blocked page and the wheel
+  blocked/                       the blocked page, its charts and the wheel
+  settings/                      Insights on or off, the lock and backups
   dashboard/                     the Insights page
   lib/shared.js                  the rules: is this address blocked right now
   lib/presets.js                 the Quick add sites
   lib/categories.js              which sites count as work and which as distraction
   lib/insights.js                the Insights sums and advice
+  lib/lock.js  lib/lock-ui.js    the lock
+  lib/backup.js                  reads and writes backup files
+  lib/i18n.js                    text in the user's language
+  _locales/                      the text, in 11 languages
   icons/  art/                   icons and mascot art
-tests/unit.mjs                   tests for the Insights sums
+tests/unit.mjs                   tests for the sums, rules, lock, backups and languages
 tests/e2e.mjs                    end-to-end tests
 tools/package.sh                 builds the store zip
 ```
@@ -151,7 +164,7 @@ tools/package.sh                 builds the store zip
 
 ## Tests
 
-57 end-to-end tests drive the real extension in Chromium: the popup, the blocked page, the wheel, focus sessions, daily limits and Insights. They take about 5 minutes. 37 unit tests cover the Insights sums and suggestions.
+91 end-to-end tests drive the real extension in Chromium: the popup, the blocked page, the wheel, focus sessions, daily limits, the lock, backups, settings and Insights. 102 unit tests cover the rules, the Insights sums, the lock, backups and every translation.
 
 ```sh
 npm install
