@@ -494,11 +494,50 @@ test("backup: repeated sites load once, and unknown settings are ignored", () =>
 const ALL = ["de", "en", "es", "he", "it", "pt_BR", "ro", "ru", "sv", "vi", "zh_CN"];
 const src = (f) => fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), "utf8");
 const PAGES = ["popup/popup", "dashboard/dashboard", "blocked/blocked", "settings/settings"];
-const codeFiles = [...PAGES.map((f) => `${f}.js`), "blocked/charts.js", ...["shared", "insights", "categories", "backup", "lock-ui", "presets", "i18n"].map((f) => `lib/${f}.js`)];
+const codeFiles = [...PAGES.map((f) => `${f}.js`), "blocked/charts.js", ...["shared", "insights", "categories", "backup", "lock-ui", "presets", "i18n", "rate"].map((f) => `lib/${f}.js`)];
 const pluralKeys = (en) => [...new Set(Object.keys(en).filter((k) => k.endsWith("_other")).map((k) => k.slice(0, -6)))];
 // The forms for numbers Busted can show (Spanish, Italian and Portuguese also have one for a million).
 const formsOf = (lang) => { const r = new Intl.PluralRules(lang); return [...new Set(Array.from({ length: 1001 }, (_, n) => r.select(n)))]; };
 const usedOnce = (lang, form) => { const r = new Intl.PluralRules(lang); return Array.from({ length: 1001 }, (_, n) => r.select(n)).filter((f) => f === form).length === 1; };
+// ---- the review request ----
+const rateLib = await import("../extension/lib/rate.js").catch(() => ({}));
+test("rate: asks only after 3 days and once Busted has helped, and never twice", () => {
+  ok(rateLib.readyToAsk, "lib/rate.js has readyToAsk");
+  const DAY = 24 * 3600 * 1000, now = Date.now(), old = { since: now - 4 * DAY };
+  const ask = (rate, helped) => rateLib.readyToAsk(rate, helped, now);
+  eq(ask(old, {}), false, "3 days alone are not enough");
+  eq(ask(old, { helpedBlocks: 4 }), false, "4 blocked visits are not enough");
+  eq(ask(old, { helpedBlocks: 5 }), true, "5 blocked visits");
+  eq(ask(old, { helpedFocus: true }), true, "a finished focus session");
+  eq(ask({ since: now - 2 * DAY }, { helpedBlocks: 5, helpedFocus: true }), false, "not in the first 3 days");
+  eq(ask({ since: now - 3 * DAY }, { helpedBlocks: 5 }), true, "from exactly 3 days on");
+  for (const answer of ["yes", "no"]) eq(ask({ ...old, answer }, { helpedBlocks: 5 }), false, `never again after ${answer}`);
+});
+test("rate: the count of blocked visits stops at 5", () => {
+  ok(rateLib.countBlock, "lib/rate.js has countBlock");
+  eq([undefined, 0, 4, 5, 9, "x"].map((n) => rateLib.countBlock(n)), [1, 1, 5, 5, 5, 1]);
+});
+test("rate: a focus session counts only if it ran to its end", () => {
+  ok(rateLib.ranToEnd, "lib/rate.js has ranToEnd");
+  eq(rateLib.ranToEnd({ until: 1000 }), true, "ran out");
+  eq(rateLib.ranToEnd({ until: 1000, exitAt: 400 }), false, "ended early");
+  eq(rateLib.ranToEnd({ until: 1000, exitAt: 1500 }), true, "the exit came after the end");
+});
+test("backup: the review request's own data is never part of it", () => {
+  const all = { sites: [], rate: { since: 1 }, helpedBlocks: 5, helpedFocus: true };
+  eq(Object.keys(JSON.parse(backup.makeBackup(all))).sort(), ["app", "sites", "version"]);
+});
+
+// ---- the store name ----
+const STORE_WORDS = { de: "Webseiten blockieren", es: "Bloqueador de páginas web", he: "חוסם אתרים", it: "Blocca siti web", pt_BR: "Bloqueador de sites", ro: "Blocare site-uri", ru: "Блокировщик сайтов", sv: "Blockera hemsidor", vi: "Chặn trang web", zh_CN: "网站屏蔽" };
+test("store name: English stays the same, so the other languages can be compared with it", () => eq(messagesOf("en").extName.message, "Busted: Website Blocker & Focus Mode"));
+for (const [l, words] of Object.entries(STORE_WORDS)) test(`store name: ${l} starts with the search words and ends with Busted`, () => {
+  const name = messagesOf(l).extName.message;
+  ok(name.startsWith(words), `starts with "${words}": ${name}`);
+  ok(/[:：] ?Busted$/.test(name), `ends with Busted: ${name}`);
+  ok([...name].length <= 75, `at most 75 characters: ${[...name].length}`);
+});
+
 test("languages: exactly the 11 we ship", () => eq(languages, ALL));
 for (const l of ALL) test(`languages: ${l} is complete, keeps every detail and fits`, () => {
   const en = messagesOf("en"), it = messagesOf(l), lang = it.locale.message;

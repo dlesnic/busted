@@ -1,6 +1,6 @@
 {
   "name": "busted",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "description": "Website blocker for Chrome: block sites always, on a schedule or after a daily limit, and run focus sessions.",
   "license": "MIT",

@@ -1,6 +1,7 @@
 import { blockedNow, findBlock, focusActive, focusEnd, focusOpenHosts, isActive, limitLeft, loadState, siteBlocked, siteKey, tickMinutes, todayKey, urlMatches } from "../lib/shared.js";
 import { kindOf, siteOf } from "../lib/categories.js";
 import { addSpan, addTime, addVisit, BADGE_COLOR, badgeText, countable, DAY_PREFIX, hostOf, KEEP_DAYS, lastDays, mood, stepSeconds, stepStart, summarize, turnOn } from "../lib/insights.js";
+import { ranToEnd } from "../lib/rate.js";
 
 // Re-check regularly, but only while something needs it, and no more often than it needs (see tickMinutes).
 const ALARM = "focus-tick";
@@ -72,7 +73,10 @@ async function endFocusIfOver() {
   const { focus } = await chrome.storage.local.get("focus");
   if (!focus) return;
   if (focusActive(focus)) chrome.alarms.create(FOCUS_ALARM, { when: focusEnd(focus) + 300 });
-  else await chrome.storage.local.remove("focus");
+  else {
+    if (ranToEnd(focus)) await chrome.storage.local.set({ helpedFocus: true });
+    await chrome.storage.local.remove("focus");
+  }
 }
 
 // --- daily limits and insights ---

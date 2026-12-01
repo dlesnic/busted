@@ -3,7 +3,7 @@
     "message": "ru"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "Блокировщик сайтов и режим фокуса: Busted"
   },
   "extDescription": {
     "message": "Блокировка сайтов и учёт экранного времени. Расписание, дневные лимиты, блокировка YouTube Shorts. Бесплатно и приватно."
@@ -414,10 +414,10 @@
     "message": "Статистика"
   },
   "rateText": {
-    "message": "Hoot уже давно тебя оценивает. Поменяетесь ролями?"
+    "message": "Hoot судит тебя уже несколько дней. Теперь твоя очередь. Оставь честный отзыв, хороший или плохой."
   },
   "rateGo": {
-    "message": "Оценить Busted"
+    "message": "Оставить отзыв"
   },
   "rateNo": {
     "message": "Нет, спасибо"
@@ -1009,5 +1009,14 @@
   },
   "domainHint": {
     "message": "youtube.com или youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "Обратная связь"
+  },
+  "setFeedbackText": {
+    "message": "Оставь честный отзыв или расскажи, чего не хватает."
+  },
+  "sendFeedback": {
+    "message": "Написать нам"
   }
 }

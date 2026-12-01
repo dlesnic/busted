@@ -3,7 +3,7 @@
     "message": "sv"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "Blockera hemsidor med fokusläge: Busted"
   },
   "extDescription": {
     "message": "Blockera webbplatser med schema eller dagsgräns, blockera YouTube Shorts och håll koll på din skärmtid. Gratis och privat."
@@ -396,10 +396,10 @@
     "message": "Insikter"
   },
   "rateText": {
-    "message": "Hoot har bedömt dig ett tag nu. Din tur att bedöma honom?"
+    "message": "Hoot har dömt dig i flera dagar. Nu är det din tur. Skriv en ärlig recension, bra eller dålig."
   },
   "rateGo": {
-    "message": "Betygsätt Busted"
+    "message": "Recensera Busted"
   },
   "rateNo": {
     "message": "Nej tack"
@@ -973,5 +973,14 @@
   },
   "domainHint": {
     "message": "youtube.com eller youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "Feedback"
+  },
+  "setFeedbackText": {
+    "message": "Skriv en ärlig recension eller berätta vad som saknas."
+  },
+  "sendFeedback": {
+    "message": "Skicka feedback"
   }
 }

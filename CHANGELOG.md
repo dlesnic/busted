@@ -2,6 +2,18 @@
 
 Dates are the day each version was built.
 
+## 1.4.2 (2026-12-01)
+
+### New
+
+- Settings now has "Review Busted" and "Send feedback" buttons. "Send feedback" opens our support page.
+
+### Changed
+
+- The review request in the popup now asks for an honest review, good or bad. It waits at least 3 days, and until you've had 5 blocked visits or finished a focus session. Everyone sees the same buttons, and once you choose one, it doesn't come back.
+- To know when to ask, Busted saves a count of blocked visits that stops at 5, and whether you've finished a focus session. Both stay in your browser and don't say which sites were blocked. Backups don't include them.
+- In the 10 languages other than English, Busted's name now starts with what it does and ends with "Busted".
+
 ## 1.4.1 (2026-11-29)
 
 ### Privacy fix

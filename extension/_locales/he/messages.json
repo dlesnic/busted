@@ -3,7 +3,7 @@
     "message": "he"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "חוסם אתרים עם מצב ריכוז: Busted"
   },
   "extDescription": {
     "message": "חסימת אתרים ומעקב אחר זמן מסך. חסימה לפי לוח זמנים או מגבלה יומית, כולל חסימת YouTube Shorts. חינמי ופרטי."
@@ -414,10 +414,10 @@
     "message": "תובנות"
   },
   "rateText": {
-    "message": "Hoot שופט אותך כבר די הרבה זמן. רוצה לשפוט אותו בחזרה?"
+    "message": "Hoot שופט אותך כבר כמה ימים. עכשיו תורך לכתוב ביקורת כנה, טובה או רעה."
   },
   "rateGo": {
-    "message": "דירוג של Busted"
+    "message": "כתיבת ביקורת"
   },
   "rateNo": {
     "message": "לא, תודה"
@@ -1009,5 +1009,14 @@
   },
   "domainHint": {
     "message": "youtube.com או youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "משוב"
+  },
+  "setFeedbackText": {
+    "message": "אפשר לכתוב ביקורת כנה או לספר לנו מה חסר."
+  },
+  "sendFeedback": {
+    "message": "שליחת משוב"
   }
 }

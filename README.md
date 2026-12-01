@@ -53,7 +53,7 @@ A website blocker sees the address of every tab you open. The Chrome Web Store h
   grep -rnE "fetch\(|XMLHttpRequest|WebSocket|sendBeacon" extension/
   ```
 - **No account, no analytics.** Your list, schedules and counters stay in `chrome.storage.local` on your device. So does everything Insights saves.
-- **The store version is built from this code.** `tools/package.sh` zips the `extension/` folder as it is, and that zip is what I upload. The tag [`v1.4.1`](https://github.com/dlesnic/busted/tree/v1.4.1) is the exact source of the version in the store today.
+- **The store version is built from this code.** `tools/package.sh` zips the `extension/` folder as it is, and that zip is what I upload. Each version from 1.3.1 on has a [tag](https://github.com/dlesnic/busted/tags) with its exact source. Use the one that matches the version number in the store.
 
 Two things open a web page in your browser. Removing the extension opens a short "why did you leave" page on gotbusted.app, with the version number in the address and nothing else. The "Rate Busted" button opens the Chrome Web Store.
 
@@ -139,6 +139,7 @@ extension/
   lib/lock.js  lib/lock-ui.js    the lock
   lib/backup.js                  reads and writes backup files
   lib/i18n.js                    text in the user's language
+  lib/rate.js                    when to ask for a review
   _locales/                      the text, in 11 languages
   icons/  art/                   icons and mascot art
 tests/unit.mjs                   tests for the sums, rules, lock, backups and languages
@@ -149,7 +150,7 @@ tools/package.sh                 builds the store zip
 1. The popup saves your list to `chrome.storage.local`.
 2. The service worker rebuilds the block rules from it: one `declarativeNetRequest` rule per entry that is active right now. Chrome itself stops the request before the site loads.
 3. A tab listener then replaces Chrome's error page with the blocked page. It also catches what never reaches the network, like the Back button and navigation inside a page that is already open.
-4. An alarm fires every minute for schedules. Separate alarms fire at the moment a pass, a focus session or a daily limit ends.
+4. An alarm fires about every minute while a schedule, daily limit, focus session or pass needs it, and about every 5 minutes when only Insights does. Separate alarms fire at the moment a pass, a focus session or a daily limit ends.
 
 ### Permissions
 
@@ -164,7 +165,7 @@ tools/package.sh                 builds the store zip
 
 ## Tests
 
-91 end-to-end tests drive the real extension in Chromium: the popup, the blocked page, the wheel, focus sessions, daily limits, the lock, backups, settings and Insights. 102 unit tests cover the rules, the Insights sums, the lock, backups and every translation.
+94 end-to-end tests drive the real extension in Chromium: the popup, the blocked page, the wheel, focus sessions, daily limits, the lock, backups, settings and Insights. 117 unit tests cover the rules, the Insights sums, the lock, backups and every translation.
 
 ```sh
 npm install

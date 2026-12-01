@@ -4,6 +4,7 @@ import { DAY_PREFIX, turnOn } from "../lib/insights.js";
 import { localize, t, tn } from "../lib/i18n.js";
 import { changesLocked } from "../lib/lock.js";
 import { mountLock } from "../lib/lock-ui.js";
+import { reviewUrl } from "../lib/rate.js";
 import { focusActive, todayKey } from "../lib/shared.js";
 
 localize();
@@ -39,6 +40,14 @@ wipe.addEventListener("click", async () => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && changes.insights) load(); });
+
+// After this, the popup doesn't ask for a review again.
+$("review").addEventListener("click", async () => {
+  const { rate } = await chrome.storage.local.get("rate");
+  await chrome.storage.local.set({ rate: { since: Date.now(), ...rate, answer: "yes" } });
+  chrome.tabs.create({ url: reviewUrl() });
+});
+$("feedback").addEventListener("click", () => chrome.tabs.create({ url: "https://gotbusted.app/support/" }));
 
 // --- lock and backup ---
 let now = { lock: null, focus: null, sites: [] }; // what is stored

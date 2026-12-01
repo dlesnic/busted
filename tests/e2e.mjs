@@ -1042,7 +1042,7 @@ await test("limit: works for one part of a site, and a paused limit doesn't coun
 });
 
 // ---------------------------------------------------------------- rating request
-await test("rate: asked once after three days, never during the first days, answer is remembered", async () => {
+await test("rate: asked once after three days and once Busted has helped, answer is remembered", async () => {
   const DAY = 24 * 3600 * 1000;
   const shown = () => ctl.evaluate(() => !document.querySelector("#rate").hidden);
   await setStore({ sites: [site("a.test")] });
@@ -1050,7 +1050,10 @@ await test("rate: asked once after three days, never during the first days, answ
   ok(!(await shown()), "not asked on day one");
   ok((await store("rate")).rate.since > Date.now() - 60000, "first open is remembered");
 
-  await setStore({ rate: { since: Date.now() - 4 * DAY }, sites: [] });
+  await setStore({ rate: { since: Date.now() - 4 * DAY } });
+  await ctl.reload();
+  ok(!(await shown()), "not asked before Busted has helped");
+  await setStore({ helpedBlocks: 5, sites: [] });
   await ctl.reload();
   ok(!(await shown()), "not asked with an empty list");
   await setStore({ sites: [site("a.test")], focus: { until: Date.now() + 60000, mode: "list" } });
@@ -1058,7 +1061,9 @@ await test("rate: asked once after three days, never during the first days, answ
   ok(!(await shown()), "not asked during a focus session");
   await api(() => chrome.storage.local.remove("focus"));
   await ctl.reload();
-  await waitFor(shown, "asked after three days");
+  await waitFor(shown, "asked after three days, once it has helped");
+  eq(await ctl.textContent("#rate p"), "Hoot has been judging you for days. Your turn. Leave an honest review, good or bad.", "the question");
+  eq(await ctl.locator("#rate button").allTextContents(), ["Review Busted", "No thanks"], "the same two buttons for everyone");
 
   await ctl.click("#rate-no");
   ok(!(await shown()), "hidden after No thanks");
@@ -1074,7 +1079,28 @@ await test("rate: asked once after three days, never during the first days, answ
   await waitFor(() => api((u) => chrome.tabs.query({}).then((ts) => ts.some((t) => (t.pendingUrl || t.url) === u)), want), "a tab opened on the reviews page");
   eq((await store("rate")).rate.answer, "yes", "answer saved");
   await ctl.bringToFront();
-  ok(!(await shown()), "hidden after Rate");
+  ok(!(await shown()), "hidden after Review");
+});
+
+await test("rate: blocked visits are counted up to 5, without the sites", async () => {
+  await setStore({ sites: [site("blockme.test")] });
+  await waitFor(async () => (await rules()).length === 1, "rule");
+  for (let n = 1; n <= 6; n++) {
+    const p = await openBlocked("blockme.test");
+    await waitFor(async () => (await store("helpedBlocks")).helpedBlocks === Math.min(n, 5), `visit ${n} counted`);
+    await waitFor(async () => (await store("stats")).stats?.[todayKey()]?.["blockme.test"] === n, `try ${n} saved`);
+    await p.close();
+  }
+  eq((await store("helpedBlocks")).helpedBlocks, 5, "a number that stops at 5");
+});
+
+await test("rate: a focus session counts only when it runs to its end", async () => {
+  await setStore({ sites: [site("a.test")], focus: { until: Date.now() + 25 * 60000, mode: "list", exitAt: Date.now() + 1500 } });
+  await waitFor(async () => !(await store("focus")).focus, "the early end is over", 12000);
+  eq((await store("helpedFocus")).helpedFocus, undefined, "ended early: not counted");
+  await setStore({ focus: { until: Date.now() + 1500, mode: "list" } });
+  await waitFor(async () => !(await store("focus")).focus, "the session is over", 12000);
+  eq((await store("helpedFocus")).helpedFocus, true, "ran to its end: counted");
 });
 
 // ---------------------------------------------------------------- away from the computer
@@ -1352,6 +1378,25 @@ await test("settings: opens from the popup, the Insights page and Chrome's own O
   await d.click("#settings-link");
   await waitFor(() => open().length === 1, "opened from the Insights page");
   await ctl.bringToFront();
+});
+
+await test("rate: Settings always has a review and a feedback button, and the popup doesn't ask again", async () => {
+  const since = Date.now() - 4 * 24 * 3600 * 1000;
+  await setStore({ sites: [site("a.test")], rate: { since }, helpedBlocks: 5 });
+  const opened = (u) => waitFor(() => api((x) => chrome.tabs.query({}).then((ts) => ts.some((t) => (t.pendingUrl || t.url) === x)), u), `opened ${u}`);
+  const p = await openPage("settings/settings.html");
+  eq([await p.textContent("#review"), await p.textContent("#feedback")], ["Review Busted", "Send feedback"], "both buttons");
+  await p.click("#feedback", { timeout: 3000 });
+  await opened("https://gotbusted.app/support/");
+  eq((await store("rate")).rate, { since }, "feedback doesn't count as an answer");
+  await p.bringToFront();
+  await p.click("#review");
+  await opened(`https://chromewebstore.google.com/detail/${ID}/reviews`);
+  await waitFor(async () => (await store("rate")).rate.answer === "yes", "answer saved");
+  eq((await store("rate")).rate.since, since, "the first day is kept");
+  await ctl.bringToFront();
+  await ctl.reload();
+  ok(await ctl.evaluate(() => document.querySelector("#rate").hidden), "the popup doesn't ask");
 });
 
 async function blockedWith(state, name = "blockme.test") {

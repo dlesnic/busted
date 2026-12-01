@@ -3,7 +3,7 @@
     "message": "vi"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "Chặn trang web với chế độ tập trung: Busted"
   },
   "extDescription": {
     "message": "Chặn trang web và theo dõi thời gian dùng web. Chặn theo lịch hoặc giới hạn hằng ngày, chặn YouTube Shorts. Miễn phí, riêng tư."
@@ -378,7 +378,7 @@
     "message": "Thống kê"
   },
   "rateText": {
-    "message": "Hoot phán xét bạn bấy lâu rồi. Muốn phán xét lại không?"
+    "message": "Hoot phán xét bạn nhiều ngày rồi. Đến lượt bạn. Hãy để lại đánh giá trung thực, dù tốt hay xấu."
   },
   "rateGo": {
     "message": "Đánh giá Busted"
@@ -937,5 +937,14 @@
   },
   "domainHint": {
     "message": "youtube.com hoặc youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "Góp ý"
+  },
+  "setFeedbackText": {
+    "message": "Hãy để lại đánh giá trung thực hoặc cho chúng tôi biết còn thiếu gì."
+  },
+  "sendFeedback": {
+    "message": "Gửi góp ý"
   }
 }

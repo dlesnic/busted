@@ -3,6 +3,7 @@ import { blockReason, describeSchedule, findBlock, focusActive, focusEnd, FOCUS_
 import { addTry } from "../lib/insights.js";
 import { PRESET_GROUPS, PRESET_ICON } from "../lib/presets.js";
 import { initCharts } from "./charts.js";
+import { countBlock } from "../lib/rate.js";
 
 localize();
 const $ = (id) => document.getElementById(id);
@@ -42,10 +43,10 @@ function lineFor(n) {
 /** Count this try. The total for today is always kept; the history only while Insights is on. */
 async function bumpCounter() {
   const key = todayKey();
-  const { stats = {}, tries, insights } = await chrome.storage.local.get(["stats", "tries", "insights"]);
+  const { stats = {}, tries, insights, helpedBlocks } = await chrome.storage.local.get(["stats", "tries", "insights", "helpedBlocks"]);
   const today = stats[key] || {};
   today[site] = (today[site] || 0) + 1;
-  await chrome.storage.local.set({ stats: { [key]: today }, ...(insights?.on && target ? { tries: addTry(tries, site) } : {}) });
+  await chrome.storage.local.set({ stats: { [key]: today }, helpedBlocks: countBlock(helpedBlocks), ...(insights?.on && target ? { tries: addTry(tries, site) } : {}) });
   return today[site];
 }
 

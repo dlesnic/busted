@@ -396,10 +396,10 @@
     "message": "Insights"
   },
   "rateText": {
-    "message": "Hoot has been judging you for a while. Judge him back?"
+    "message": "Hoot has been judging you for days. Your turn. Leave an honest review, good or bad."
   },
   "rateGo": {
-    "message": "Rate Busted"
+    "message": "Review Busted"
   },
   "rateNo": {
     "message": "No thanks"
@@ -973,5 +973,14 @@
   },
   "domainHint": {
     "message": "youtube.com or youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "Feedback"
+  },
+  "setFeedbackText": {
+    "message": "Leave an honest review, or tell us what's missing."
+  },
+  "sendFeedback": {
+    "message": "Send feedback"
   }
 }

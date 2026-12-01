@@ -3,7 +3,7 @@
     "message": "es"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "Bloqueador de páginas web con modo enfoque: Busted"
   },
   "extDescription": {
     "message": "Bloquea sitios web por horario o con límites diarios, controla tu tiempo en pantalla y bloquea YouTube Shorts. Gratis y privado."
@@ -396,10 +396,10 @@
     "message": "Estadísticas"
   },
   "rateText": {
-    "message": "Hoot lleva un tiempo juzgándote. ¿Ahora lo juzgas tú a él?"
+    "message": "Hoot lleva días juzgándote. Te toca. Deja una reseña sincera, buena o mala."
   },
   "rateGo": {
-    "message": "Opinar sobre Busted"
+    "message": "Escribir una reseña"
   },
   "rateNo": {
     "message": "No, gracias"
@@ -973,5 +973,14 @@
   },
   "domainHint": {
     "message": "youtube.com o youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "Tu opinión"
+  },
+  "setFeedbackText": {
+    "message": "Deja una reseña sincera o dinos qué falta."
+  },
+  "sendFeedback": {
+    "message": "Enviar comentarios"
   }
 }

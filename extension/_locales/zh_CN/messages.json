@@ -3,7 +3,7 @@
     "message": "zh-CN"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "网站屏蔽与专注模式：Busted"
   },
   "extDescription": {
     "message": "网站屏蔽与上网时间统计工具。可按时段或每日限时屏蔽网站，还能屏蔽 YouTube Shorts。免费，保护隐私。"
@@ -378,7 +378,7 @@
     "message": "使用统计"
   },
   "rateText": {
-    "message": "Hoot 对你评头论足好一阵子了。要不要也评评它？"
+    "message": "这几天，Hoot 一直在评判你。现在轮到你了。无论好坏，请留下真实的评价。"
   },
   "rateGo": {
     "message": "评价 Busted"
@@ -937,5 +937,14 @@
   },
   "domainHint": {
     "message": "youtube.com 或 youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "反馈"
+  },
+  "setFeedbackText": {
+    "message": "留下真实的评价，或告诉我们还缺什么。"
+  },
+  "sendFeedback": {
+    "message": "发送反馈"
   }
 }

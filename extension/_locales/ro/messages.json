@@ -3,7 +3,7 @@
     "message": "ro"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "Blocare site-uri cu mod de concentrare: Busted"
   },
   "extDescription": {
     "message": "Blochează site-uri după un program sau cu limite zilnice, blochează YouTube Shorts și urmărește timpul pe ecran. Gratuit, privat."
@@ -414,10 +414,10 @@
     "message": "Statistici"
   },
   "rateText": {
-    "message": "Hoot te tot judecă de ceva vreme. Îl judeci și tu?"
+    "message": "Hoot te judecă de zile întregi. E rândul tău. Scrie o recenzie sinceră, pozitivă sau negativă."
   },
   "rateGo": {
-    "message": "Evaluează Busted"
+    "message": "Scrie o recenzie"
   },
   "rateNo": {
     "message": "Nu, mersi"
@@ -1009,5 +1009,14 @@
   },
   "domainHint": {
     "message": "youtube.com sau youtube.com/shorts"
+  },
+  "setFeedback": {
+    "message": "Părerea ta"
+  },
+  "setFeedbackText": {
+    "message": "Scrie o recenzie sinceră sau spune-ne ce lipsește."
+  },
+  "sendFeedback": {
+    "message": "Trimite feedback"
   }
 }

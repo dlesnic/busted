@@ -9,6 +9,7 @@ import { dayShort, localize, rich, t, tn } from "../lib/i18n.js";
 import { changesLocked } from "../lib/lock.js";
 import { mountLock } from "../lib/lock-ui.js";
 import { todayKey } from "../lib/shared.js";
+import { readyToAsk, reviewUrl } from "../lib/rate.js";
 
 localize();
 const $ = (sel) => document.querySelector(sel);
@@ -25,15 +26,16 @@ let openId = null;
 let showAllPresets = false;
 let focusOpen = false;
 let confirming = false; // the "are you sure" step before a focus session starts
-// A request to rate the extension, shown once: three days after the popup was first opened.
-const RATE_AFTER_MS = 3 * 24 * 3600 * 1000;
+// A request for a review, shown until it is answered, once Busted has helped (see lib/rate.js).
 let rate = { since: Date.now() }; // { since: first popup open, answer?: "yes" | "no" }
+let helped = {};
 
 async function load() {
   st = await loadState();
   const { focusPrefs } = await chrome.storage.local.get("focusPrefs");
   prefs = { ...prefs, ...focusPrefs };
-  const saved = (await chrome.storage.local.get("rate")).rate;
+  const { rate: saved, ...rest } = await chrome.storage.local.get(["rate", "helpedBlocks", "helpedFocus"]);
+  helped = rest;
   if (saved) rate = saved; else await chrome.storage.local.set({ rate });
   render();
   renderInsights();
@@ -127,7 +129,7 @@ function render() {
   else if (n) $("#summary").textContent = tn("sumBlocked", n, blockedNow(st, now).length, n);
   else $("#summary").textContent = t("sumNone");
   $("#empty").hidden = n > 0;
-  $("#rate").hidden = !!rate.answer || !n || focusOn() || Date.now() - rate.since < RATE_AFTER_MS;
+  $("#rate").hidden = !n || focusOn() || !readyToAsk(rate, helped);
 
   for (const site of st.sites) list.appendChild(renderItem(site, now));
   renderChips();
@@ -479,7 +481,7 @@ async function answerRate(answer) {
 $("#rate-no").addEventListener("click", () => answerRate("no"));
 $("#rate-go").addEventListener("click", async () => {
   await answerRate("yes");
-  chrome.tabs.create({ url: `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews` });
+  chrome.tabs.create({ url: reviewUrl() });
 });
 
 $("#domain").focus();
