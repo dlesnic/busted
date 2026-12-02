@@ -40,7 +40,7 @@
   <img src="docs/blocked.png" width="800" alt="The page you get when youtube.com reaches its daily limit: the reason, a Back to work button, a 5 minute pass button, a chart of the time spent there in the last 7 days, and Hoot the owl saying: Bold move. Rejected.">
 </p>
 
-<p align="center"><i>Go on, click "Unblock it".</i></p>
+<p align="center"><i>Go on, try for a 5 minute pass.</i></p>
 
 ## Why another blocker
 
@@ -55,7 +55,7 @@ A website blocker sees the address of every tab you open. The Chrome Web Store h
 - **No account, no analytics.** Your list, schedules and counters stay in `chrome.storage.local` on your device. So does everything Insights saves.
 - **The store version is built from this code.** `tools/package.sh` zips the `extension/` folder as it is, and that zip is what I upload. Each version from 1.3.1 on has a [tag](https://github.com/dlesnic/busted/tags) with its exact source. Use the one that matches the version number in the store.
 
-Two things open a web page in your browser. Removing the extension opens a short "why did you leave" page on gotbusted.app, with the version number in the address and nothing else. The "Rate Busted" button opens the Chrome Web Store.
+Three things open a web page in your browser, and only when you do them. Removing the extension opens a short "why did you leave" page on gotbusted.app, with the version number in the address and nothing else. The "Review Busted" button opens Busted's reviews in the Chrome Web Store. The "Send feedback" button in Settings opens gotbusted.app/support/.
 
 ## What it does
 
