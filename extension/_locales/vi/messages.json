@@ -326,11 +326,17 @@
   "min50": {
     "message": "50 phút"
   },
+  "focusHowLong": {
+    "message": "Bao lâu"
+  },
+  "focusWhatBlock": {
+    "message": "Chặn gì"
+  },
   "focusList": {
-    "message": "Chặn danh sách"
+    "message": "Danh sách của tôi"
   },
   "focusAll": {
-    "message": "Chặn tất cả"
+    "message": "Tất cả"
   },
   "allowHint": {
     "message": "Chặn tất cả, trừ:"
@@ -946,5 +952,8 @@
   },
   "sendFeedback": {
     "message": "Gửi góp ý"
+  },
+  "moreCount": {
+    "message": "+$1 nữa"
   }
 }

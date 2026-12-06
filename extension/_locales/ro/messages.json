@@ -362,11 +362,17 @@
   "min50": {
     "message": "50 min"
   },
+  "focusHowLong": {
+    "message": "Cât timp"
+  },
+  "focusWhatBlock": {
+    "message": "Ce blochezi"
+  },
   "focusList": {
-    "message": "Blochează lista"
+    "message": "Lista mea"
   },
   "focusAll": {
-    "message": "Blochează tot"
+    "message": "Tot"
   },
   "allowHint": {
     "message": "Totul e blocat, în afară de:"
@@ -1018,5 +1024,8 @@
   },
   "sendFeedback": {
     "message": "Trimite feedback"
+  },
+  "moreCount": {
+    "message": "încă $1"
   }
 }

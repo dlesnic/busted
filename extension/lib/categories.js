@@ -54,6 +54,9 @@ export const CATALOG = Object.fromEntries([
  */
 export function siteOf(host) {
   const h = String(host || "").toLowerCase().replace(/^www\./, "");
+  // "constructor" and "__proto__" are names every object already has. Used as keys in a record they
+  // break it, and any page can send a tab to such an address. They aren't sites, so they aren't tracked.
+  if (h in Object.prototype) return "";
   const labels = h.split(".");
   for (let i = 0; i < labels.length; i++) {
     const tail = labels.slice(i).join(".");
@@ -64,5 +67,6 @@ export function siteOf(host) {
 
 /** "work", "distraction" or "neutral". The user's own choice for a site (overrides) wins over the catalog. */
 export function kindOf(site, overrides = {}) {
-  return overrides[site] || KIND_OF_CATEGORY[CATALOG[site]] || "neutral";
+  const own = (map) => (Object.hasOwn(map, site) ? map[site] : undefined);
+  return own(overrides) || KIND_OF_CATEGORY[own(CATALOG)] || "neutral";
 }

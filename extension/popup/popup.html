@@ -26,14 +26,16 @@
 
   <section id="focus-panel" class="panel" hidden>
     <div id="focus-setup">
+      <div data-i18n="focusHowLong" class="row-name">How long</div>
       <div class="seg" id="focus-mins">
         <button data-i18n="min25" type="button" data-min="25">25 min</button>
         <button data-i18n="min50" type="button" data-min="50">50 min</button>
         <input id="focus-custom" type="number" min="1" max="180" placeholder="Custom" data-i18n-placeholder="custom" title="Minutes (up to 180)" data-i18n-title="minutesMax" />
       </div>
+      <div data-i18n="focusWhatBlock" class="row-name">What to block</div>
       <div class="seg" id="focus-mode">
-        <button data-i18n="focusList" type="button" data-mode="list">Block my list</button>
-        <button data-i18n="focusAll" type="button" data-mode="all">Block everything</button>
+        <button data-i18n="focusList" type="button" data-mode="list">My list</button>
+        <button data-i18n="focusAll" type="button" data-mode="all">Everything</button>
       </div>
       <div id="focus-allow" hidden>
         <p data-i18n="allowHint" class="hint muted">Everything is blocked, except:</p>
@@ -117,12 +119,12 @@
             <span class="sched muted"></span>
           </div>
         </div>
-        <button class="icon toggle-edit" title="Schedule or daily limit" data-i18n-title="editTitle">⏱</button>
+        <button class="icon toggle-edit" title="Schedule or daily limit" data-i18n-title="editTitle" aria-label="Schedule or daily limit" data-i18n-label="editTitle">⏱</button>
         <label class="switch" title="Enable / pause" data-i18n-title="switchTitle">
-          <input type="checkbox" class="enabled" />
+          <input type="checkbox" class="enabled" aria-label="Enable / pause" data-i18n-label="switchTitle" />
           <span></span>
         </label>
-        <button class="icon remove" title="Remove" data-i18n-title="remove">✕</button>
+        <button class="icon remove" title="Remove" data-i18n-title="remove" aria-label="Remove" data-i18n-label="remove">✕</button>
       </div>
       <div class="editor" hidden>
         <div class="seg">

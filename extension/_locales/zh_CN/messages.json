@@ -326,11 +326,17 @@
   "min50": {
     "message": "50 分钟"
   },
+  "focusHowLong": {
+    "message": "时长"
+  },
+  "focusWhatBlock": {
+    "message": "屏蔽范围"
+  },
   "focusList": {
-    "message": "只屏蔽名单"
+    "message": "我的名单"
   },
   "focusAll": {
-    "message": "屏蔽所有网站"
+    "message": "所有网站"
   },
   "allowHint": {
     "message": "屏蔽所有网站，以下除外："
@@ -946,5 +952,8 @@
   },
   "sendFeedback": {
     "message": "发送反馈"
+  },
+  "moreCount": {
+    "message": "另有 $1 段"
   }
 }

@@ -344,11 +344,17 @@
   "min50": {
     "message": "50 min"
   },
+  "focusHowLong": {
+    "message": "Hur länge"
+  },
+  "focusWhatBlock": {
+    "message": "Vad ska blockeras"
+  },
   "focusList": {
-    "message": "Blockera min lista"
+    "message": "Min lista"
   },
   "focusAll": {
-    "message": "Blockera allt"
+    "message": "Allt"
   },
   "allowHint": {
     "message": "Allt är blockerat, utom:"
@@ -982,5 +988,8 @@
   },
   "sendFeedback": {
     "message": "Skicka feedback"
+  },
+  "moreCount": {
+    "message": "+$1 till"
   }
 }

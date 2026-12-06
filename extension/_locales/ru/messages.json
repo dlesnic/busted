@@ -362,11 +362,17 @@
   "min50": {
     "message": "50 мин"
   },
+  "focusHowLong": {
+    "message": "На сколько"
+  },
+  "focusWhatBlock": {
+    "message": "Что блокировать"
+  },
   "focusList": {
-    "message": "Блокировать список"
+    "message": "Мой список"
   },
   "focusAll": {
-    "message": "Блокировать всё"
+    "message": "Всё"
   },
   "allowHint": {
     "message": "Заблокировано всё, кроме:"
@@ -1018,5 +1024,8 @@
   },
   "sendFeedback": {
     "message": "Написать нам"
+  },
+  "moreCount": {
+    "message": "ещё $1"
   }
 }

@@ -78,8 +78,15 @@ export function addSpan(day, site, from, to) {
   day.t ||= {};
   const list = (day.t[site] ||= []);
   const last = list[list.length - 1];
-  if (last && (a <= last[1] + 1 || list.length >= MAX_SPANS)) last[1] = Math.max(last[1], b);
-  else list.push([a, b]);
+  if (last && a <= last[1] + 1) { last[1] = Math.max(last[1], b); return day; }
+  if (list.length >= MAX_SPANS) {
+    // Full: join the two ranges that are closest together, so no range is stretched over hours away from the site.
+    let k = 1;
+    for (let i = 2; i < list.length; i++) if (list[i][0] - list[i - 1][1] < list[k][0] - list[k - 1][1]) k = i;
+    list[k - 1][1] = list[k][1];
+    list.splice(k, 1);
+  }
+  list.push([a, b]);
   return day;
 }
 
@@ -119,7 +126,7 @@ const hm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(
 export function spanText(spans = []) {
   const top = [...spans].sort((x, y) => (y[1] - y[0]) - (x[1] - x[0])).slice(0, 3).sort((x, y) => x[0] - y[0]);
   const more = spans.length - top.length;
-  return top.map(([a, b]) => `${hm(a)}-${hm(b)}`).join(", ") + (more > 0 ? ` +${more} more` : "");
+  return top.map(([a, b]) => `${hm(a)}-${hm(b)}`).join(", ") + (more > 0 ? ` ${t("moreCount", more)}` : "");
 }
 
 /** The last n day keys, oldest first, ending with today. */
@@ -283,6 +290,25 @@ export function suggestBlocks(cur, hours, managed = []) {
   return out;
 }
 
+/**
+ * What in storage is too old to keep: day records and tries older than KEEP_DAYS, and wheel spin times
+ * older than a day. Returns the keys to remove and the values to write. Run once a day, Insights on or off.
+ */
+export function cleanup(stored, now = new Date()) {
+  const keep = new Set(lastDays(KEEP_DAYS, now));
+  const remove = Object.keys(stored).filter((k) => k.startsWith(DAY_PREFIX) && !keep.has(k.slice(DAY_PREFIX.length)));
+  const set = {};
+  const trimmed = (map, ok) => {
+    const left = Object.fromEntries(Object.entries(map || {}).filter(ok));
+    return Object.keys(left).length === Object.keys(map || {}).length ? null : left;
+  };
+  const tries = trimmed(stored.tries, ([day]) => keep.has(day));
+  if (tries) set.tries = tries;
+  const spins = trimmed(stored.spins, ([, at]) => now - at < 86400000);
+  if (spins) set.spins = spins;
+  return { remove, set };
+}
+
 /** The Insights setting once it is on. It keeps the first day it was turned on. */
 export function turnOn(prev = {}, now = Date.now()) {
   return { on: true, since: prev.since || now };
@@ -311,7 +337,7 @@ export function siteCharts({ days, tries = {}, since, site, key, now = new Date(
   const time = keys.map((d) => (d < first ? null : minutes(d)));
   const hours = (siteHours(days, keys)[site] || new Array(24).fill(0)).map(Math.round);
   let peak = null, best = 0;
-  for (let h = 0; h < 23; h++) if (hours[h] + hours[h + 1] > best) { best = hours[h] + hours[h + 1]; peak = h; }
+  for (let h = 0; h < 24; h++) if (hours[h] + hours[(h + 1) % 24] > best) { best = hours[h] + hours[(h + 1) % 24]; peak = h; }
   const tried = keys.map((d) => (d < firstTry ? null : tries[d]?.[key] || 0));
   return {
     keys,

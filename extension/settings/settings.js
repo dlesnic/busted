@@ -35,7 +35,7 @@ wipe.addEventListener("click", async () => {
   clearTimeout(armed);
   armed = null;
   const all = await chrome.storage.local.get(null);
-  await chrome.storage.local.remove(["tries", ...Object.keys(all).filter((k) => k.startsWith(DAY_PREFIX))]);
+  await chrome.storage.local.remove(["tries", "stats", ...Object.keys(all).filter((k) => k.startsWith(DAY_PREFIX))]);
   setWipe(t("deleted"));
 });
 

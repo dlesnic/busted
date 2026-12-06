@@ -86,7 +86,7 @@ Three things open a web page in your browser, and only when you do them. Removin
 
 **Backup.** Save your list and settings to a file and load them on another computer. Your activity and the lock are never included.
 
-**No way around it through an open tab.** Tabs already on a site you just blocked are sent to the blocked page. The Back button and cached pages are covered too.
+**No way around it through an open tab.** Tabs already on a site you just blocked are sent to the blocked page. The Back button and cached pages are covered too. A blocked site is also stopped when it is embedded in a frame on another page.
 
   </td>
   </tr>
@@ -140,6 +140,8 @@ extension/
   lib/backup.js                  reads and writes backup files
   lib/i18n.js                    text in the user's language
   lib/rate.js                    when to ask for a review
+  lib/browser.js                 the few things Chrome and Firefox do differently
+  lib/focus.js                   keeps the keyboard's place when a list is redrawn
   _locales/                      the text, in 11 languages
   icons/  art/                   icons and mascot art
 tests/unit.mjs                   tests for the sums, rules, lock, backups and languages
@@ -165,7 +167,7 @@ tools/package.sh                 builds the store zip
 
 ## Tests
 
-94 end-to-end tests drive the real extension in Chromium: the popup, the blocked page, the wheel, focus sessions, daily limits, the lock, backups, settings and Insights. 117 unit tests cover the rules, the Insights sums, the lock, backups and every translation.
+107 end-to-end tests drive the real extension in Chromium: the popup, the blocked page, the wheel, focus sessions, daily limits, the lock, backups, settings and Insights. 128 unit tests cover the rules, the Insights sums, the lock, backups and every translation.
 
 ```sh
 npm install

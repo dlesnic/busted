@@ -34,7 +34,7 @@ header.top, main, footer, .off { max-width: 1040px; margin: 0 auto; }
 h2 { font-size: 15px; font-weight: 700; margin: 0 0 14px; letter-spacing: 0.01em; }
 
 /* top bar */
-header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0 18px; }
+header.top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 22px 0 18px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 21px; letter-spacing: -0.4px; color: var(--text); text-decoration: none; }
 .brand img { width: 32px; height: 32px; }
 .brand span:not(.name) { font-weight: 500; color: var(--muted); }
@@ -102,14 +102,14 @@ i.w { background: var(--work); } i.d { background: var(--dis); } i.n { backgroun
 
 /* what stands out */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-.card { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 16px 18px; }
-.card.bad { border-left-color: var(--dis); }
-.card.good { border-left-color: var(--work); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.card.bad h3 { color: var(--dis); }
+.card.good h3 { color: var(--work); }
 .card h3 { margin: 0 0 6px; font-size: 15.5px; }
 .card p { margin: 0; color: #c3c7d4; font-size: 14px; }
 
 /* suggested blocks */
-.sugg { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--dis); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.sugg { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
 .sugg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sugg-head .fav { width: 18px; height: 18px; border-radius: 4px; }
 .sugg-head .tag { margin-inline-start: auto; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--card2); border: 1px solid var(--line); padding: 2px 9px; border-radius: 999px; }
@@ -165,8 +165,8 @@ footer button.danger { color: #ff9aa8; }
 #hoot.mood-furious { animation: rage 0.35s linear infinite; filter: drop-shadow(0 0 14px rgba(255, 92, 108, 0.75)); }
 @media (prefers-reduced-motion: reduce) { #hoot { animation: none !important; } }
 
-@media (max-width: 860px) {
-  .hero, .grid { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
+  .hero, .grid { grid-template-columns: minmax(0, 1fr); }
   .kpi b { font-size: 26px; }
   .site-row { grid-template-columns: 22px 1fr auto; row-gap: 6px; }
   .site-row .acts { grid-column: 2 / -1; justify-content: flex-start; }
@@ -177,3 +177,12 @@ footer button.danger { color: #ff9aa8; }
 /* time runs left to right in every language */
 .chart, .hours, .hours-axis { direction: ltr; }
 .day span { unicode-bidi: plaintext; }
+
+/* Narrow windows: nothing may be wider than the window. */
+.hero > *, .grid > *, .kpi, .panel { min-width: 0; }
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  /* 30 days of bars don't fit in a phone-width panel: let that chart scroll inside its own box. */
+  .chart.many { overflow-x: auto; }
+  .chart.many .day { flex: none; width: 13px; }
+}

@@ -344,11 +344,17 @@
   "min50": {
     "message": "50 min"
   },
+  "focusHowLong": {
+    "message": "Per quanto tempo"
+  },
+  "focusWhatBlock": {
+    "message": "Cosa bloccare"
+  },
   "focusList": {
-    "message": "Blocca la mia lista"
+    "message": "La mia lista"
   },
   "focusAll": {
-    "message": "Blocca tutto"
+    "message": "Tutto"
   },
   "allowHint": {
     "message": "È tutto bloccato, tranne:"
@@ -982,5 +988,8 @@
   },
   "sendFeedback": {
     "message": "Invia feedback"
+  },
+  "moreCount": {
+    "message": "+$1 altri"
   }
 }

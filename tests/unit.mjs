@@ -202,11 +202,12 @@ test("addSpan starts at midnight when a step began the day before", () => {
   addSpan(day, "youtube.com", -2, 1.5);
   eq(day.t["youtube.com"], [[0, 2]]);
 });
-test("addSpan keeps a day small: past 48 ranges for a site, the last one grows", () => {
+test("addSpan keeps a day small: past 48 ranges for a site, the two closest are joined", () => {
   const day = {};
   for (let i = 0; i < 60; i++) addSpan(day, "x.com", i * 10, i * 10 + 2);
   eq(day.t["x.com"].length, 48);
-  eq(day.t["x.com"][47], [470, 592]);
+  eq(day.t["x.com"][47], [590, 592], "the newest range is kept as it is");
+  eq(day.t["x.com"][0][0], 0, "and the day still starts where it started");
 });
 test("siteHours spreads the ranges of a period over the 24 hours, in minutes", () => {
   const days = {
@@ -494,7 +495,7 @@ test("backup: repeated sites load once, and unknown settings are ignored", () =>
 const ALL = ["de", "en", "es", "he", "it", "pt_BR", "ro", "ru", "sv", "vi", "zh_CN"];
 const src = (f) => fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), "utf8");
 const PAGES = ["popup/popup", "dashboard/dashboard", "blocked/blocked", "settings/settings"];
-const codeFiles = [...PAGES.map((f) => `${f}.js`), "blocked/charts.js", ...["shared", "insights", "categories", "backup", "lock-ui", "presets", "i18n", "rate"].map((f) => `lib/${f}.js`)];
+const codeFiles = [...PAGES.map((f) => `${f}.js`), "blocked/charts.js", ...["shared", "insights", "categories", "backup", "lock-ui", "presets", "i18n", "rate", "focus", "browser"].map((f) => `lib/${f}.js`)];
 const pluralKeys = (en) => [...new Set(Object.keys(en).filter((k) => k.endsWith("_other")).map((k) => k.slice(0, -6)))];
 // The forms for numbers Busted can show (Spanish, Italian and Portuguese also have one for a million).
 const formsOf = (lang) => { const r = new Intl.PluralRules(lang); return [...new Set(Array.from({ length: 1001 }, (_, n) => r.select(n)))]; };
@@ -615,7 +616,100 @@ test("every time is shown with 24 hours, whatever the computer uses", () => {
   eq(codeFiles.filter((f) => src(f).includes("toLocaleTimeString")), []);
   eq([shared.timeText(new Date(2026, 10, 2, 18, 5)), shared.timeText(new Date(2026, 10, 2, 0, 0))], ["18:05", "00:00"]);
 });
+// ---- Chrome and Firefox differences ----
+const browserLib = await import("../extension/lib/browser.js").catch(() => ({}));
+const asBrowser = (base, id, fn) => {
+  const before = globalThis.chrome;
+  globalThis.chrome = { ...before, runtime: { id, getURL: (path) => base + String(path).replace(/^\//, "") } };
+  try { return fn(); } finally { globalThis.chrome = before; }
+};
+test("browser: Chrome keeps its icon cache and store, Firefox gets a letter icon and its own store", () => {
+  ok(browserLib.faviconUrl, "lib/browser.js has faviconUrl");
+  asBrowser("chrome-extension://abc/", "abc", () => {
+    eq(browserLib.isFirefox(), false);
+    eq(browserLib.faviconUrl("example.com"), "chrome-extension://abc/_favicon/?pageUrl=https%3A%2F%2Fexample.com&size=32");
+    eq(browserLib.reviewUrl(), "https://chromewebstore.google.com/detail/hboldmfdfgijnjjndagdnalehfjngphg/reviews");
+  });
+  asBrowser("moz-extension://1234/", "busted@gotbusted.app", () => {
+    eq(browserLib.isFirefox(), true);
+    const icon = browserLib.faviconUrl("example.com");
+    ok(icon.startsWith("data:image/svg+xml,"), "Firefox icon is a picture made on the spot");
+    ok(decodeURIComponent(icon).includes(">E<"), "with the site's first letter");
+    ok(decodeURIComponent(browserLib.faviconUrl("www.reddit.com/r/all")).includes(">R<"), "www. is skipped");
+    ok(!/[<>"]/.test(decodeURIComponent(browserLib.faviconUrl("<b>\".com")).replace(/<svg[^]*?<text[^>]*>|<\/text><\/svg>/g, "")), "odd names can't add markup");
+    eq(browserLib.reviewUrl(), "https://addons.mozilla.org/firefox/addon/busted%40gotbusted.app/reviews/");
+  });
+});
+test("browser: rate.js uses the store of the browser it runs in", () => {
+  asBrowser("moz-extension://1234/", "busted@gotbusted.app", () => ok(rateLib.reviewUrl().includes("addons.mozilla.org"), "Firefox review link"));
+});
 test("i18n: a missing message shows its name, so it can't go unnoticed", () => eq(i18n.t("doesNotExist"), "doesNotExist"));
+
+test("block: a dot after the site name is still the same site", () => {
+  ok(shared.hostMatches("youtube.com.", "youtube.com"), "youtube.com.");
+  ok(shared.hostMatches("www.youtube.com.", "youtube.com"), "www.youtube.com.");
+  ok(shared.hostMatches("m.youtube.com.", "youtube.com"), "a subdomain with a dot");
+  ok(!shared.hostMatches("notyoutube.com.", "youtube.com"), "another site stays another site");
+  ok(shared.urlMatches(new URL("https://youtube.com./shorts/abc"), { domain: "youtube.com", path: "/shorts" }), "a blocked part");
+});
+test("insights: host names that are also built-in object names can't break the records", () => {
+  for (const name of ["constructor", "__proto__", "CONSTRUCTOR", "www.constructor"]) {
+    eq(siteOf(name), "", `${name} is not tracked`);
+    eq(kindOf(name, {}), "neutral", `${name} has a plain kind`);
+  }
+  eq(siteOf("constructor.com"), "constructor.com", "a real site with such a word is tracked");
+  eq(siteOf("localhost"), "localhost", "one-word hosts still are");
+});
+test("insights: 'and N more' after today's time ranges is translated", () => {
+  const before = current, spans = [[600, 626], [690, 717], [780, 808], [900, 905], [960, 962]];
+  try {
+    eq(spanText(spans), "10:00-10:26, 11:30-11:57, 13:00-13:28 +2 more", "English");
+    for (const l of ALL.filter((x) => x !== "en")) {
+      current = messagesOf(l);
+      const text = spanText(spans);
+      ok(!/more/.test(text) && text.includes("2"), `${l}: ${text}`);
+    }
+  } finally { current = before; }
+});
+test("list: a domain typed in its own alphabet is saved in the form browsers use", () => {
+  eq(shared.parseTarget("müller.de"), { domain: "xn--mller-kva.de", path: "" }, "German");
+  eq(shared.parseTarget("https://www.Яндекс.рф/search?q=1"), { domain: "xn--d1acpjx3f.xn--p1ai", path: "/search" }, "Russian, with the rest of an address");
+  eq(shared.parseTarget("xn--mller-kva.de"), { domain: "xn--mller-kva.de", path: "" }, "already in that form");
+  eq(shared.normalizeDomain("youtube.com"), "youtube.com", "plain names are unchanged");
+  for (const bad of ["not a site", "a b.com", "http://", "exa mple.com", "-.com", "co..uk"]) eq(shared.normalizeDomain(bad), "", `refused: ${bad}`);
+});
+test("insights: what is older than 90 days, whether Insights is on or off", () => {
+  const now = new Date(2026, 11, 3, 12), day = (n) => { const d = new Date(now); d.setDate(d.getDate() - n); return shared.todayKey(d); };
+  const stored = { [`act:${day(0)}`]: {}, [`act:${day(89)}`]: {}, [`act:${day(90)}`]: {}, "act:2025-01-01": {}, sites: [], tries: { [day(1)]: { "a.com": 1 }, "2025-01-01": { "a.com": 2 } }, spins: { "a.com": now - 3600e3, "b.com": now - 3 * 86400e3 } };
+  const { remove, set } = ins.cleanup(stored, now);
+  eq(remove.sort(), ["act:2025-01-01", `act:${day(90)}`].sort(), "old days go, the last 90 stay, other keys are left alone");
+  eq(set, { tries: { [day(1)]: { "a.com": 1 } }, spins: { "a.com": now - 3600e3 } }, "old tries and old spin times go");
+  eq(ins.cleanup({ [`act:${day(0)}`]: {}, tries: { [day(1)]: {} } }, now), { remove: [], set: {} }, "nothing to do when nothing is old");
+});
+test("path: other spellings of a blocked part are the same part", () => {
+  const part = { domain: "youtube.com", path: "/shorts" }, at = (p) => shared.urlMatches(new URL(`https://www.youtube.com${p}`), part);
+  for (const p of ["/shorts", "/shorts/abc", "/SHORTS/abc", "/%73horts/abc", "//shorts/abc", "/shorts;x=1", "/shorts?x=1", "/shorts/"]) ok(at(p), `blocked: ${p}`);
+  for (const p of ["/shortsbread", "/shorts-live", "/short", "/watch", "/x/shorts"]) ok(!at(p), `not blocked: ${p}`);
+});
+test("insights: a day with very many visits to one site doesn't invent hours in front of it", () => {
+  const day = {};
+  for (let i = 0; i < 48; i++) addSpan(day, "x.com", 480 + i * 5, 481 + i * 5); // 48 one-minute looks from 08:00
+  addSpan(day, "x.com", 1380, 1381);                                             // and one at 23:00
+  const spans = day.t["x.com"];
+  ok(spans.length <= 48, `at most 48 ranges: ${spans.length}`);
+  ok(spans.some(([a, b]) => a === 1380 && b === 1381), "the late look stands on its own");
+  ok(spans.every(([a, b]) => b - a <= 20), `no range is stretched over the gap: ${JSON.stringify(spans.filter(([a, b]) => b - a > 20))}`);
+});
+test("blocked page: the busiest two hours can run past midnight", () => {
+  const now = new Date(2026, 11, 3, 12), key = shared.todayKey(now);
+  const days = { [key]: { s: { "x.com": 7200 }, t: { "x.com": [[1380, 1440], [0, 60]] } } };
+  eq(ins.siteCharts({ days, since: now - 86400000, site: "x.com", key: "x.com", now }).hours.peak, 23, "23:00 to 01:00");
+});
+test("design: no coloured bar down the left side of Insights cards", () => {
+  // The speech bubble's little arrow is drawn with two thin borders; that one is fine.
+  const bars = src("dashboard/dashboard.css").split("\n").filter((l) => /border-left/.test(l) && !l.startsWith(".bubble::before"));
+  eq(bars, [], "rules with a left border");
+});
 
 let failed = 0;
 for (const [name, fn] of tests) {

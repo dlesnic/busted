@@ -52,7 +52,7 @@
     </div>
   </main>
 
-  <div id="wheel-modal" class="modal" hidden>
+  <div id="wheel-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="wheel-title" hidden>
     <div class="casino">
       <button id="wheel-close" class="x" title="Close" data-i18n-title="close" aria-label="Close" data-i18n-label="close">✕</button>
       <h2 id="wheel-title" class="marquee">WHEEL <span>of</span> FREEDOM</h2>
@@ -64,7 +64,7 @@
         <img id="laugh" class="laugh" src="/art/hoot_v2.webp" alt="" />
       </div>
       <video id="cutscene" class="cutscene" src="/art/cutscene.webm" preload="none" playsinline hidden></video>
-      <p id="wheel-result" class="wheel-result"></p>
+      <p id="wheel-result" class="wheel-result" aria-live="polite"></p>
       <button data-i18n="spinBtn" id="wheel-spin" class="spin-btn">SPIN</button>
     </div>
   </div>

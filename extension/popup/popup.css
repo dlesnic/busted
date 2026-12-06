@@ -14,6 +14,9 @@
 
 * { box-sizing: border-box; }
 
+/* Chrome stops a popup at 600px and scrolls the rest. Keep the bar thin and dark so it matches. */
+html { background: var(--bg); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
 body {
   margin: 0;
   width: 380px;
@@ -38,9 +41,13 @@ header { margin-bottom: 14px; display: flex; align-items: center; justify-conten
 
 /* focus session */
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; margin-bottom: 14px; }
-.panel .seg + .seg { margin-top: 8px; }
+.row-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 10px 0 5px; }
+.row-name:first-child { margin-top: 0; }
+/* A chosen option is tinted and outlined. Only Start is filled, so it's the one thing that looks like a button. */
+#focus-setup .seg button.sel { background: rgba(124, 92, 255, 0.2); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
 #focus-custom { flex: 1; min-width: 0; width: 0; font: inherit; color: var(--text); text-align: center; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px; outline: none; }
 #focus-custom.sel { border-color: var(--accent); }
+#focus-custom:focus-visible, #allow-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #focus-allow { margin-top: 10px; }
 #focus-allow .hint { margin: 0 0 6px; }
 #allow-form { display: flex; gap: 6px; margin-top: 6px; }
@@ -111,6 +118,8 @@ button:active { transform: scale(0.97); }
 .fav { width: 20px; height: 20px; border-radius: 5px; background: var(--card2); flex: none; }
 .info { flex: 1; min-width: 0; }
 .domain { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* An address reads left to right in every language. In a right-to-left popup it still sits on the right, and a long one is cut at its end, not at the site name. */
+[dir="rtl"] .domain { direction: ltr; text-align: right; }
 .meta { display: flex; flex-wrap: wrap; gap: 3px 6px; align-items: center; font-size: 11px; margin-top: 2px; }
 /* Wraps instead of being cut off: the end often says when the site opens again. */
 .sched { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
@@ -133,6 +142,7 @@ button:active { transform: scale(0.97); }
 /* switch */
 .switch { position: relative; width: 32px; height: 18px; flex: none; }
 .switch input { opacity: 0; width: 0; height: 0; }
+.switch input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
 .switch span {
   position: absolute; inset: 0; border-radius: 99px; cursor: pointer;
   background: var(--line); transition: background 0.15s;

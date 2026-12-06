@@ -111,7 +111,10 @@ h1 { margin: 6px 0 0; font-size: 38px; line-height: 1.15; letter-spacing: -0.025
   .offer { display: block; }
   .offer button { width: 100%; margin-top: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .hoot3d, .guard.shake { animation: none; transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hoot3d, .guard.shake { animation: none; transition: none; transform: none; }
+  #wheel-modal *, #wheel-modal *::before, #wheel-modal *::after { animation: none !important; }
+}
 
 /* --- Wheel of Freedom, casino edition --- */
 .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, rgba(60, 20, 90, 0.75), rgba(4, 3, 10, 0.92)); backdrop-filter: blur(4px); }

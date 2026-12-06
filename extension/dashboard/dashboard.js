@@ -2,8 +2,10 @@
 import { KINDS, kindLabel, kindOf } from "../lib/categories.js";
 import { DAY_PREFIX, fmt, insights, lastDays, mood, moodLines, peakWindow, percent, siteHours, spanText, suggestBlocks, summarize, turnOn } from "../lib/insights.js";
 import { PRESET_ICON } from "../lib/presets.js";
+import { faviconUrl as browserIcon } from "../lib/browser.js";
 import { dayName, locale, localize, t, tn } from "../lib/i18n.js";
 import { changesLocked } from "../lib/lock.js";
+import { rememberFocus } from "../lib/focus.js";
 import { describeSchedule, focusActive, scheduleWindows, todayKey } from "../lib/shared.js";
 
 localize();
@@ -28,17 +30,16 @@ async function load() {
   render();
 }
 
-function faviconUrl(site) {
-  if (PRESET_ICON[site]) return PRESET_ICON[site];
-  const u = new URL(chrome.runtime.getURL("/_favicon/"));
-  u.searchParams.set("pageUrl", `https://${site}`);
-  u.searchParams.set("size", "32");
-  return u.toString();
-}
+const faviconUrl = (site) => PRESET_ICON[site] || browserIcon(site);
 
 const pct = (part, whole) => (whole > 0 ? t("ofYourTime", percent(Math.round((part / whole) * 100))) : "");
 
 function render() {
+  const back = rememberFocus(document.body, ".site-row, .card, .sugg");
+  draw();
+  back();
+}
+function draw() {
   const started = !!data.settings.since;       // Insights were turned on at some point
   $("#off").hidden = started;
   $("#board").hidden = !started;

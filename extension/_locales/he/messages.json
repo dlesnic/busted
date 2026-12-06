@@ -362,11 +362,17 @@
   "min50": {
     "message": "50 דק׳"
   },
+  "focusHowLong": {
+    "message": "כמה זמן"
+  },
+  "focusWhatBlock": {
+    "message": "מה לחסום"
+  },
   "focusList": {
-    "message": "חסימת הרשימה שלי"
+    "message": "הרשימה שלי"
   },
   "focusAll": {
-    "message": "חסימת הכול"
+    "message": "הכול"
   },
   "allowHint": {
     "message": "הכול חסום, למעט:"
@@ -1018,5 +1024,8 @@
   },
   "sendFeedback": {
     "message": "שליחת משוב"
+  },
+  "moreCount": {
+    "message": "ועוד $1"
   }
 }

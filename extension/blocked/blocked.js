@@ -4,6 +4,7 @@ import { addTry } from "../lib/insights.js";
 import { PRESET_GROUPS, PRESET_ICON } from "../lib/presets.js";
 import { initCharts } from "./charts.js";
 import { countBlock } from "../lib/rate.js";
+import { faviconUrl as browserIcon, goToNewTab } from "../lib/browser.js";
 
 localize();
 const $ = (id) => document.getElementById(id);
@@ -50,13 +51,7 @@ async function bumpCounter() {
   return today[site];
 }
 
-function siteIcon() {
-  if (PRESET_ICON[target.domain]) return PRESET_ICON[target.domain];
-  const u = new URL(chrome.runtime.getURL("/_favicon/"));
-  u.searchParams.set("pageUrl", `https://${target.domain}`);
-  u.searchParams.set("size", "32");
-  return u.toString();
-}
+const siteIcon = () => PRESET_ICON[target.domain] || browserIcon(target.domain);
 
 async function init() {
   $("site").textContent = site;
@@ -73,7 +68,7 @@ async function init() {
 // --- buttons ---
 // Don't use history.back(): the previous entry is often the blocked site itself.
 $("back").addEventListener("click", () => {
-  chrome.tabs.getCurrent((tab) => tab && chrome.tabs.update(tab.id, { url: "chrome://newtab/" }));
+  chrome.tabs.getCurrent((tab) => tab && goToNewTab(tab));
 });
 
 $("guard").addEventListener("click", () => {
@@ -102,6 +97,7 @@ async function rulesLifted() {
 }
 
 let inFocus = false; // this page was shown during a focus session
+let wasTimed = false; // ... or for a schedule or a daily limit, which also end by themselves
 let returning = false;
 const clock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
@@ -147,9 +143,9 @@ async function explain() {
       });
     }
     $("focus-exit").classList.toggle("stay", !!exitAt);
-  } else if (inFocus && cameFrom && !findBlock(cameFrom, st)) {
-    // The session ended while this page was open and nothing else blocks the site: go back to it.
-    showReason({ title: t("focusDone"), fact: t("opening", site) });
+  } else if ((inFocus || wasTimed) && cameFrom && !findBlock(cameFrom, st)) {
+    // The session, the hours or the day ended while this page was open and nothing else blocks the site: go back to it.
+    showReason(inFocus ? { title: t("focusDone"), fact: t("opening", site) } : { title: t("opening", site) });
     if (!returning && !spinning) {
       returning = true;
       for (let k = 0; k < 25 && !(await rulesLifted()); k++) await sleep(200);
@@ -157,6 +153,7 @@ async function explain() {
     }
   } else {
     inFocus = false;
+    wasTimed = why?.kind === "schedule" || why?.kind === "limit";
     const end = why?.kind === "schedule" ? scheduleEnd(why.entry, now) : null;
     if (why?.kind === "limit") {
       const open = timeText(limitEnd(why.entry, now));
@@ -197,6 +194,8 @@ const COOLDOWN_MIN = 20;
 const CUTSCENE_MAX_MS = 15000; // the cutscene is ~5 s; never wait longer than this for it
 // A pass covers every domain of the same site (x.com + twitter.com, all Amazon stores...).
 const PASS_DOMAINS = PRESET_GROUPS.flatMap((g) => g.items).find((p) => p.domains.includes(site))?.domains || [site];
+// So do its spins: one guaranteed spin a day and one cooldown for the site, not one for each of its addresses.
+const spinKey = PASS_DOMAINS[0];
 const SLICES = [
   { label: "slicePass", icon: "🔓", deg: 18, c: ["#ffd36b", "#f0a020"], win: true },
   { label: "sliceWork", icon: "😤", deg: 49.7, c: ["#7c5cff", "#4b2fd0"], msg: "wheelMsgWork", leave: true },
@@ -213,12 +212,12 @@ const SLICES = [
 const passOdds = (spinsDone) => (spinsDone === 0 ? 1 : 0.25);
 async function spinsToday() {
   const { spinDay = {} } = await chrome.storage.local.get("spinDay");
-  return spinDay.key === todayKey() ? spinDay.counts[site] || 0 : 0;
+  return spinDay.key === todayKey() ? spinDay.counts[spinKey] || 0 : 0;
 }
 async function countSpin() {
   const { spinDay = {} } = await chrome.storage.local.get("spinDay");
   const day = spinDay.key === todayKey() ? spinDay : { key: todayKey(), counts: {} };
-  day.counts[site] = (day.counts[site] || 0) + 1;
+  day.counts[spinKey] = (day.counts[spinKey] || 0) + 1;
   await chrome.storage.local.set({ spinDay: day });
 }
 
@@ -273,7 +272,7 @@ const wahwah = () => [392, 370, 349, 294].forEach((f, i) => tone(f, 0.38, "sawto
 
 async function cooldownLeft() {
   const { spins = {} } = await chrome.storage.local.get("spins");
-  return Math.max(0, (spins[site] || 0) + COOLDOWN_MIN * 60000 - Date.now());
+  return Math.max(0, (spins[spinKey] || 0) + COOLDOWN_MIN * 60000 - Date.now());
 }
 
 async function openWheel() {
@@ -286,7 +285,8 @@ async function openWheel() {
     result.textContent = "🧪 TEST MODE: this spin will win.";
     return;
   }
-  const left = await cooldownLeft();
+  // A "Spin again" that was won and not used yet is still owed, whatever the cooldown says.
+  const left = freeSpin ? 0 : await cooldownLeft();
   spinBtn.disabled = left > 0;
   result.textContent = left > 0 ? t("wheelWait", Math.ceil(left / 60000)) : t("wheelReady");
 }
@@ -302,7 +302,7 @@ async function spin() {
   result.textContent = t("wheelSpinning");
   if (!freeSpin) {
     const { spins = {} } = await chrome.storage.local.get("spins");
-    spins[site] = Date.now();
+    spins[spinKey] = Date.now();
     await chrome.storage.local.set({ spins });
   }
   freeSpin = false;
@@ -314,7 +314,9 @@ async function spin() {
     ? 2 + Math.random() * (passDeg - 4)                  // somewhere inside the pass slice
     : passDeg + 1 + Math.random() * (360 - passDeg - 2); // anywhere else
   const r = (360 - target + 360 - (rotation % 360)) % 360;
-  const start = rotation, total = 360 * 7 + r, dur = 6500;
+  // People who asked their system for less motion get a short turn in place of the long spin.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = rotation, total = (calm ? 0 : 360 * 7) + r, dur = calm ? 400 : 6500;
   const ease = (t) => 1 - Math.pow(1 - t, 4.2); // long, suspenseful crawl at the end
   const pegsAt = []; let a = 0; for (const s of SLICES) { pegsAt.push(a); a += s.deg; }
   let lastPeg = null, t0 = performance.now();
@@ -374,6 +376,12 @@ async function jackpot() {
 
 if (!target) $("wheel-open").hidden = true;
 init();
-$("wheel-open").addEventListener("click", openWheel);
-$("wheel-close").addEventListener("click", () => { if (!spinning) $("wheel-modal").hidden = true; });
+$("wheel-open").addEventListener("click", async () => { await openWheel(); spinBtn.disabled ? $("wheel-close").focus() : spinBtn.focus(); });
+function closeWheel() {
+  if (spinning || $("wheel-modal").hidden) return;
+  $("wheel-modal").hidden = true;
+  $("wheel-open").focus();
+}
+$("wheel-close").addEventListener("click", closeWheel);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWheel(); });
 spinBtn.addEventListener("click", spin);

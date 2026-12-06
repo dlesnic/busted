@@ -2,6 +2,42 @@
 
 Dates are the day each version was built.
 
+## 1.4.3 (2026-12-03)
+
+### Fixed
+
+- A site written with a dot after its name, like `tiktok.com.`, got past its block. It is now blocked like the normal address.
+- Typing a time in the schedule editor saved after the first digit and lost the rest. Times can be typed again. The row's status (Blocked or Off-hours) follows the new time at once.
+- A page could send a tab to an odd address (`http://constructor/`) that made Insights fail and stopped new blocks from taking effect until the browser was restarted.
+- With a few seconds left on a daily limit and nobody at the computer, Busted kept waking up every few seconds. It now waits until you are back.
+- A "Spin again" you won on the wheel was lost if you closed the wheel and opened it again.
+- "Delete all data" in Settings left today's count of tries behind. It now removes it too.
+- On the Insights page, "+2 more" after today's times was in English in every language.
+- When a schedule ended or a daily limit reset while the blocked page was open, the page stayed and said "This site is blocked". The tab now goes back to the site, as it does after a focus session.
+- A site with several addresses, like Amazon's stores, gave one guaranteed wheel win a day for each address. It is now one guaranteed win and one 20 minute wait for the site as a whole.
+- Domains in their own alphabet, like `müller.de` or `яндекс.рф`, were refused. They can be added now, and are shown in the form browsers use (`xn--mller-kva.de`).
+- The 90 day cleanup ran only while Insights was on. It now runs once a day either way, and also clears old wheel spin times.
+- The wheel can be used from the keyboard: it takes the focus when it opens, Escape closes it, and a screen reader hears the result. The popup's switches and its clock and remove buttons have names, and show where the keyboard is.
+
+- A blocked site still loaded when it was embedded in a frame on another page, such as a video player inside an article. It is blocked there too now.
+- Other spellings of a blocked part of a site, like `/%73horts` or `//shorts`, got past the block.
+- The popup and the Insights page lost the keyboard's place every time they redrew. They keep it now.
+- A popup that was already open didn't notice a site added from the Insights page or from a backup, and could remove it again with the next click.
+- The Insights page needed sideways scrolling in narrow windows.
+- After 48 separate visits to a site in one day, a later visit could make it look as if you had been there for hours.
+- On the blocked page, the busiest hours of a site were wrong when they ran past midnight.
+- In Hebrew, a long address in the popup was cut at the site name and not at its end.
+- In Settings, the arrow of the Lock dropdown sat against the right edge. It has room now, also in right-to-left languages.
+- "Review Busted" led to a page that doesn't exist when Busted was loaded from its folder and not from the store. It always opens Busted's store page now.
+
+### Changed
+
+- With "reduce motion" turned on in your system, the wheel makes a short turn and its lights hold still.
+- Busted rewrites its block rules only when they change, not at every check.
+- The focus panel says what each row chooses ("How long", "What to block"), and the chosen option is outlined so that only Start looks like a button.
+- Insights cards no longer have a coloured bar down one side.
+- The popup's scroll bar is thin and dark.
+
 ## 1.4.2 (2026-12-01)
 
 ### New

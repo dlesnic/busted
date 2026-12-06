@@ -10,6 +10,8 @@ import { changesLocked } from "../lib/lock.js";
 import { mountLock } from "../lib/lock-ui.js";
 import { todayKey } from "../lib/shared.js";
 import { readyToAsk, reviewUrl } from "../lib/rate.js";
+import { faviconUrl as browserIcon } from "../lib/browser.js";
+import { rememberFocus } from "../lib/focus.js";
 
 localize();
 const $ = (sel) => document.querySelector(sel);
@@ -80,6 +82,24 @@ function change(edit) {
   save();
 }
 
+/**
+ * Save a field that changes while it is being typed in, such as a time, without redrawing the list.
+ * A redraw would replace the field under the keyboard and lose the rest of the digits.
+ */
+function changeQuiet(edit, input, relabel) {
+  if (!canChange()) return render();
+  edit();
+  chrome.storage.local.set({ sites: st.sites });
+  relabel();
+  if (input.dataset.redraws) return;
+  input.dataset.redraws = "1";
+  // Redraw once the keyboard has left the list's fields, so the row's label and status catch up.
+  input.addEventListener("blur", () => setTimeout(() => {
+    const typing = document.activeElement?.tagName === "INPUT" && $("#list").contains(document.activeElement);
+    if (!typing) render();
+  }));
+}
+
 function showError(msg) {
   const el = $("#error");
   el.textContent = msg;
@@ -100,13 +120,7 @@ async function addDomain(raw) {
   await save();
 }
 
-function faviconUrl(domain) {
-  if (PRESET_ICON[domain]) return PRESET_ICON[domain]; // bundled, works offline
-  const u = new URL(chrome.runtime.getURL("/_favicon/"));
-  u.searchParams.set("pageUrl", `https://${domain}`);
-  u.searchParams.set("size", "32");
-  return u.toString();
-}
+const faviconUrl = (domain) => PRESET_ICON[domain] || browserIcon(domain); // bundled ones work offline
 
 const minutes = (sec) => Math.ceil(sec / 60);
 const two = (n) => String(n).padStart(2, "0");
@@ -118,6 +132,11 @@ const clock = (ms) => {
 };
 
 function render() {
+  const back = rememberFocus($("#list"), ".item");
+  draw();
+  back();
+}
+function draw() {
   const list = $("#list");
   list.innerHTML = "";
   list.classList.toggle("locked", focusOn());
@@ -307,18 +326,22 @@ setInterval(() => {
 function renderItem(site, now) {
   const node = $("#item-tpl").content.firstElementChild.cloneNode(true);
   const q = (s) => node.querySelector(s);
+  node.dataset.key = siteKey(site);
 
   q(".fav").src = faviconUrl(site.domain);
   q(".domain").textContent = siteKey(site);
 
   const status = siteStatus(site, st, now);
   const pill = q(".pill");
-  const [text, cls] = {
-    focus: ["pillFocus", "focus"], paused: ["pillPaused", "paused"], pass: ["pillPass", "pass"],
-    blocked: ["pillBlocked", "on"], idle: ["pillOffHours", "idle"], limit: ["pillOpen", "idle"],
-  }[status];
-  pill.textContent = t(text);
-  pill.className = `pill ${cls}`;
+  const paintPill = (is) => {
+    const [text, cls] = {
+      focus: ["pillFocus", "focus"], paused: ["pillPaused", "paused"], pass: ["pillPass", "pass"],
+      blocked: ["pillBlocked", "on"], idle: ["pillOffHours", "idle"], limit: ["pillOpen", "idle"],
+    }[is];
+    pill.textContent = t(text);
+    pill.className = `pill ${cls}`;
+  };
+  paintPill(status);
   node.classList.toggle("off", !site.enabled);
   if (!site.limit) q(".sched").textContent = describeSchedule(site.schedule);
   else if (status === "idle") q(".sched").textContent = t("limitHours", site.limit, describeSchedule(site.schedule));
@@ -394,9 +417,15 @@ function renderItem(site, now) {
   const end = q(".end");
   start.value = sch.start;
   end.value = sch.end;
-  const onTime = () => {
+  // The row's own line of text, kept right while its hours are typed. The rest catches up at the next redraw.
+  // The label and the status follow a time change at once; the rest of the row waits for the redraw.
+  const relabel = () => {
+    if (!site.limit) q(".sched").textContent = describeSchedule(site.schedule);
+    paintPill(siteStatus(site, st, new Date()));
+  };
+  const onTime = (e) => {
     if (!start.value || !end.value) return;
-    change(() => { sch.start = start.value; sch.end = end.value; });
+    changeQuiet(() => { sch.start = start.value; sch.end = end.value; }, e.target, relabel);
   };
   start.addEventListener("change", onTime);
   end.addEventListener("change", onTime);
@@ -408,7 +437,7 @@ function renderItem(site, now) {
     from.className = "more-start"; to.className = "more-end";
     from.value = w.start; to.value = w.end;
     for (const input of [from, to]) {
-      input.addEventListener("change", () => { if (from.value && to.value) change(() => { sch.more[i] = { start: from.value, end: to.value }; }); });
+      input.addEventListener("change", () => { if (from.value && to.value) changeQuiet(() => { sch.more[i] = { start: from.value, end: to.value }; }, input, relabel); });
     }
     const remove = document.createElement("button");
     remove.type = "button";
@@ -465,11 +494,13 @@ $("#more").addEventListener("click", () => {
 // Passes, daily-limit time and focus sessions can change while the popup is open.
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area === "local" && Object.keys(changes).some((k) => k === "insights" || k.startsWith(DAY_PREFIX))) renderInsights();
-  if (area !== "local" || !STATE_KEYS.some((k) => k !== "sites" && changes[k])) return;
+  if (area !== "local" || !STATE_KEYS.some((k) => changes[k])) return;
   const fresh = await loadState();
-  st = { ...fresh, sites: st.sites };
   // Don't redraw the list under someone typing in it; the next change will catch up.
-  const typing = document.activeElement?.tagName === "INPUT" && $("#list").contains(document.activeElement);
+  const typing = document.activeElement?.tagName === "INPUT" && document.activeElement.type !== "checkbox" && $("#list").contains(document.activeElement);
+  // The list itself can change elsewhere too (the Insights page, a loaded backup). While a field in it is
+  // being typed in, the rows on screen still belong to our own copy, so that one is kept until the typing ends.
+  st = typing ? { ...fresh, sites: st.sites } : fresh;
   if (!typing) render();
 });
 

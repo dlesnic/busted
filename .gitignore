@@ -14,3 +14,4 @@
 /tools/build_guides.py
 .DS_Store
 node_modules/
+__pycache__/

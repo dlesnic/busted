@@ -15,4 +15,4 @@ export const countBlock = (n) => Math.min((Number(n) || 0) + 1, ENOUGH_BLOCKS);
 /** A session that was ended early doesn't count. */
 export const ranToEnd = (focus) => focusEnd(focus) === focus.until;
 
-export const reviewUrl = () => `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+export { reviewUrl } from "./browser.js";

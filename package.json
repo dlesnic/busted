@@ -1,6 +1,6 @@
 {
   "name": "busted",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "description": "Website blocker for Chrome: block sites always, on a schedule or after a daily limit, and run focus sessions.",
   "license": "MIT",
@@ -10,9 +10,12 @@
     "test": "node --experimental-default-type=module tests/unit.mjs && node tests/e2e.mjs extension",
     "test:unit": "node --experimental-default-type=module tests/unit.mjs",
     "test:e2e": "node tests/e2e.mjs extension",
-    "build": "sh tools/package.sh"
+    "build": "sh tools/package.sh",
+    "test:firefox": "node tests/firefox.mjs",
+    "build:firefox": "python3 tools/package_firefox.py"
   },
   "devDependencies": {
-    "playwright-core": "1.58.2"
+    "playwright-core": "1.58.2",
+    "web-ext": "^10.8.0"
   }
 }

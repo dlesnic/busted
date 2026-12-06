@@ -11,7 +11,9 @@ export function normalizeDomain(input) {
   s = s.replace(/:\d+$/, "");        // port
   s = s.replace(/^www\./, "");
   s = s.replace(/\.$/, "");
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s)) return "";
+  // A name in its own alphabet ("müller.de") is saved the way browsers send it ("xn--mller-kva.de").
+  if (/[^\x00-\x7f]/.test(s)) { try { s = new URL(`http://${s}`).hostname; } catch { return ""; } }
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s) || /(^|\.)-|-(\.|$)/.test(s)) return "";
   return s;
 }
 
@@ -89,7 +91,8 @@ export const timeText = (date) => [date.getHours(), date.getMinutes()].map((n) =
 
 /** Does hostname belong to domain (exact or subdomain)? */
 export function hostMatches(hostname, domain) {
-  const h = hostname.toLowerCase().replace(/^www\./, "");
+  // "youtube.com." with a dot at the end is the same site, and browsers open it.
+  const h = hostname.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
   return h === domain || h.endsWith("." + domain);
 }
 
@@ -117,8 +120,13 @@ export function todayKey(now = new Date()) {
 export function urlMatches(u, site) {
   if (!hostMatches(u.hostname, site.domain)) return false;
   if (!site.path) return true;
-  const p = u.pathname.toLowerCase();
-  return p === site.path || p.startsWith(site.path + "/");
+  // The same part can be written in other ways: "/%73horts", "//shorts", "/shorts;x".
+  let p = u.pathname;
+  try { p = decodeURIComponent(p); } catch { /* not valid encoding: compare it as it is */ }
+  p = p.toLowerCase().replace(/\/{2,}/g, "/");
+  if (!p.startsWith(site.path)) return false;
+  // What follows must end the name: "/shorts/x" and "/shorts;x" are the part, "/shortsbread" and "/shorts-live" are not.
+  return !/[a-z0-9_.%-]/.test(p.charAt(site.path.length));
 }
 
 // --- state: { sites, passes, usage, focus, allow } as read by loadState() ---

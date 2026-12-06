@@ -1,6 +1,6 @@
 import { blockedNow, findBlock, focusActive, focusEnd, focusOpenHosts, isActive, limitLeft, loadState, siteBlocked, siteKey, tickMinutes, todayKey, urlMatches } from "../lib/shared.js";
 import { kindOf, siteOf } from "../lib/categories.js";
-import { addSpan, addTime, addVisit, BADGE_COLOR, badgeText, countable, DAY_PREFIX, hostOf, KEEP_DAYS, lastDays, mood, stepSeconds, stepStart, summarize, turnOn } from "../lib/insights.js";
+import { addSpan, addTime, addVisit, BADGE_COLOR, cleanup, badgeText, countable, DAY_PREFIX, hostOf, KEEP_DAYS, lastDays, mood, stepSeconds, stepStart, summarize, turnOn } from "../lib/insights.js";
 import { ranToEnd } from "../lib/rate.js";
 
 // Re-check regularly, but only while something needs it, and no more often than it needs (see tickMinutes).
@@ -27,8 +27,20 @@ const sync = () => run(doSync);
 /** Count daily-limit and insights time, and re-sync only if a limit just ran out. */
 const count = () => run(async () => { if (await settle()) await doSync(); else await updateTick(); });
 
+/** Drop what is older than we keep. Once a day, and whether Insights is on or off. */
+async function cleanOnceADay() {
+  const key = todayKey();
+  const { cleaned } = await chrome.storage.session.get("cleaned");
+  if (cleaned === key) return;
+  const { remove, set } = cleanup(await chrome.storage.local.get(null));
+  if (remove.length) await chrome.storage.local.remove(remove);
+  if (Object.keys(set).length) await chrome.storage.local.set(set);
+  await chrome.storage.session.set({ cleaned: key });
+}
+
 async function doSync() {
   await settle();
+  await cleanOnceADay();
   await endFocusIfOver();
   await schedulePassEnd();
   await updateTick();
@@ -38,19 +50,23 @@ async function doSync() {
 
   // "block" and "allow" need no host permissions; the tabs listener below then
   // swaps Chrome's error page for our blocked page.
-  const rule = (type, priority, urlFilter) => ({ priority, action: { type }, condition: { urlFilter, resourceTypes: ["main_frame"] } });
+  const rule = (type, priority, urlFilter, resourceTypes = ["main_frame"]) => ({ priority, action: { type }, condition: { urlFilter, resourceTypes } });
+  // A site on the list is also stopped inside a frame on another page, such as an embedded player.
+  const FRAMES = ["main_frame", "sub_frame"];
   const addRules = [
     // Block-everything focus session: every web page, minus the allowed sites and running wheel passes.
     ...(everything ? [rule("block", 1, "|http"), ...focusOpenHosts(st).map((a) => rule("allow", 2, `||${a}^`))] : []),
-    // List entries beat the allowed sites.
-    ...active.map((s) => rule("block", 3, `||${siteKey(s)}^`)),
+    // List entries beat the allowed sites. Each has a twin for the host written with a dot at the end
+    // ("youtube.com."), which is the same site but doesn't match the first filter.
+    ...active.flatMap((s) => [rule("block", 3, `||${siteKey(s)}^`, FRAMES), rule("block", 3, `||${s.domain}.${s.path || ""}^`, FRAMES)]),
   ].map((r, i) => ({ id: i + 1, ...r }));
 
-  const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: existing.map((r) => r.id),
-    addRules,
-  });
+  // Most rounds change nothing. Rewrite the rules only when they differ from what is there.
+  const existing = (await chrome.declarativeNetRequest.getDynamicRules()).sort((a, b) => a.id - b.id);
+  const shape = (r) => JSON.stringify([r.id, r.priority, r.action.type, r.condition.urlFilter, r.condition.resourceTypes]);
+  if (existing.length !== addRules.length || existing.some((r, i) => shape(r) !== shape(addRules[i]))) {
+    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules });
+  }
 
   // Kick already-open tabs off sites that just became blocked.
   if (addRules.length) {
@@ -195,7 +211,9 @@ async function settle() {
   }
   // Wake up at the moment the first of the watched limits runs out.
   const left = Math.min(...st.sites.filter((s) => keys.includes(siteKey(s))).map((s) => limitLeft(s, st.usage)));
-  if (Number.isFinite(left) && left > 0) chrome.alarms.create(LIMIT_ALARM, { when: now + left * 1000 + 200 });
+  // Only while the time is counting: with nobody there it would fire, find nothing changed, and set itself again.
+  if (here && Number.isFinite(left) && left > 0) chrome.alarms.create(LIMIT_ALARM, { when: now + left * 1000 + 200 });
+  else chrome.alarms.clear(LIMIT_ALARM);
   return crossed;
 }
 
@@ -223,9 +241,16 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (!kickIfBlocked(tabId, url, await loadState()) && changeInfo.url) count();
 });
 
+// Firefox stops a blocked page without ever showing its address on the tab, so the
+// listener above never hears of it. Its navigation events do (the Firefox package
+// asks for "webNavigation"; Chrome's doesn't, so this is skipped there).
+chrome.webNavigation?.onBeforeNavigate.addListener(async ({ tabId, frameId, url }) => {
+  if (frameId === 0) kickIfBlocked(tabId, url, await loadState());
+});
+
 // Chrome preloads pages typed in the address bar and swaps the preloaded tab in
 // on Enter. That swap is a tab replacement, not a navigation, so check it too.
-chrome.tabs.onReplaced.addListener(async (addedTabId) => {
+chrome.tabs.onReplaced?.addListener(async (addedTabId) => {
   try {
     const tab = await chrome.tabs.get(addedTabId);
     kickIfBlocked(addedTabId, tab.url || tab.pendingUrl, await loadState());
