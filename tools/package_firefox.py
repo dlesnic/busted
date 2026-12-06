@@ -23,10 +23,9 @@ def firefox_manifest(m):
         "id": ADDON_ID,
         "strict_min_version": MIN_FIREFOX,
         "data_collection_permissions": {"required": ["none"]},
-    },
-        # Firefox for Android reads data_collection_permissions from 142; without this line Mozilla's linter warns.
-        "gecko_android": {"strict_min_version": "142.0"},
-    }
+    }}
+    # No "gecko_android" key on purpose: it would declare Busted compatible with Firefox for Android, where it
+    # is not tested. The linter's warning about Android and data_collection_permissions is the price.
     return m
 
 
