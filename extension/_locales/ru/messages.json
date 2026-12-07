@@ -350,9 +350,6 @@
   "hoursRemove": {
     "message": "Удалить эти часы"
   },
-  "errTab": {
-    "message": "В текущей вкладке открыт не веб-сайт."
-  },
   "loading": {
     "message": "Загрузка…"
   },
@@ -398,17 +395,8 @@
   "block": {
     "message": "Блокировать"
   },
-  "blockCurrent": {
-    "message": "＋ Блокировать текущий сайт"
-  },
   "quickAdd": {
     "message": "Быстро добавить"
-  },
-  "emptyTitle": {
-    "message": "Запрещённых сайтов пока нет."
-  },
-  "emptyText": {
-    "message": "Впиши сверху своего заклятого врага."
   },
   "insOffer": {
     "message": "📊 Узнай, куда уходит твоё время. Данные хранятся только в этом браузере."
@@ -893,6 +881,15 @@
   "noDataYet": {
     "message": "Пока нет данных"
   },
+  "chartEmpty": {
+    "message": "Пока нечего показать"
+  },
+  "chartEmptyWeek": {
+    "message": "Здесь появится твоя неделя."
+  },
+  "chartEmptyHours": {
+    "message": "Здесь появятся твои самые активные часы."
+  },
   "range": {
     "message": "$1-$2"
   },
@@ -1027,5 +1024,59 @@
   },
   "moreCount": {
     "message": "ещё $1"
+  },
+  "groupNewName": {
+    "message": "Новая группа"
+  },
+  "groupName": {
+    "message": "Название"
+  },
+  "groupDelete": {
+    "message": "Удалить группу"
+  },
+  "groupDeleteHint": {
+    "message": "При удалении группы её сайты тоже удаляются из Busted."
+  },
+  "groupEmpty": {
+    "message": "В этой группе пока нет сайтов."
+  },
+  "groupSites_one": {
+    "message": "$1 сайт"
+  },
+  "groupSites_few": {
+    "message": "$1 сайта"
+  },
+  "groupSites_many": {
+    "message": "$1 сайтов"
+  },
+  "groupsTitle": {
+    "message": "Группы"
+  },
+  "groupAdd": {
+    "message": "＋ Добавить группу"
+  },
+  "groupNameHint": {
+    "message": "Название группы"
+  },
+  "groupSitesTitle": {
+    "message": "Сайты в этой группе"
+  },
+  "groupAddSite": {
+    "message": "Добавить"
+  },
+  "groupCreate": {
+    "message": "Создать группу"
+  },
+  "groupDone": {
+    "message": "Готово"
+  },
+  "groupLocked": {
+    "message": "Твой список под защитой. Сними её, чтобы перенести $1: этот сайт уже заблокирован."
+  },
+  "groupTakeOut": {
+    "message": "Убрать из группы"
+  },
+  "blockNamed": {
+    "message": "＋ Блокировать $1"
   }
 }

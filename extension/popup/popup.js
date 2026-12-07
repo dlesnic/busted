@@ -1,8 +1,9 @@
 import {
   STATE_KEYS, normalizeDomain, parseTarget, siteKey, describeSchedule,
   loadState, blockedNow, siteStatus, focusActive, focusEnd, FOCUS_EXIT_WAIT_SEC, limitEnd, limitLeft,
-  MAX_MORE_WINDOWS, scheduleWindows, timeText, toMinutes,
+  MAX_MORE_WINDOWS, scheduleWindows, timeText, toMinutes, applyGroups, isActive,
 } from "../lib/shared.js";
+import { MAX_GROUPS, MAX_GROUP_NAME } from "../lib/backup.js";
 import { PRESET_GROUPS, PRESET_ICON } from "../lib/presets.js";
 import { DAY_PREFIX, fmt, mood, MOOD_LEVEL, moodLines, summarize, turnOn } from "../lib/insights.js";
 import { dayShort, localize, rich, t, tn } from "../lib/i18n.js";
@@ -21,10 +22,14 @@ const DEFAULT_LIMIT = 30; // minutes a day
 const FOCUS_MAX_MIN = 180;
 
 // sites, passes (wheel passes), usage (daily-limit time), focus (running session), allow (sites open during "block everything"),
-// lock (existing blocks can't be weakened)
-let st = { sites: [], passes: {}, usage: {}, focus: null, allow: [], lock: null };
+// lock (existing blocks can't be weakened), groups (one rule for several sites). `sites` are as stored: a site in a
+// group follows the group's rule, which applyGroups() puts on it where a status is worked out.
+let st = { sites: [], groups: [], passes: {}, usage: {}, focus: null, allow: [], lock: null };
+// The group screen, while it is open: { id } for a group on the list, or { draft, sites } for one being made.
+// A new group is kept here until "Create group"; Cancel throws it away and nothing was saved.
+let gv = null;
 let prefs = { minutes: 25, mode: "list" }; // last focus session setup
-let openId = null;
+let openId = null; // the site whose editor is open
 let showAllPresets = false;
 let focusOpen = false;
 let confirming = false; // the "are you sure" step before a focus session starts
@@ -33,7 +38,7 @@ let rate = { since: Date.now() }; // { since: first popup open, answer?: "yes" |
 let helped = {};
 
 async function load() {
-  st = await loadState();
+  st = await loadState(true);
   const { focusPrefs } = await chrome.storage.local.get("focusPrefs");
   prefs = { ...prefs, ...focusPrefs };
   const { rate: saved, ...rest } = await chrome.storage.local.get(["rate", "helpedBlocks", "helpedFocus"]);
@@ -69,16 +74,24 @@ $("#ins-hide").addEventListener("click", async () => { await chrome.storage.loca
 $("#ins-open").addEventListener("click", () => chrome.tabs.create({ url: chrome.runtime.getURL("dashboard/dashboard.html") }));
 
 async function save() {
-  await chrome.storage.local.set({ sites: st.sites });
+  await chrome.storage.local.set({ sites: st.sites, groups: st.groups });
   render();
 }
+
+const groupOf = (site) => (site.group && st.groups.find((g) => g.id === site.group)) || null;
+
 
 const focusOn = () => focusActive(st.focus);
 /** Can existing entries be removed, edited or paused right now? */
 const canChange = () => !focusOn() && !changesLocked(st.lock);
-function change(edit) {
-  if (!canChange()) return render();
+/**
+ * `may`: is this edit allowed right now? A group without sites can be set up even while the list is locked.
+ * A group that is still being made is not saved: it only changes on screen until "Create group".
+ */
+function change(edit, may = canChange) {
+  if (!may()) return render();
   edit();
+  if (gv?.draft) return render();
   save();
 }
 
@@ -86,10 +99,11 @@ function change(edit) {
  * Save a field that changes while it is being typed in, such as a time, without redrawing the list.
  * A redraw would replace the field under the keyboard and lose the rest of the digits.
  */
-function changeQuiet(edit, input, relabel) {
-  if (!canChange()) return render();
+function changeQuiet(edit, input, relabel, may = canChange) {
+  if (!may()) return render();
   edit();
-  chrome.storage.local.set({ sites: st.sites });
+  if (gv?.draft) return relabel();
+  chrome.storage.local.set({ sites: st.sites, groups: st.groups });
   relabel();
   if (input.dataset.redraws) return;
   input.dataset.redraws = "1";
@@ -135,6 +149,7 @@ function render() {
   const back = rememberFocus($("#list"), ".item");
   draw();
   back();
+  renderGroupView();
 }
 function draw() {
   const list = $("#list");
@@ -145,12 +160,24 @@ function draw() {
   const n = st.sites.length;
 
   if (focusOn() && st.focus.mode === "all") $("#summary").textContent = t("sumFocusAll");
-  else if (n) $("#summary").textContent = tn("sumBlocked", n, blockedNow(st, now).length, n);
+  else if (n) $("#summary").textContent = tn("sumBlocked", n, blockedNow({ ...st, sites: applyGroups(st.sites, st.groups) }, now).length, n);
   else $("#summary").textContent = t("sumNone");
-  $("#empty").hidden = n > 0;
+  for (const el of [list, $("#group-list")]) {
+    el.classList.toggle("locked", focusOn());
+    el.classList.toggle("changes-locked", changesLocked(st.lock));
+  }
   $("#rate").hidden = !n || focusOn() || !readyToAsk(rate, helped);
 
-  for (const site of st.sites) list.appendChild(renderItem(site, now));
+  // Groups have their own place above Quick add. The list below holds the sites with a rule of their own.
+  $("#group-list").replaceChildren(...st.groups.map((g) => renderGroup(g, now)));
+  $("#groups").hidden = !st.groups.length;
+  // "Add group" follows the groups. While there are none, it closes the list instead.
+  const addGroup = $("#add-group");
+  addGroup.hidden = st.groups.length >= MAX_GROUPS || focusOn();
+  if (st.groups.length) $("#groups").after(addGroup); else $("#list-end").append(addGroup);
+  // The site in this tab, offered as the first row of the list until it is on it.
+  if (currentHost && !st.sites.some((site) => siteKey(site) === currentHost)) list.appendChild(offerCurrent());
+  for (const site of st.sites.filter((x) => !groupOf(x))) list.appendChild(renderItem(site, now));
   renderChips();
   renderFocus();
 }
@@ -323,6 +350,16 @@ setInterval(() => {
 }, 1000);
 
 // --- list ---
+const PILLS = {
+  focus: ["pillFocus", "focus"], paused: ["pillPaused", "paused"], pass: ["pillPass", "pass"],
+  blocked: ["pillBlocked", "on"], idle: ["pillOffHours", "idle"], limit: ["pillOpen", "idle"],
+};
+function paint(pill, is) {
+  const [text, cls] = PILLS[is];
+  pill.textContent = t(text);
+  pill.className = `pill ${cls}`;
+}
+
 function renderItem(site, now) {
   const node = $("#item-tpl").content.firstElementChild.cloneNode(true);
   const q = (s) => node.querySelector(s);
@@ -333,14 +370,7 @@ function renderItem(site, now) {
 
   const status = siteStatus(site, st, now);
   const pill = q(".pill");
-  const paintPill = (is) => {
-    const [text, cls] = {
-      focus: ["pillFocus", "focus"], paused: ["pillPaused", "paused"], pass: ["pillPass", "pass"],
-      blocked: ["pillBlocked", "on"], idle: ["pillOffHours", "idle"], limit: ["pillOpen", "idle"],
-    }[is];
-    pill.textContent = t(text);
-    pill.className = `pill ${cls}`;
-  };
+  const paintPill = (is) => paint(pill, is);
   paintPill(status);
   node.classList.toggle("off", !site.enabled);
   if (!site.limit) q(".sched").textContent = describeSchedule(site.schedule);
@@ -373,7 +403,6 @@ function renderItem(site, now) {
     openId = openId === site.id ? null : site.id;
     render();
   });
-
   // --- editor: always / schedule / daily limit, which can also have hours ---
   const mode = site.limit ? "limit" : site.schedule ? "schedule" : "always";
   q(".sched-fields").hidden = !site.schedule;
@@ -394,68 +423,12 @@ function renderItem(site, now) {
     });
   });
 
-  const daysEl = q(".days");
-  for (const d of DAY_ORDER) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = dayShort(d);
-    b.classList.toggle("sel", sch.days.includes(d));
-    b.addEventListener("click", () => {
-      change(() => { sch.days = sch.days.includes(d) ? sch.days.filter((x) => x !== d) : [...sch.days, d]; });
-    });
-    daysEl.appendChild(b);
-  }
-
-  const presets = { weekdays: [1, 2, 3, 4, 5], weekends: [0, 6], all: [0, 1, 2, 3, 4, 5, 6] };
-  node.querySelectorAll(".presets button").forEach((b) =>
-    b.addEventListener("click", () => {
-      change(() => { sch.days = [...presets[b.dataset.preset]]; });
-    })
-  );
-
-  const start = q(".start");
-  const end = q(".end");
-  start.value = sch.start;
-  end.value = sch.end;
-  // The row's own line of text, kept right while its hours are typed. The rest catches up at the next redraw.
   // The label and the status follow a time change at once; the rest of the row waits for the redraw.
   const relabel = () => {
     if (!site.limit) q(".sched").textContent = describeSchedule(site.schedule);
     paintPill(siteStatus(site, st, new Date()));
   };
-  const onTime = (e) => {
-    if (!start.value || !end.value) return;
-    changeQuiet(() => { sch.start = start.value; sch.end = end.value; }, e.target, relabel);
-  };
-  start.addEventListener("change", onTime);
-  end.addEventListener("change", onTime);
-
-  // More hours on the same days.
-  (sch.more || []).forEach((w, i) => {
-    const row = q(".times").cloneNode(true);
-    const [from, to] = row.querySelectorAll("input");
-    from.className = "more-start"; to.className = "more-end";
-    from.value = w.start; to.value = w.end;
-    for (const input of [from, to]) {
-      input.addEventListener("change", () => { if (from.value && to.value) changeQuiet(() => { sch.more[i] = { start: from.value, end: to.value }; }, input, relabel); });
-    }
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "icon more-remove";
-    remove.title = t("hoursRemove");
-    remove.textContent = "✕";
-    remove.addEventListener("click", () => change(() => {
-      sch.more = sch.more.filter((_, k) => k !== i);
-      if (!sch.more.length) delete sch.more;
-    }));
-    row.append(remove);
-    q(".more-windows").append(row);
-  });
-  q(".add-window").hidden = (sch.more || []).length >= MAX_MORE_WINDOWS;
-  q(".add-window").addEventListener("click", () => change(() => {
-    const { end: last } = scheduleWindows(sch).at(-1);
-    sch.more = [...(sch.more || []), { start: addMinutes(last, 60), end: addMinutes(last, 180) }];
-  }));
+  bindHours(editor, sch, relabel);
   q(".in-hours").addEventListener("change", (e) => change(() => { site.schedule = e.target.checked ? sch : null; }));
 
   const limitMin = q(".limit-min");
@@ -474,17 +447,308 @@ function renderItem(site, now) {
   return node;
 }
 
+/**
+ * The days and hours of a schedule `sch`, in the fields under `root` (a site's editor or a group's).
+ * `relabel` keeps the row's own line of text right while its hours are typed; the rest catches up at the next redraw.
+ */
+function bindHours(root, sch, relabel, may = canChange) {
+  const q = (s) => root.querySelector(s);
+  const daysEl = q(".days");
+  for (const d of DAY_ORDER) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = dayShort(d);
+    b.classList.toggle("sel", sch.days.includes(d));
+    b.addEventListener("click", () => {
+      change(() => { sch.days = sch.days.includes(d) ? sch.days.filter((x) => x !== d) : [...sch.days, d]; }, may);
+    });
+    daysEl.appendChild(b);
+  }
+
+  const presets = { weekdays: [1, 2, 3, 4, 5], weekends: [0, 6], all: [0, 1, 2, 3, 4, 5, 6] };
+  root.querySelectorAll(".presets button").forEach((b) =>
+    b.addEventListener("click", () => {
+      change(() => { sch.days = [...presets[b.dataset.preset]]; }, may);
+    })
+  );
+
+  const start = q(".start");
+  const end = q(".end");
+  start.value = sch.start;
+  end.value = sch.end;
+  const onTime = (e) => {
+    if (!start.value || !end.value) return;
+    changeQuiet(() => { sch.start = start.value; sch.end = end.value; }, e.target, relabel, may);
+  };
+  start.addEventListener("change", onTime);
+  end.addEventListener("change", onTime);
+
+  // More hours on the same days.
+  (sch.more || []).forEach((w, i) => {
+    const row = q(".times").cloneNode(true);
+    const [from, to] = row.querySelectorAll("input");
+    from.className = "more-start"; to.className = "more-end";
+    from.value = w.start; to.value = w.end;
+    for (const input of [from, to]) {
+      input.addEventListener("change", () => { if (from.value && to.value) changeQuiet(() => { sch.more[i] = { start: from.value, end: to.value }; }, input, relabel, may); });
+    }
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "icon more-remove";
+    remove.title = t("hoursRemove");
+    remove.textContent = "✕";
+    remove.addEventListener("click", () => change(() => {
+      sch.more = sch.more.filter((_, k) => k !== i);
+      if (!sch.more.length) delete sch.more;
+    }, may));
+    row.append(remove);
+    q(".more-windows").append(row);
+  });
+  q(".add-window").hidden = (sch.more || []).length >= MAX_MORE_WINDOWS;
+  q(".add-window").addEventListener("click", () => change(() => {
+    const { end: last } = scheduleWindows(sch).at(-1);
+    sch.more = [...(sch.more || []), { start: addMinutes(last, 60), end: addMinutes(last, 180) }];
+  }, may));
+}
+
+// --- groups ---
+function groupStatus(g, now) {
+  if (focusOn() && st.focus.mode === "list") return "focus";
+  if (g.enabled === false) return "paused";
+  return isActive({ enabled: true, schedule: g.schedule }, now) ? "blocked" : "idle";
+}
+
+/** A group on the main screen: its name, where it stands, its hours and sites, and one switch for all of them. */
+function renderGroup(g, now) {
+  const node = $("#group-tpl").content.firstElementChild.cloneNode(true);
+  const q = (s) => node.querySelector(s);
+  const members = st.sites.filter((site) => site.group === g.id);
+  node.dataset.key = `group:${g.id}`;
+  node.classList.toggle("off", g.enabled === false);
+  q(".gname").textContent = g.name;
+  paint(q(".pill"), groupStatus(g, now));
+  q(".sched").textContent = `${describeSchedule(g.schedule)} · ${tn("groupSites", members.length)}`;
+  q(".gsites").textContent = members.map(siteKey).join(", ");
+  // Everything about a group is done on its own screen.
+  q(".gopen").addEventListener("click", () => { gv = { id: g.id }; render(); });
+
+  const enabled = q(".enabled");
+  enabled.checked = g.enabled !== false;
+  enabled.addEventListener("change", () => {
+    // As for a site: resuming is always fine, pausing is not while the list is locked.
+    if (focusOn() || (!enabled.checked && !canChange())) return render();
+    g.enabled = enabled.checked;
+    save();
+  });
+  return node;
+}
+
+// --- the group screen ---
+const newSchedule = () => ({ ...DEFAULT_SCHEDULE, days: [...DEFAULT_SCHEDULE.days] });
+$("#add-group").addEventListener("click", () => {
+  if (focusOn() || st.groups.length >= MAX_GROUPS) return;
+  gv = { draft: { id: crypto.randomUUID(), name: "", enabled: true, schedule: newSchedule() }, sites: [] };
+  render();
+  $("#group-view .gname-input").focus();
+});
+const closeGroup = () => { gv = null; render(); $("#domain").focus(); };
+
+/** Put a site that is already on the list into group `g`: it follows the group from now on. */
+function join(site, g) {
+  site.group = g.id;
+  site.schedule = null;
+  delete site.limit;
+  site.enabled = true;
+}
+/** Take a site out of its group. It keeps the group's hours as its own, so nothing is blocked less. */
+function leave(site, g) {
+  delete site.group;
+  site.schedule = g.schedule ? structuredClone(g.schedule) : null;
+  if (g.enabled === false) site.enabled = false;
+}
+
+function renderGroupView() {
+  const box = $("#group-view");
+  const g = gv && (gv.draft || st.groups.find((x) => x.id === gv.id));
+  if (!g) gv = null;
+  document.body.classList.toggle("grouping", !!g);
+  box.hidden = !g;
+  if (!g) return box.replaceChildren();
+
+  const back = rememberFocus(box, ".gv, .member");
+  const node = $("#gview-tpl").content.firstElementChild.cloneNode(true);
+  const q = (s) => node.querySelector(s);
+  const isNew = !!gv.draft;
+  // A new group holds its sites itself until it is created: sites to add, or ones on the list to move in.
+  const members = isNew ? gv.sites : st.sites.filter((site) => site.group === g.id);
+  // A group without sites blocks nothing, so it can be set up even while the list is locked.
+  const may = () => isNew || canChange() || (!focusOn() && !st.sites.some((site) => site.group === g.id));
+  node.dataset.key = "group-view";
+  node.classList.toggle("fixed", !may());
+  node.classList.toggle("no-remove", !isNew && !canChange());
+
+  const pill = q(".pill");
+  pill.hidden = isNew;
+  if (!isNew) paint(pill, groupStatus(g, new Date()));
+
+  const name = q(".gname-input");
+  name.value = g.name;
+  name.maxLength = MAX_GROUP_NAME;
+  name.addEventListener("input", () => {
+    const typed = name.value.trim().slice(0, MAX_GROUP_NAME);
+    if (isNew) { g.name = typed; return; }
+    if (!typed || !may()) return;
+    g.name = typed;
+    chrome.storage.local.set({ groups: st.groups });
+  });
+
+  const mode = g.schedule ? "schedule" : "always";
+  const sch = g.schedule || newSchedule();
+  q(".sched-fields").hidden = !g.schedule;
+  node.querySelectorAll(".seg button").forEach((b) => {
+    b.classList.toggle("sel", b.dataset.mode === mode);
+    b.addEventListener("click", () => {
+      if (b.dataset.mode !== mode) change(() => { g.schedule = b.dataset.mode === "schedule" ? sch : null; }, may);
+    });
+  });
+  bindHours(q(".rule"), sch, () => { if (!isNew) paint(pill, groupStatus(g, new Date())); }, may);
+
+  // --- its sites ---
+  const error = q(".gv-error");
+  const fail = (msg) => { error.textContent = msg; error.hidden = false; };
+  const has = (key) => members.some((site) => siteKey(site) === key);
+  /** Add one address to the group. Returns false, with a message on screen, if it can't be done. */
+  const add = (raw) => {
+    const target = parseTarget(raw);
+    if (!target) return fail(t("errDomain", "youtube.com")), false;
+    if (/^\s*[a-z]+:\/\//i.test(raw)) target.path = "";
+    const key = siteKey(target);
+    if (has(key)) return fail(t("errOnList", key)), false;
+    const onTheList = st.sites.find((site) => siteKey(site) === key);
+    // Moving a site that is already blocked changes its rule, so that needs the list to be unlocked. A new site never does.
+    if (onTheList && !canChange()) return fail(t("groupLocked", key)), false;
+    if (isNew) gv.sites.push(onTheList || newSite(target));
+    else if (onTheList) join(onTheList, g);
+    else st.sites.unshift({ ...newSite(target), group: g.id });
+    return true;
+  };
+  const commit = () => (isNew ? render() : save());
+  q(".gv-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!add(q(".gv-domain").value)) return q(".gv-domain").select();
+    await commit();
+    $("#group-view .gv-domain")?.focus(); // ready for the next one
+  });
+  const remove = (site) => {
+    if (isNew) gv.sites = gv.sites.filter((x) => x !== site);
+    else if (canChange()) leave(site, g);
+  };
+
+  // The popular sites, one click each. A marked one is already in this group; clicking it again takes it out.
+  for (const p of PRESET_GROUPS[0].items) {
+    const b = document.createElement("button");
+    const inGroup = p.domains.every(has);
+    b.type = "button";
+    b.className = "chip" + (inGroup ? " sel" : "");
+    const img = document.createElement("img");
+    img.src = faviconUrl(p.domains[0]);
+    img.alt = "";
+    img.onerror = () => (img.style.visibility = "hidden");
+    b.append(img, p.label);
+    b.addEventListener("click", () => {
+      if (inGroup) for (const site of members.filter((x) => p.domains.includes(siteKey(x)))) remove(site);
+      else if (!p.domains.filter((d) => !has(d)).every(add)) return;
+      commit();
+    });
+    q(".gv-chips").appendChild(b);
+  }
+
+  for (const site of members) {
+    const row = document.createElement("li");
+    row.className = "member";
+    row.dataset.key = siteKey(site);
+    const img = document.createElement("img");
+    img.className = "fav";
+    img.alt = "";
+    img.src = faviconUrl(site.domain);
+    const text = document.createElement("span");
+    text.className = "domain";
+    text.textContent = siteKey(site);
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "icon remove";
+    x.textContent = "✕";
+    x.title = t("groupTakeOut");
+    x.setAttribute("aria-label", t("groupTakeOut"));
+    x.addEventListener("click", () => { remove(site); commit(); });
+    row.append(img, text, x);
+    q(".members").appendChild(row);
+  }
+  q(".group-empty").hidden = members.length > 0;
+
+  // --- leaving the screen ---
+  q(".gv-back").addEventListener("click", closeGroup);
+  q(".gv-cancel").hidden = !isNew;
+  q(".gv-cancel").addEventListener("click", closeGroup);
+  q(".gv-save").textContent = t(isNew ? "groupCreate" : "groupDone");
+  q(".gv-save").addEventListener("click", async () => {
+    if (!isNew) return closeGroup();
+    const taken = st.groups.map((x) => x.name);
+    let named = g.name || t("groupNewName");
+    for (let i = 2; !g.name && taken.includes(named); i++) named = `${t("groupNewName")} ${i}`;
+    st.groups.push({ ...g, name: named });
+    for (const site of gv.sites) {
+      if (st.sites.includes(site)) { if (canChange()) join(site, g); } else st.sites.unshift({ ...site, group: g.id });
+    }
+    gv = null;
+    await save();
+    $("#domain").focus();
+  });
+  q(".delete-group").hidden = isNew;
+  q(".gv-delete-hint").hidden = isNew;
+  q(".delete-group").addEventListener("click", () => change(() => {
+    st.sites = st.sites.filter((site) => site.group !== g.id);
+    st.groups = st.groups.filter((x) => x.id !== g.id);
+    gv = null;
+  }, may));
+
+  box.replaceChildren(node);
+  back();
+}
+
 $("#add-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = $("#domain");
   addDomain(input.value).then(() => { if ($("#error").hidden) input.value = ""; });
 });
 
-$("#block-current").addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url || !/^https?:/.test(tab.url)) return showError(t("errTab"));
-  addDomain(new URL(tab.url).hostname);
+/** The site in the tab behind the popup, when it is a website. */
+let currentHost = "";
+chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+  if (!tab?.url || !/^https?:/.test(tab.url)) return;
+  currentHost = normalizeDomain(new URL(tab.url).hostname);
+  if (currentHost) render();
 });
+
+/** A dashed row that blocks the site in this tab with one click. */
+function offerCurrent() {
+  const li = document.createElement("li");
+  li.className = "add-item";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "block-current";
+  b.className = "add-row";
+  const img = document.createElement("img");
+  img.src = faviconUrl(currentHost);
+  img.alt = "";
+  img.onerror = () => img.remove();
+  const text = document.createElement("span");
+  text.textContent = t("blockNamed", currentHost);
+  b.append(img, text);
+  b.addEventListener("click", () => addDomain(currentHost));
+  li.append(b);
+  return li;
+}
 
 $("#more").addEventListener("click", () => {
   showAllPresets = !showAllPresets;
@@ -495,12 +759,13 @@ $("#more").addEventListener("click", () => {
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area === "local" && Object.keys(changes).some((k) => k === "insights" || k.startsWith(DAY_PREFIX))) renderInsights();
   if (area !== "local" || !STATE_KEYS.some((k) => changes[k])) return;
-  const fresh = await loadState();
+  const fresh = await loadState(true);
   // Don't redraw the list under someone typing in it; the next change will catch up.
-  const typing = document.activeElement?.tagName === "INPUT" && document.activeElement.type !== "checkbox" && $("#list").contains(document.activeElement);
+  const at = document.activeElement;
+  const typing = at?.tagName === "INPUT" && at.type !== "checkbox" && ($("#list").contains(at) || $("#group-view").contains(at));
   // The list itself can change elsewhere too (the Insights page, a loaded backup). While a field in it is
   // being typed in, the rows on screen still belong to our own copy, so that one is kept until the typing ends.
-  st = typing ? { ...fresh, sites: st.sites } : fresh;
+  st = typing ? { ...fresh, sites: st.sites, groups: st.groups } : fresh;
   if (!typing) render();
 });
 

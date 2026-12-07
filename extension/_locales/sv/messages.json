@@ -332,9 +332,6 @@
   "hoursRemove": {
     "message": "Ta bort de här tiderna"
   },
-  "errTab": {
-    "message": "Den aktuella fliken är ingen vanlig sajt."
-  },
   "loading": {
     "message": "Laddar…"
   },
@@ -380,17 +377,8 @@
   "block": {
     "message": "Blockera"
   },
-  "blockCurrent": {
-    "message": "＋ Blockera den här sajten"
-  },
   "quickAdd": {
     "message": "Lägg till snabbt"
-  },
-  "emptyTitle": {
-    "message": "Inga bannlysta sajter än."
-  },
-  "emptyText": {
-    "message": "Lägg till din ärkefiende ovan."
   },
   "insOffer": {
     "message": "📊 Se vart tiden tar vägen. Sparas bara i den här webbläsaren."
@@ -860,6 +848,15 @@
   "noDataYet": {
     "message": "Inga data än"
   },
+  "chartEmpty": {
+    "message": "Inget att visa än"
+  },
+  "chartEmptyWeek": {
+    "message": "Din vecka visas här."
+  },
+  "chartEmptyHours": {
+    "message": "Dina mest aktiva timmar visas här."
+  },
   "range": {
     "message": "$1 till $2"
   },
@@ -991,5 +988,56 @@
   },
   "moreCount": {
     "message": "+$1 till"
+  },
+  "groupNewName": {
+    "message": "Ny grupp"
+  },
+  "groupName": {
+    "message": "Namn"
+  },
+  "groupDelete": {
+    "message": "Ta bort gruppen"
+  },
+  "groupDeleteHint": {
+    "message": "När en grupp tas bort försvinner även dess sajter från Busted."
+  },
+  "groupEmpty": {
+    "message": "Inga sajter i den här gruppen än."
+  },
+  "groupSites_one": {
+    "message": "$1 sajt"
+  },
+  "groupSites_other": {
+    "message": "$1 sajter"
+  },
+  "groupsTitle": {
+    "message": "Grupper"
+  },
+  "groupAdd": {
+    "message": "＋ Lägg till grupp"
+  },
+  "groupNameHint": {
+    "message": "Gruppens namn"
+  },
+  "groupSitesTitle": {
+    "message": "Sajter i den här gruppen"
+  },
+  "groupAddSite": {
+    "message": "Lägg till"
+  },
+  "groupCreate": {
+    "message": "Skapa grupp"
+  },
+  "groupDone": {
+    "message": "Klar"
+  },
+  "groupLocked": {
+    "message": "Din lista är låst. Lås upp den för att flytta $1, som redan är blockerad."
+  },
+  "groupTakeOut": {
+    "message": "Ta ut ur gruppen"
+  },
+  "blockNamed": {
+    "message": "＋ Blockera $1"
   }
 }

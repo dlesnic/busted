@@ -350,9 +350,6 @@
   "hoursRemove": {
     "message": "הסרת השעות האלה"
   },
-  "errTab": {
-    "message": "הכרטיסייה הנוכחית היא לא אתר רגיל."
-  },
   "loading": {
     "message": "בטעינה…"
   },
@@ -398,17 +395,8 @@
   "block": {
     "message": "חסימה"
   },
-  "blockCurrent": {
-    "message": "＋ חסימת האתר הנוכחי"
-  },
   "quickAdd": {
     "message": "הוספה מהירה"
-  },
-  "emptyTitle": {
-    "message": "הרשימה השחורה עוד ריקה."
-  },
-  "emptyText": {
-    "message": "האויב המושבע שלך נכנס כאן למעלה."
   },
   "insOffer": {
     "message": "📊 לאן הולך הזמן שלך? הנתונים נשמרים רק בדפדפן הזה."
@@ -893,6 +881,15 @@
   "noDataYet": {
     "message": "עוד אין נתונים"
   },
+  "chartEmpty": {
+    "message": "עדיין אין מה להציג"
+  },
+  "chartEmptyWeek": {
+    "message": "השבוע שלך יופיע כאן."
+  },
+  "chartEmptyHours": {
+    "message": "השעות העמוסות שלך יופיעו כאן."
+  },
   "range": {
     "message": "$1 עד $2"
   },
@@ -1027,5 +1024,59 @@
   },
   "moreCount": {
     "message": "ועוד $1"
+  },
+  "groupNewName": {
+    "message": "קבוצה חדשה"
+  },
+  "groupName": {
+    "message": "שם"
+  },
+  "groupDelete": {
+    "message": "מחיקת הקבוצה"
+  },
+  "groupDeleteHint": {
+    "message": "מחיקת קבוצה מסירה גם את האתרים שלה מ-Busted."
+  },
+  "groupEmpty": {
+    "message": "עדיין אין אתרים בקבוצה הזו."
+  },
+  "groupSites_one": {
+    "message": "אתר אחד"
+  },
+  "groupSites_two": {
+    "message": "שני אתרים"
+  },
+  "groupSites_other": {
+    "message": "$1 אתרים"
+  },
+  "groupsTitle": {
+    "message": "קבוצות"
+  },
+  "groupAdd": {
+    "message": "＋ הוספת קבוצה"
+  },
+  "groupNameHint": {
+    "message": "שם הקבוצה"
+  },
+  "groupSitesTitle": {
+    "message": "האתרים בקבוצה הזו"
+  },
+  "groupAddSite": {
+    "message": "הוספה"
+  },
+  "groupCreate": {
+    "message": "יצירת הקבוצה"
+  },
+  "groupDone": {
+    "message": "סיום"
+  },
+  "groupLocked": {
+    "message": "הרשימה שלך נעולה. צריך לשחרר את הנעילה כדי להעביר את $1, שכבר חסום."
+  },
+  "groupTakeOut": {
+    "message": "הוצאה מהקבוצה"
+  },
+  "blockNamed": {
+    "message": "＋ חסימת $1"
   }
 }

@@ -332,9 +332,6 @@
   "hoursRemove": {
     "message": "Rimuovi questa fascia oraria"
   },
-  "errTab": {
-    "message": "La scheda attuale non è un normale sito web."
-  },
   "loading": {
     "message": "Caricamento…"
   },
@@ -380,17 +377,8 @@
   "block": {
     "message": "Blocca"
   },
-  "blockCurrent": {
-    "message": "＋ Blocca il sito attuale"
-  },
   "quickAdd": {
     "message": "Aggiunta rapida"
-  },
-  "emptyTitle": {
-    "message": "Ancora nessun sito al bando."
-  },
-  "emptyText": {
-    "message": "Aggiungi qui sopra la tua nemesi."
   },
   "insOffer": {
     "message": "📊 Scopri dove va il tuo tempo. I dati restano solo in questo browser."
@@ -860,6 +848,15 @@
   "noDataYet": {
     "message": "Ancora nessun dato"
   },
+  "chartEmpty": {
+    "message": "Ancora niente da mostrare"
+  },
+  "chartEmptyWeek": {
+    "message": "Qui apparirà la tua settimana."
+  },
+  "chartEmptyHours": {
+    "message": "Qui appariranno le tue ore di maggior uso."
+  },
   "range": {
     "message": "$1-$2"
   },
@@ -991,5 +988,56 @@
   },
   "moreCount": {
     "message": "+$1 altri"
+  },
+  "groupNewName": {
+    "message": "Nuovo gruppo"
+  },
+  "groupName": {
+    "message": "Nome"
+  },
+  "groupDelete": {
+    "message": "Elimina gruppo"
+  },
+  "groupDeleteHint": {
+    "message": "Eliminando un gruppo, anche i suoi siti vengono rimossi da Busted."
+  },
+  "groupEmpty": {
+    "message": "Ancora nessun sito in questo gruppo."
+  },
+  "groupSites_one": {
+    "message": "$1 sito"
+  },
+  "groupSites_other": {
+    "message": "$1 siti"
+  },
+  "groupsTitle": {
+    "message": "Gruppi"
+  },
+  "groupAdd": {
+    "message": "＋ Aggiungi gruppo"
+  },
+  "groupNameHint": {
+    "message": "Nome del gruppo"
+  },
+  "groupSitesTitle": {
+    "message": "Siti in questo gruppo"
+  },
+  "groupAddSite": {
+    "message": "Aggiungi"
+  },
+  "groupCreate": {
+    "message": "Crea gruppo"
+  },
+  "groupDone": {
+    "message": "Fatto"
+  },
+  "groupLocked": {
+    "message": "La tua lista è bloccata. Sbloccala per spostare $1, che è già bloccato."
+  },
+  "groupTakeOut": {
+    "message": "Togli dal gruppo"
+  },
+  "blockNamed": {
+    "message": "＋ Blocca $1"
   }
 }

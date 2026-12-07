@@ -350,9 +350,6 @@
   "hoursRemove": {
     "message": "Elimină intervalul"
   },
-  "errTab": {
-    "message": "Fila curentă nu e un site obișnuit."
-  },
   "loading": {
     "message": "Se încarcă…"
   },
@@ -398,17 +395,8 @@
   "block": {
     "message": "Blochează"
   },
-  "blockCurrent": {
-    "message": "＋ Blochează site-ul curent"
-  },
   "quickAdd": {
     "message": "Adaugă rapid"
-  },
-  "emptyTitle": {
-    "message": "Încă niciun site interzis."
-  },
-  "emptyText": {
-    "message": "Adaugă-ți mai sus dușmanul de moarte."
   },
   "insOffer": {
     "message": "📊 Vezi unde ți se duce timpul. Datele se păstrează doar în acest browser."
@@ -893,6 +881,15 @@
   "noDataYet": {
     "message": "Încă nu sunt date"
   },
+  "chartEmpty": {
+    "message": "Încă nimic de arătat"
+  },
+  "chartEmptyWeek": {
+    "message": "Săptămâna ta va apărea aici."
+  },
+  "chartEmptyHours": {
+    "message": "Orele tale de vârf vor apărea aici."
+  },
   "range": {
     "message": "$1-$2"
   },
@@ -1027,5 +1024,59 @@
   },
   "moreCount": {
     "message": "încă $1"
+  },
+  "groupNewName": {
+    "message": "Grup nou"
+  },
+  "groupName": {
+    "message": "Nume"
+  },
+  "groupDelete": {
+    "message": "Șterge grupul"
+  },
+  "groupDeleteHint": {
+    "message": "Ștergerea unui grup îi șterge și site-urile din Busted."
+  },
+  "groupEmpty": {
+    "message": "Încă niciun site în acest grup."
+  },
+  "groupSites_one": {
+    "message": "$1 site"
+  },
+  "groupSites_few": {
+    "message": "$1 site-uri"
+  },
+  "groupSites_other": {
+    "message": "$1 de site-uri"
+  },
+  "groupsTitle": {
+    "message": "Grupuri"
+  },
+  "groupAdd": {
+    "message": "＋ Adaugă grup"
+  },
+  "groupNameHint": {
+    "message": "Numele grupului"
+  },
+  "groupSitesTitle": {
+    "message": "Site-urile din acest grup"
+  },
+  "groupAddSite": {
+    "message": "Adaugă"
+  },
+  "groupCreate": {
+    "message": "Creează grupul"
+  },
+  "groupDone": {
+    "message": "Gata"
+  },
+  "groupLocked": {
+    "message": "Lista ta este încuiată. Descuie-o ca să muți $1, care este deja blocat."
+  },
+  "groupTakeOut": {
+    "message": "Scoate din grup"
+  },
+  "blockNamed": {
+    "message": "＋ Blochează $1"
   }
 }

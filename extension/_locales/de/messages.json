@@ -332,9 +332,6 @@
   "hoursRemove": {
     "message": "Dieses Zeitfenster entfernen"
   },
-  "errTab": {
-    "message": "Im aktuellen Tab ist keine normale Website geöffnet."
-  },
   "loading": {
     "message": "Wird geladen …"
   },
@@ -380,17 +377,8 @@
   "block": {
     "message": "Blockieren"
   },
-  "blockCurrent": {
-    "message": "＋ Aktuelle Seite blockieren"
-  },
   "quickAdd": {
     "message": "Schnell hinzufügen"
-  },
-  "emptyTitle": {
-    "message": "Noch keine Seiten verbannt."
-  },
-  "emptyText": {
-    "message": "Trag oben deinen Erzfeind ein."
   },
   "insOffer": {
     "message": "📊 Finde heraus, wo deine Zeit bleibt. Nur in diesem Browser gespeichert."
@@ -860,6 +848,15 @@
   "noDataYet": {
     "message": "Noch keine Daten"
   },
+  "chartEmpty": {
+    "message": "Noch nichts zu zeigen"
+  },
+  "chartEmptyWeek": {
+    "message": "Hier erscheint deine Woche."
+  },
+  "chartEmptyHours": {
+    "message": "Hier erscheinen deine aktivsten Stunden."
+  },
   "range": {
     "message": "$1 bis $2"
   },
@@ -991,5 +988,56 @@
   },
   "moreCount": {
     "message": "+$1 weitere"
+  },
+  "groupNewName": {
+    "message": "Neue Gruppe"
+  },
+  "groupName": {
+    "message": "Name"
+  },
+  "groupDelete": {
+    "message": "Gruppe löschen"
+  },
+  "groupDeleteHint": {
+    "message": "Beim Löschen einer Gruppe werden auch ihre Seiten aus Busted entfernt."
+  },
+  "groupEmpty": {
+    "message": "Noch keine Seiten in dieser Gruppe."
+  },
+  "groupSites_one": {
+    "message": "$1 Seite"
+  },
+  "groupSites_other": {
+    "message": "$1 Seiten"
+  },
+  "groupsTitle": {
+    "message": "Gruppen"
+  },
+  "groupAdd": {
+    "message": "＋ Gruppe hinzufügen"
+  },
+  "groupNameHint": {
+    "message": "Name der Gruppe"
+  },
+  "groupSitesTitle": {
+    "message": "Seiten in dieser Gruppe"
+  },
+  "groupAddSite": {
+    "message": "Hinzufügen"
+  },
+  "groupCreate": {
+    "message": "Gruppe erstellen"
+  },
+  "groupDone": {
+    "message": "Fertig"
+  },
+  "groupLocked": {
+    "message": "Deine Liste ist gesperrt. Entsperre sie, um $1 zu verschieben. Die Seite ist bereits blockiert."
+  },
+  "groupTakeOut": {
+    "message": "Aus der Gruppe nehmen"
+  },
+  "blockNamed": {
+    "message": "＋ $1 blockieren"
   }
 }

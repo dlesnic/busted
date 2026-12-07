@@ -314,9 +314,6 @@
   "hoursRemove": {
     "message": "Xóa khung giờ này"
   },
-  "errTab": {
-    "message": "Tab hiện tại không phải trang web thông thường."
-  },
   "loading": {
     "message": "Đang tải…"
   },
@@ -362,17 +359,8 @@
   "block": {
     "message": "Chặn"
   },
-  "blockCurrent": {
-    "message": "＋ Chặn trang hiện tại"
-  },
   "quickAdd": {
     "message": "Thêm nhanh"
-  },
-  "emptyTitle": {
-    "message": "Chưa có trang nào bị cấm."
-  },
-  "emptyText": {
-    "message": "Điền kẻ thù số một của bạn vào ô phía trên."
   },
   "insOffer": {
     "message": "📊 Xem thời gian của bạn trôi đi đâu. Chỉ lưu trong trình duyệt này."
@@ -827,6 +815,15 @@
   "noDataYet": {
     "message": "Chưa có dữ liệu"
   },
+  "chartEmpty": {
+    "message": "Chưa có gì để hiển thị"
+  },
+  "chartEmptyWeek": {
+    "message": "Tuần của bạn sẽ hiện ở đây."
+  },
+  "chartEmptyHours": {
+    "message": "Những giờ bạn dùng nhiều nhất sẽ hiện ở đây."
+  },
   "range": {
     "message": "$1 đến $2"
   },
@@ -955,5 +952,53 @@
   },
   "moreCount": {
     "message": "+$1 nữa"
+  },
+  "groupNewName": {
+    "message": "Nhóm mới"
+  },
+  "groupName": {
+    "message": "Tên"
+  },
+  "groupDelete": {
+    "message": "Xóa nhóm"
+  },
+  "groupDeleteHint": {
+    "message": "Khi xóa nhóm, các trang web trong nhóm cũng bị xóa khỏi Busted."
+  },
+  "groupEmpty": {
+    "message": "Nhóm này chưa có trang web nào."
+  },
+  "groupSites_other": {
+    "message": "$1 trang web"
+  },
+  "groupsTitle": {
+    "message": "Nhóm"
+  },
+  "groupAdd": {
+    "message": "＋ Thêm nhóm"
+  },
+  "groupNameHint": {
+    "message": "Tên nhóm"
+  },
+  "groupSitesTitle": {
+    "message": "Trang web trong nhóm này"
+  },
+  "groupAddSite": {
+    "message": "Thêm"
+  },
+  "groupCreate": {
+    "message": "Tạo nhóm"
+  },
+  "groupDone": {
+    "message": "Xong"
+  },
+  "groupLocked": {
+    "message": "Danh sách của bạn đang bị khóa. Hãy mở khóa để chuyển $1, trang này đã bị chặn sẵn."
+  },
+  "groupTakeOut": {
+    "message": "Đưa ra khỏi nhóm"
+  },
+  "blockNamed": {
+    "message": "＋ Chặn $1"
   }
 }

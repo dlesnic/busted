@@ -81,10 +81,11 @@ $("guard").addEventListener("click", () => {
 
 // --- why it's blocked ---
 // Where the tab was when it got blocked; it goes back there by itself when a focus session ends.
+let sent = false; // a block sent the tab here, with the address it was on
 const cameFrom = (() => {
   try {
     const u = new URL(new URLSearchParams(location.search).get("url"));
-    if (target && /^https?:$/.test(u.protocol) && urlMatches(u, target)) return u.href;
+    if (target && /^https?:$/.test(u.protocol) && urlMatches(u, target)) { sent = true; return u.href; }
   } catch { /* no address given */ }
   return target ? `https://${site}` : null;
 })();
@@ -99,6 +100,7 @@ async function rulesLifted() {
 let inFocus = false; // this page was shown during a focus session
 let wasTimed = false; // ... or for a schedule or a daily limit, which also end by themselves
 let returning = false;
+let first = true; // nothing has been read yet: the block may already be over by the time this page is ready
 const clock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 
@@ -130,6 +132,7 @@ async function explain() {
   const st = await loadState(), now = new Date();
   const why = blockReason(site, st, now);
   if (why?.kind === "focus") {
+    first = false;
     inFocus = true;
     const { start, until, exitAt } = st.focus;
     if (exitAt) {
@@ -143,15 +146,17 @@ async function explain() {
       });
     }
     $("focus-exit").classList.toggle("stay", !!exitAt);
-  } else if ((inFocus || wasTimed) && cameFrom && !findBlock(cameFrom, st)) {
-    // The session, the hours or the day ended while this page was open and nothing else blocks the site: go back to it.
+  } else if ((inFocus || wasTimed || (first && sent && !why)) && cameFrom && !findBlock(cameFrom, st)) {
+    // The session, the hours or the day ended while this page was open (or just as it opened) and nothing else blocks the site: go back to it.
     showReason(inFocus ? { title: t("focusDone"), fact: t("opening", site) } : { title: t("opening", site) });
     if (!returning && !spinning) {
       returning = true;
       for (let k = 0; k < 25 && !(await rulesLifted()); k++) await sleep(200);
-      location.replace(cameFrom);
+      // Leave only when the site will really open. Otherwise the tab would come straight back here.
+      if (inFocus || wasTimed || (await rulesLifted())) location.replace(cameFrom); else first = returning = false;
     }
   } else {
+    first = false;
     inFocus = false;
     wasTimed = why?.kind === "schedule" || why?.kind === "limit";
     const end = why?.kind === "schedule" ? scheduleEnd(why.entry, now) : null;
@@ -173,7 +178,7 @@ $("focus-exit").addEventListener("click", async () => {
   await chrome.storage.local.set({ focus: exitAt ? rest : { ...rest, exitAt: Date.now() + FOCUS_EXIT_WAIT_SEC * 1000 } });
   explain();
 });
-chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && (changes.focus || changes.sites)) explain(); });
+chrome.storage.onChanged.addListener((changes, area) => { if (area === "local" && (changes.focus || changes.sites || changes.groups)) explain(); });
 setInterval(explain, 1000);
 
 

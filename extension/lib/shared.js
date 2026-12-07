@@ -129,12 +129,35 @@ export function urlMatches(u, site) {
   return !/[a-z0-9_.%-]/.test(p.charAt(site.path.length));
 }
 
-// --- state: { sites, passes, usage, focus, allow } as read by loadState() ---
-export const STATE_KEYS = ["sites", "passes", "usage", "focus", "focusAllow", "lock"];
+/**
+ * Groups: one rule shared by several sites. groups = [{ id, name, enabled, schedule, closed? }], and a site in a
+ * group has site.group = the group's id. A group is always on (schedule null) or has hours; it has no daily limit.
+ *
+ * The site as the rest of Busted should see it: with its group's hours, and paused when the group is paused.
+ * A site in no group, or whose group is gone, is returned as it is.
+ */
+export function effective(site, groups = []) {
+  const g = site.group ? groups.find((x) => x.id === site.group) : null;
+  if (!g) return site;
+  const { limit, ...rest } = site;
+  return { ...rest, schedule: g.schedule || null, enabled: !!site.enabled && g.enabled !== false };
+}
+export const applyGroups = (sites, groups) => sites.map((s) => effective(s, groups));
 
-export async function loadState() {
+// --- state: { sites, groups, passes, usage, focus, allow } as read by loadState() ---
+export const STATE_KEYS = ["sites", "groups", "passes", "usage", "focus", "focusAllow", "lock"];
+
+/**
+ * `sites` come with their group's rule applied, ready for every check. The popup edits the list, so it asks for
+ * the sites as stored (`stored` = true) and applies the groups itself where it shows a status.
+ */
+export async function loadState(stored = false) {
   const s = await chrome.storage.local.get(STATE_KEYS);
-  return { sites: s.sites || [], passes: s.passes || {}, usage: s.usage || {}, focus: s.focus || null, allow: s.focusAllow || [], lock: s.lock };
+  const groups = s.groups || [];
+  return {
+    sites: stored ? s.sites || [] : applyGroups(s.sites || [], groups), groups,
+    passes: s.passes || {}, usage: s.usage || {}, focus: s.focus || null, allow: s.focusAllow || [], lock: s.lock,
+  };
 }
 
 /** focus = { until: timestamp, mode: "list" | "all", exitAt?: timestamp of a requested early end } */

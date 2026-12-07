@@ -183,6 +183,6 @@ footer button.danger { color: #ff9aa8; }
 @media (max-width: 560px) {
   .kpis { grid-template-columns: minmax(0, 1fr); }
   /* 30 days of bars don't fit in a phone-width panel: let that chart scroll inside its own box. */
-  .chart.many { overflow-x: auto; }
+  .chart.many { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #4a5168 transparent; }
   .chart.many .day { flex: none; width: 13px; }
 }

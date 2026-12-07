@@ -69,8 +69,14 @@
     <input id="domain" type="text" placeholder="youtube.com or youtube.com/shorts" data-i18n-placeholder="domainHint" spellcheck="false" />
     <button data-i18n="block" type="submit" class="primary">Block</button>
   </form>
-  <button data-i18n="blockCurrent" id="block-current" class="ghost wide">＋ Block current site</button>
   <p id="error" class="error" hidden></p>
+
+  <section id="groups" class="groups" hidden>
+    <div data-i18n="groupsTitle" class="sec-name">Groups</div>
+    <ul id="group-list"></ul>
+  </section>
+  <!-- A dashed row means "add here". This one sits after the groups, or after the list while there are no groups. -->
+  <button data-i18n="groupAdd" id="add-group" class="add-row" type="button">＋ Add group</button>
 
   <section class="quick">
     <div class="quick-head">
@@ -83,10 +89,7 @@
   <div id="lock-bar" class="lock-bar" hidden></div>
 
   <ul id="list"></ul>
-  <div id="empty" class="empty" hidden>
-    <div class="empty-emoji">🧘</div>
-    <p><span data-i18n="emptyTitle">No banned sites yet.</span><br /><span data-i18n="emptyText">Add your nemesis above.</span></p>
-  </div>
+  <div id="list-end"></div>
 
   <div id="ins" class="ins" hidden>
     <div id="ins-off" hidden>
@@ -161,6 +164,73 @@
         </div>
       </div>
     </li>
+  </template>
+
+  <template id="group-tpl">
+    <li class="item group">
+      <div class="row">
+        <button class="gopen" type="button">
+          <span class="gname-row"><span class="gname"></span><span class="pill"></span></span>
+          <span class="sched muted"></span>
+          <span class="gsites muted"></span>
+        </button>
+        <label class="switch" title="Enable / pause" data-i18n-title="switchTitle">
+          <input type="checkbox" class="enabled" aria-label="Enable / pause" data-i18n-label="switchTitle" />
+          <span></span>
+        </label>
+      </div>
+    </li>
+  </template>
+
+  <!-- One group, on its own: while this is open, the rest of the popup is hidden. -->
+  <section id="group-view" hidden></section>
+  <template id="gview-tpl">
+    <div class="gv">
+      <div class="gv-head">
+        <button class="icon gv-back" type="button" title="Go back" data-i18n-title="goBack" aria-label="Go back" data-i18n-label="goBack">←</button>
+        <!-- The title is the name: click it and type. -->
+        <label class="gv-name">
+          <input type="text" class="gname-input" maxlength="30" spellcheck="false" placeholder="Group name" data-i18n-placeholder="groupNameHint" aria-label="Name" data-i18n-label="groupName" />
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </label>
+        <span class="pill"></span>
+      </div>
+
+      <div class="gv-card rule">
+        <div class="seg">
+          <button data-i18n="dayAlways" type="button" data-mode="always">Always</button>
+          <button data-i18n="modeSchedule" type="button" data-mode="schedule">Schedule</button>
+        </div>
+        <div class="sched-fields">
+          <div class="days"></div>
+          <div class="times">
+            <label><span data-i18n="from">From</span> <input type="time" class="start" /></label>
+            <label><span data-i18n="to">To</span> <input type="time" class="end" /></label>
+          </div>
+          <div class="more-windows"></div>
+          <button data-i18n="hoursAdd" type="button" class="link add-window">+ Add hours</button>
+        </div>
+      </div>
+
+      <div class="gv-card">
+        <div data-i18n="groupSitesTitle" class="row-name">Sites in this group</div>
+        <form class="gv-form" autocomplete="off">
+          <input class="gv-domain" type="text" placeholder="youtube.com or youtube.com/shorts" data-i18n-placeholder="domainHint" spellcheck="false" />
+          <button data-i18n="groupAddSite" type="submit">Add</button>
+        </form>
+        <p class="error gv-error" hidden></p>
+        <div class="chip-row gv-chips"></div>
+        <ul class="members"></ul>
+        <p data-i18n="groupEmpty" class="hint muted group-empty" hidden>No sites in this group yet.</p>
+      </div>
+
+      <div class="gv-actions">
+        <button class="primary gv-save" type="button"></button>
+        <button data-i18n="cancel" class="gv-cancel" type="button">Cancel</button>
+        <button data-i18n="groupDelete" type="button" class="danger delete-group">Delete group</button>
+      </div>
+      <p data-i18n="groupDeleteHint" class="hint muted gv-delete-hint">Deleting a group also removes its sites from Busted.</p>
+    </div>
   </template>
 
   <script type="module" src="popup.js"></script>

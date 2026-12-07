@@ -314,9 +314,6 @@
   "hoursRemove": {
     "message": "移除此时段"
   },
-  "errTab": {
-    "message": "当前标签页不是普通网站。"
-  },
   "loading": {
     "message": "加载中…"
   },
@@ -362,17 +359,8 @@
   "block": {
     "message": "屏蔽"
   },
-  "blockCurrent": {
-    "message": "＋ 屏蔽当前网站"
-  },
   "quickAdd": {
     "message": "快速添加"
-  },
-  "emptyTitle": {
-    "message": "还没有网站被拉黑。"
-  },
-  "emptyText": {
-    "message": "在上面添加你的头号死敌吧。"
   },
   "insOffer": {
     "message": "📊 看看时间都去哪儿了。数据只保存在此浏览器中。"
@@ -827,6 +815,15 @@
   "noDataYet": {
     "message": "暂无数据"
   },
+  "chartEmpty": {
+    "message": "暂无数据可显示"
+  },
+  "chartEmptyWeek": {
+    "message": "你这一周的情况会显示在这里。"
+  },
+  "chartEmptyHours": {
+    "message": "你使用最多的时段会显示在这里。"
+  },
   "range": {
     "message": "$1 至 $2"
   },
@@ -955,5 +952,53 @@
   },
   "moreCount": {
     "message": "另有 $1 段"
+  },
+  "groupNewName": {
+    "message": "新分组"
+  },
+  "groupName": {
+    "message": "名称"
+  },
+  "groupDelete": {
+    "message": "删除分组"
+  },
+  "groupDeleteHint": {
+    "message": "删除分组也会把其中的网站从 Busted 中移除。"
+  },
+  "groupEmpty": {
+    "message": "这个分组里还没有网站。"
+  },
+  "groupSites_other": {
+    "message": "$1 个网站"
+  },
+  "groupsTitle": {
+    "message": "分组"
+  },
+  "groupAdd": {
+    "message": "＋ 添加分组"
+  },
+  "groupNameHint": {
+    "message": "分组名称"
+  },
+  "groupSitesTitle": {
+    "message": "这个分组里的网站"
+  },
+  "groupAddSite": {
+    "message": "添加"
+  },
+  "groupCreate": {
+    "message": "创建分组"
+  },
+  "groupDone": {
+    "message": "完成"
+  },
+  "groupLocked": {
+    "message": "你的名单已锁定。请先解锁，才能移动已被屏蔽的 $1。"
+  },
+  "groupTakeOut": {
+    "message": "移出分组"
+  },
+  "blockNamed": {
+    "message": "＋ 屏蔽 $1"
   }
 }

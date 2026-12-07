@@ -180,8 +180,6 @@ button:active { transform: scale(0.97); }
 .limit-row button.sel { background: rgba(124, 92, 255, 0.2); border-color: var(--accent); color: var(--text); }
 .limit-min { width: 58px; font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; }
 
-.empty { text-align: center; color: var(--muted); padding: 24px 0 8px; }
-.empty-emoji { font-size: 34px; }
 
 /* quick add */
 .quick { margin-top: 14px; }
@@ -227,5 +225,70 @@ button:active { transform: scale(0.97); }
 .hours-hint { margin: 0 0 8px; }
 /* the lock: nothing can be removed, edited or paused, but a paused site can be resumed */
 #list.changes-locked .icon, #list.changes-locked .item:not(.off) .switch { opacity: 0.3; pointer-events: none; }
-[dir="rtl"] .switch input:checked + span::after { transform: translateX(-14px); }
-[dir="rtl"] #domain:not(:placeholder-shown), .times input { direction: ltr; }
+#group-list.locked .switch, #group-list.changes-locked .item:not(.off) .switch { opacity: 0.3; pointer-events: none; }
+
+/* groups: one rule for several sites */
+/* A dashed row means "add here": the site in this tab, at the top of the list, and a new group, after the groups. */
+.add-row {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px;
+  background: transparent; border: 1px dashed #3a4152; border-radius: var(--radius); color: var(--muted);
+}
+.add-row:hover { color: var(--text); border-color: var(--muted); }
+.add-row img { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+.add-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.add-row[hidden] { display: none; }
+#groups + .add-row, #list-end .add-row { margin-top: 8px; }
+.add-item { list-style: none; }
+.groups { margin-top: 14px; }
+.groups[hidden] { display: none; }
+.sec-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 10px 2px 5px; }
+#group-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+#group-list:empty { display: none; }
+.gopen { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: start; padding: 0; border: none; background: transparent; }
+.gopen:active { transform: none; }
+.gname-row { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.gname { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gopen .sched, .gsites { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gsites:empty { display: none; }
+
+/* One group on its own screen: nothing else of the popup shows while it is open. */
+body.grouping > :not(#group-view) { display: none; }
+#group-view[hidden] { display: none; }
+.gv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+/* The name is the title. It looks like a heading and takes typing; the pencil says so. */
+.gv-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--muted); border-bottom: 1px solid transparent; }
+.gv-name:hover, .gv-name:focus-within { border-bottom-color: var(--line); }
+.gv-name:focus-within { color: var(--accent); border-bottom-color: var(--accent); }
+.gv-name input {
+  flex: 1; min-width: 0; padding: 2px 0; border: none; outline: none; background: transparent;
+  font: inherit; font-size: 16px; font-weight: 700; letter-spacing: 0.2px; color: var(--text); text-overflow: ellipsis;
+}
+.gv-name input::placeholder { color: var(--muted); font-weight: 600; }
+.gv-name svg { flex: none; }
+.gv-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-top: 12px; }
+.gv-card .row-name { margin: 0 0 8px; }
+.gv-card .sched-fields { margin-top: 12px; }
+.gv-card .times { margin-top: 10px; }
+.gv-form { display: flex; gap: 8px; }
+.gv-domain {
+  flex: 1; min-width: 0; font: inherit; color: var(--text);
+  background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; outline: none;
+}
+.gv-domain:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2); }
+.gv-card .chip { background: var(--card2); }
+.gv-chips { margin-top: 10px; }
+.gv-chips:empty { display: none; }
+.members { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; }
+.members:empty { display: none; }
+.member { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.member:last-child { padding-bottom: 0; }
+.member .domain { flex: 1; min-width: 0; font-weight: 500; }
+.group-empty { margin: 10px 0 0; }
+.group-empty[hidden], .gv-cancel[hidden], .delete-group[hidden], .gv-delete-hint[hidden] { display: none; }
+.gv-actions { display: flex; gap: 8px; margin-top: 16px; }
+.gv-actions .primary { flex: 1; }
+.danger { background: transparent; border-color: rgba(255, 92, 108, 0.45); color: var(--red); }
+.danger:hover { background: rgba(255, 92, 108, 0.12); border-color: var(--red); }
+.gv-delete-hint { text-align: center; }
+/* While the list is locked or a focus session runs, a group that has sites can be looked at but not weakened. */
+.gv.fixed .gv-name, .gv.fixed .rule, .gv.fixed .delete-group, .gv.no-remove .member .remove, .gv.no-remove .chip.sel { opacity: 0.4; pointer-events: none; }

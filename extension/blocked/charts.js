@@ -52,6 +52,12 @@ function drawTable(v, valueText) {
   $("chart-view").replaceChildren(box);
 }
 
+function axisOf(v) {
+  const axis = el("div", tab === "hours" ? "axis hours" : "axis");
+  v.axis.forEach((name) => axis.append(el("span", name === t("todayCap") ? "now" : "", name)));
+  return axis;
+}
+
 function drawBars(v, valueText) {
   const plot = el("div", "plot"), tip = el("div", "tip"), cols = [];
   const max = niceMax(v.values, v.unit);
@@ -84,9 +90,26 @@ function drawBars(v, valueText) {
     plot.append(col);
   });
   plot.append(tip);
-  const axis = el("div", tab === "hours" ? "axis hours" : "axis");
-  v.axis.forEach((name) => axis.append(el("span", name === t("todayCap") ? "now" : "", name)));
-  $("chart-view").replaceChildren(plot, axis);
+  $("chart-view").replaceChildren(plot, axisOf(v));
+}
+
+/** Nothing saved yet: faint outlines where the bars will be, and a line that says so. They are not data, so none of them can be focused or read out. */
+const ghostHeight = (i, n) => (n > 7 ? 18 + Math.round(55 * Math.abs(Math.sin(i * 0.9 + 1))) : [38, 62, 30, 78, 50, 66, 22][i]);
+function drawGhost(v) {
+  const plot = el("div", "plot ghost"), none = el("div", "none"), text = el("div");
+  v.values.forEach((_, i) => {
+    const col = el("span", "col"), bar = el("i");
+    col.setAttribute("aria-hidden", "true");
+    bar.style.height = `${ghostHeight(i, v.values.length)}%`;
+    col.append(bar);
+    plot.append(col);
+  });
+  // The hours tab already says "No data yet" as its main number.
+  if (tab !== "hours") text.append(el("b", "", t("chartEmpty")));
+  text.append(t(tab === "hours" ? "chartEmptyHours" : "chartEmptyWeek"));
+  none.append(text);
+  plot.append(none);
+  $("chart-view").replaceChildren(plot, axisOf(v));
 }
 
 function draw() {
@@ -100,7 +123,9 @@ function draw() {
     b.setAttribute("aria-selected", on);
     b.tabIndex = on ? 0 : -1;
   }
-  (asTable ? drawTable : drawBars)(v, valueText);
+  const empty = v.values.every((n) => !n);
+  $("chart-numbers").hidden = empty;
+  (empty ? drawGhost : asTable ? drawTable : drawBars)(v, valueText);
 }
 
 /** Show the charts while Insights is on, or the offer to turn it on. `key` is the list entry, for example "youtube.com/shorts". */

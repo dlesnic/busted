@@ -452,6 +452,46 @@ test("lock: random codes are 24 easy characters in groups of four, and differ", 
   ok(a !== b, "two codes differ");
 });
 
+// ---- groups ----
+const WORK = { id: "g1", name: "Work hours", enabled: true, schedule: { days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" } };
+test("groups: a site in a group follows the group's hours and has no daily limit of its own", () => {
+  const site = { id: "a", domain: "reddit.com", enabled: true, schedule: null, limit: 30, group: "g1" };
+  const got = shared.effective(site, [WORK]);
+  eq(got.schedule, WORK.schedule, "schedule");
+  eq(got.limit, undefined, "limit");
+  eq(site.schedule, null, "the stored site is left as it is");
+  ok(shared.isActive(got, new Date(2026, 11, 7, 10, 0)) && !shared.isActive(got, new Date(2026, 11, 7, 19, 0)), "blocked at 10:00 on a Monday, open at 19:00");
+});
+test("groups: pausing the group pauses its sites, and a paused site stays paused", () => {
+  const site = { id: "a", domain: "reddit.com", enabled: true, schedule: null, group: "g1" };
+  eq(shared.effective(site, [{ ...WORK, enabled: false }]).enabled, false);
+  eq(shared.effective({ ...site, enabled: false }, [WORK]).enabled, false);
+  eq(shared.effective(site, [{ ...WORK, schedule: null }]).schedule, null, "an always group");
+});
+test("groups: a site without a group, or whose group is gone, keeps its own rule", () => {
+  const own = { id: "a", domain: "reddit.com", enabled: true, schedule: null, limit: 30 };
+  eq(shared.effective(own, [WORK]), own);
+  eq(shared.effective({ ...own, group: "gone" }, [WORK]).limit, 30);
+  eq(shared.applyGroups([own, { ...own, id: "b", group: "g1" }], [WORK]).map((s) => !!s.schedule), [false, true]);
+});
+test("backup: groups are saved with their sites and load back", () => {
+  const all = { sites: [{ id: "a", domain: "reddit.com", enabled: true, schedule: null, group: "g1" }, { id: "b", domain: "x.com", enabled: true, schedule: null }], groups: [{ ...WORK, closed: true }] };
+  const file = JSON.parse(backup.makeBackup(all));
+  eq(file.groups, [{ name: "Work hours", enabled: true, schedule: WORK.schedule }]);
+  eq(file.sites.map((s) => s.group), [0, undefined]);
+  const got = backup.readBackup(JSON.stringify(file));
+  eq(got.groups.length, 1);
+  eq(got.sites[0].group, got.groups[0].id, "the site points at the new group id");
+  eq(got.sites[1].group, undefined);
+  eq(backup.readBackup(backup.makeBackup({ sites: [] })).groups, [], "a file without groups clears them");
+});
+test("backup: a bad group, or a site in a group that isn't there, refuses the file", () => {
+  const file = (x) => { try { return backup.readBackup(JSON.stringify({ app: "busted", version: 1, sites: [], ...x })); } catch (e) { return e.message; } };
+  eq(file({ groups: [{ name: "", schedule: null }] }), "This backup has a site Busted can't read, so nothing was changed.");
+  eq(file({ groups: [{ name: "Work", schedule: { days: [9], start: "09:00", end: "18:00" } }] }), "This backup has a site Busted can't read, so nothing was changed.");
+  eq(file({ sites: [{ domain: "x.com", enabled: true, schedule: null, group: 3 }], groups: [] }), "This backup has a site Busted can't read, so nothing was changed.");
+});
+
 // ---- backup ----
 const full = {
   sites: [{ id: "x", domain: "youtube.com", path: "/shorts", enabled: true, schedule: null }, { id: "y", domain: "a.com", enabled: false, limit: 30, schedule: split.schedule }],

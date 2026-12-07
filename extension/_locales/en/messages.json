@@ -332,9 +332,6 @@
   "hoursRemove": {
     "message": "Remove these hours"
   },
-  "errTab": {
-    "message": "Current tab isn't a regular website."
-  },
   "loading": {
     "message": "Loading…"
   },
@@ -380,17 +377,8 @@
   "block": {
     "message": "Block"
   },
-  "blockCurrent": {
-    "message": "＋ Block current site"
-  },
   "quickAdd": {
     "message": "Quick add"
-  },
-  "emptyTitle": {
-    "message": "No banned sites yet."
-  },
-  "emptyText": {
-    "message": "Add your nemesis above."
   },
   "insOffer": {
     "message": "📊 See where your time goes. Kept only in this browser."
@@ -860,6 +848,15 @@
   "noDataYet": {
     "message": "No data yet"
   },
+  "chartEmpty": {
+    "message": "Nothing to show yet"
+  },
+  "chartEmptyWeek": {
+    "message": "Your week will show here."
+  },
+  "chartEmptyHours": {
+    "message": "Your busiest hours will show here."
+  },
   "range": {
     "message": "$1 to $2"
   },
@@ -991,5 +988,56 @@
   },
   "moreCount": {
     "message": "+$1 more"
+  },
+  "groupNewName": {
+    "message": "New group"
+  },
+  "groupName": {
+    "message": "Name"
+  },
+  "groupDelete": {
+    "message": "Delete group"
+  },
+  "groupDeleteHint": {
+    "message": "Deleting a group also removes its sites from Busted."
+  },
+  "groupEmpty": {
+    "message": "No sites in this group yet."
+  },
+  "groupSites_one": {
+    "message": "$1 site"
+  },
+  "groupSites_other": {
+    "message": "$1 sites"
+  },
+  "groupsTitle": {
+    "message": "Groups"
+  },
+  "groupAdd": {
+    "message": "＋ Add group"
+  },
+  "groupNameHint": {
+    "message": "Group name"
+  },
+  "groupSitesTitle": {
+    "message": "Sites in this group"
+  },
+  "groupAddSite": {
+    "message": "Add"
+  },
+  "groupCreate": {
+    "message": "Create group"
+  },
+  "groupDone": {
+    "message": "Done"
+  },
+  "groupLocked": {
+    "message": "Your list is locked. Unlock it to move $1, which is already blocked."
+  },
+  "groupTakeOut": {
+    "message": "Take out of the group"
+  },
+  "blockNamed": {
+    "message": "＋ Block $1"
   }
 }

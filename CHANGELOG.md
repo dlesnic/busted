@@ -2,6 +2,29 @@
 
 Dates are the day each version was built.
 
+## 1.5.0 (not released yet)
+
+### Added
+
+- **Groups.** One rule for several sites. "+ Add group" opens a screen of its own: give the group a name, pick its days and hours (or leave it on always), and add its sites. Nothing is saved until "Create group", and Cancel leaves everything as it was.
+- Groups sit above Quick add. Each shows its name, whether it is blocking now, its hours and its sites, with one switch to pause them all.
+- Click a group to open it. Its hours and its sites are changed there: add a site, take one out, or delete the group. A site that is taken out keeps the group's hours as its own, and deleting a group removes its sites too.
+- Groups are part of the backup file.
+
+### Changed
+
+- The blocked page sits in one framed card. A chart with nothing saved yet shows faint outlines and a line of text, not an empty grid.
+- The numbers table on the blocked page has a thin scrollbar in the page's colours.
+
+### Fixed
+
+- If a schedule or a daily limit ended in the same moment the blocked page opened, the page stayed up until it was reloaded. It now goes back to the site.
+
+### Notes
+
+- A group is on always or has hours. Daily limits stay per site.
+- With the lock on, a group that has sites can't be paused, changed or deleted, and its sites can't be taken out. New sites can still be added to it, and a new group can still be made.
+
 ## 1.4.3 (2026-12-03)
 
 ### Fixed

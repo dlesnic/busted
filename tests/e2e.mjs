@@ -90,6 +90,9 @@ async function reset() {
   await api(() => chrome.storage.local.clear());
   await waitFor(async () => (await rules()).length === 0, "rules cleared after reset");
   await ctl.reload();
+  // The control page is the popup, and on opening it saves when it was first opened ("rate"). Wait for that,
+  // or it can land after the next test has stored its own value and replace it.
+  await waitFor(async () => (await store("rate")).rate, "the control popup has finished opening");
 }
 
 /** Navigate to a URL that may be blocked; resolves once the tab settles. */
@@ -395,12 +398,172 @@ await test("popup: schedule editor saves mode, days and times", async () => {
   await waitFor(async () => (await rules()).length === 1, "rule on again");
 });
 
+// ---- groups: one rule for several sites ----
+const hourFrom = (n) => `${String((new Date().getHours() + n) % 24).padStart(2, "0")}:00`;
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+const openPopup = async () => { const p = await ctx.newPage(); await p.goto(ext("popup/popup.html")); return p; };
+const group = (id, extra = {}) => ({ id, name: id, enabled: true, schedule: { days: EVERY_DAY, start: hourFrom(2), end: hourFrom(3) }, ...extra });
+const setTime = async (p, sel, value) => { await p.locator(sel).fill(value); await p.locator(sel).dispatchEvent("change"); };
+const addInGroup = async (p, domain) => { await p.fill("#group-view .gv-domain", domain); await p.click("#group-view .gv-form button[type=submit]"); };
+
+await test("groups: Add group opens a screen of its own, Cancel saves nothing, and Create makes the group with its sites", async () => {
+  const p = await openPopup();
+  eq(await p.locator("#group-list .group").count(), 0, "no groups yet");
+  await p.click("#add-group");
+  ok(await p.locator("#group-view .gv").isVisible(), "the group screen is open");
+  for (const sel of ["#add-form", "#chips", "#list", "header"]) ok(await p.locator(sel).isHidden(), `${sel} is hidden while a group is being made`);
+  ok(await p.evaluate(() => document.activeElement?.classList.contains("gname-input")), "its name is ready to be typed");
+  await p.keyboard.type("Work hours");
+  await addInGroup(p, "reddit.com");
+  eq(await p.locator("#group-view .member .domain").allTextContents(), ["reddit.com"], "the site shows in the group");
+  await p.click("#group-view .gv-cancel");
+  ok(await p.locator("#add-form").isVisible() && await p.locator("#group-view").isHidden(), "back on the main screen");
+  const none = await store(["groups", "sites"]);
+  ok(!none.groups?.length && !none.sites?.length, "Cancel saved nothing");
+
+  await p.click("#add-group");
+  eq(await p.inputValue("#group-view .gname-input"), "", "a new group starts empty again");
+  await p.keyboard.type("Work hours");
+  for (const day of ["Sa", "Su"]) await p.locator("#group-view .days button", { hasText: day }).click();
+  await setTime(p, "#group-view .start", hourFrom(2));
+  await setTime(p, "#group-view .end", hourFrom(3));
+  await addInGroup(p, "reddit.com");
+  await addInGroup(p, "x.com");
+  await addInGroup(p, "reddit.com");
+  eq(await p.locator("#group-view .gv-error").textContent(), "reddit.com is already on the list.", "the same site twice");
+  eq((await store("groups")).groups ?? [], [], "nothing is saved before Create group");
+  await p.click("#group-view .gv-save");
+
+  await waitFor(async () => (await store("groups")).groups?.length === 1, "group saved");
+  const { groups } = await store("groups"), { sites } = await store("sites");
+  eq([groups[0].name, groups[0].schedule.days.length, groups[0].schedule.start, groups[0].schedule.end], ["Work hours", 7, hourFrom(2), hourFrom(3)], "the group as typed");
+  eq(sites.map((x) => [x.domain, x.group === groups[0].id]), [["x.com", true], ["reddit.com", true]], "both sites are in it");
+  ok(await p.locator("#group-view").isHidden(), "the group screen closed");
+  eq(await p.locator("#group-list .gname").textContent(), "Work hours", "the group is on the main screen");
+  eq(await p.locator("#group-list .sched").textContent(), `Every day, ${hourFrom(2)}-${hourFrom(3)} · 2 sites`, "its hours and count");
+  eq(await p.locator("#group-list .pill").textContent(), "Off-hours", "its status");
+  eq(await p.locator("#list .item").count(), 0, "sites in a group are not repeated in the list below");
+  eq((await rules()).length, 0, "outside the group's hours nothing is blocked");
+
+  // One change of hours, made inside the group, applies to both sites.
+  await p.click("#group-list .gopen");
+  eq(await p.inputValue("#group-view .gname-input"), "Work hours", "the group's own screen, with its name as the title");
+  await setTime(p, "#group-view .start", "10:00");
+  await setTime(p, "#group-view .end", "10:00");
+  await waitFor(async () => (await rules()).length === 2, "all day: both sites are blocked");
+  await p.click("#group-view .gv-save");
+  await waitFor(async () => (await p.locator("#summary").textContent()) === "2 of 2 sites blocked right now", "the summary counts them");
+
+  await p.locator("#group-list .switch").click();
+  await waitFor(async () => (await rules()).length === 0, "pausing the group opens both");
+  await p.locator("#group-list .switch").click();
+  await waitFor(async () => (await rules()).length === 2, "and resuming blocks both");
+  await p.close();
+});
+
+await test("groups: sites are added and taken out inside the group, and deleting a group removes its sites", async () => {
+  await setStore({ groups: [group("Work")], sites: [site("reddit.com", { group: "Work" }), site("x.com", { group: "Work" }), site("youtube.com")] });
+  const p = await openPopup();
+  eq(await p.locator("#list .item .domain").allTextContents(), ["youtube.com"], "the list below holds only the site with its own rule");
+  eq(await p.locator("#group-list .gsites").textContent(), "reddit.com, x.com", "the group names its sites");
+  eq((await rules()).join(), "||youtube.com^", "only the always-blocked site is blocked outside the group's hours");
+
+  await p.click("#group-list .gopen");
+  await p.locator('#group-view .member[data-key="reddit.com"] .remove').click();
+  await waitFor(async () => { const s = (await store("sites")).sites.find((x) => x.domain === "reddit.com"); return !s.group && s.schedule?.start === hourFrom(2) && s.schedule.end === hourFrom(3); }, "out of the group, with the group's hours as its own");
+  eq(await p.locator("#group-view .member").count(), 1, "one site left in the group");
+
+  // A site that is already on the list moves in when it is typed here, and a new one is added.
+  await addInGroup(p, "youtube.com");
+  await waitFor(async () => (await store("sites")).sites.find((x) => x.domain === "youtube.com").group === "Work", "youtube.com joined");
+  await waitFor(async () => (await rules()).length === 0, "it now follows the group's hours");
+  await addInGroup(p, "twitch.tv");
+  await waitFor(async () => (await store("sites")).sites.some((x) => x.domain === "twitch.tv" && x.group === "Work"), "a new site goes straight into the group");
+  // Quick add inside the group.
+  await p.locator("#group-view .gv-chips .chip", { hasText: /^Netflix$/ }).click();
+  await waitFor(async () => (await store("sites")).sites.some((x) => x.domain === "netflix.com" && x.group === "Work"), "a popular site, one click");
+
+  await p.click("#group-view .delete-group");
+  await waitFor(async () => (await store("groups")).groups.length === 0, "group deleted");
+  const { sites } = await store("sites");
+  eq(sites.map((s) => s.domain).join(), "reddit.com", "the group's sites went with it; the one taken out earlier stays");
+  ok(await p.locator("#group-view").isHidden() && (await p.locator("#group-list .group").count()) === 0, "back on the main screen, no group left");
+  await p.close();
+});
+
+await test("groups: while the list is locked a group can't be paused, changed or emptied, and new things can still be added", async () => {
+  await setStore({ groups: [group("Work", { schedule: null })], sites: [site("reddit.com", { group: "Work" }), site("youtube.com")], lock: { mode: "code" } });
+  const p = await openPopup();
+  await waitFor(async () => (await rules()).length === 2, "blocked");
+  await p.locator("#group-list .switch").click({ force: true });
+  await p.click("#group-list .gopen");
+  ok(await p.locator("#group-view .gv.fixed").count() === 1, "its name and hours are shown but can't be changed");
+  await p.locator("#group-view .seg button[data-mode=schedule]").click({ force: true });
+  await p.locator("#group-view .member .remove").click({ force: true });
+  await p.locator("#group-view .delete-group").click({ force: true });
+  await sleep(300);
+  const now = await store(["groups", "sites"]);
+  ok(now.groups.length === 1 && now.groups[0].enabled && now.groups[0].schedule === null && now.sites.find((x) => x.domain === "reddit.com").group === "Work", "nothing changed");
+
+  // A site that is already blocked can't be moved, because that would change its rule. A new site can always be added.
+  await addInGroup(p, "youtube.com");
+  eq(await p.locator("#group-view .gv-error").textContent(), "Your list is locked. Unlock it to move youtube.com, which is already blocked.", "moving a blocked site");
+  await addInGroup(p, "x.com");
+  await waitFor(async () => (await store("sites")).sites.some((x) => x.domain === "x.com" && x.group === "Work"), "a new site is added to the locked group");
+  await p.click("#group-view .gv-save");
+
+  // A new group has no sites yet, so making one weakens nothing.
+  await p.click("#add-group");
+  await p.keyboard.type("Evenings");
+  await addInGroup(p, "twitch.tv");
+  await p.click("#group-view .gv-save");
+  await waitFor(async () => (await store("groups")).groups.length === 2, "a group can be created while locked");
+  ok((await store("sites")).sites.some((x) => x.domain === "twitch.tv" && !!x.group), "with its new site");
+  await p.close();
+});
+
+await test("groups: the state every page reads has each site with its group's rule", async () => {
+  await setStore({ groups: [group("Work", { schedule: { days: EVERY_DAY, start: "10:00", end: "10:00" } })], sites: [site("reddit.com", { group: "Work" })] });
+  await waitFor(async () => (await rules()).length === 1, "blocked through its group");
+  const st = await api(async () => {
+    const { findBlock, loadState } = await import("/lib/shared.js");
+    const state = await loadState();
+    return { hit: findBlock("https://www.reddit.com/r/all", state), schedule: !!state.sites[0].schedule };
+  });
+  eq(st, { hit: "reddit.com", schedule: true }, "every page that reads the state sees the site with its group's hours");
+});
+
+await test("popup: the site in the tab behind the popup is offered as the first row of the list, until it is blocked", async () => {
+  // In these tests the popup is a tab itself, so the tab "behind" it is put in by hand.
+  const onSite = async (url) => {
+    const p = await ctx.newPage();
+    await p.addInitScript((u) => { const q = chrome.tabs.query.bind(chrome.tabs); chrome.tabs.query = (o) => (o?.active ? Promise.resolve([{ url: u }]) : q(o)); }, url);
+    await p.goto(ext("popup/popup.html"));
+    return p;
+  };
+  await setStore({ sites: [site("youtube.com")] });
+  const p = await onSite("https://www.linkedin.com/feed/");
+  await waitFor(() => p.locator("#block-current").isVisible(), "the offer shows");
+  eq((await p.locator("#block-current").textContent()).trim(), "＋ Block linkedin.com", "it names the site");
+  eq(await p.evaluate(() => document.querySelector("#list").firstElementChild.querySelector("#block-current") !== null), true, "as the first row");
+  await p.locator("#block-current").click();
+  await waitFor(async () => (await store("sites")).sites.some((x) => x.domain === "linkedin.com"), "blocked with one click");
+  await waitFor(async () => (await p.locator("#block-current").count()) === 0, "the offer is gone once the site is on the list");
+  await p.close();
+  // No offer on a page that isn't a website.
+  const q = await onSite("chrome://newtab/");
+  await sleep(300);
+  eq(await q.locator("#block-current").count(), 0, "nothing to offer on a browser page");
+  await q.close();
+});
+
 await test("popup: remove deletes the site and shows the empty state", async () => {
   await setStore({ sites: [site("youtube.com")] });
   const p = await ctx.newPage(); await p.goto(ext("popup/popup.html"));
   await p.locator(".item .remove").click();
   await waitFor(async () => ((await store("sites")).sites || []).length === 0, "removed");
-  ok(await p.locator("#empty").isVisible(), "empty state visible");
+  eq(await p.locator("#list .item").count(), 0, "the list is empty");
+  ok(await p.locator("#list-end #add-group").isVisible(), "with no groups, Add group closes the list");
   eq(await p.textContent("#summary"), "Nothing blocked. Living dangerously.", "summary");
   await waitFor(async () => (await rules()).length === 0, "rule removed");
 });
@@ -633,19 +796,29 @@ await test("wheel: a won 'Spin again' is still there after closing and reopening
   await p.close();
 });
 
-await test("blocked page: when a schedule ends while the page is open, the tab goes back to the site", async () => {
+// `slow` holds the blocked page back, so the hours end before it has read why it is shown.
+const scheduleEnds = (slow) => async () => {
   const at = (h) => `${String((new Date().getHours() + h + 24) % 24).padStart(2, "0")}:${String(new Date().getMinutes()).padStart(2, "0")}`;
   const days = [0, 1, 2, 3, 4, 5, 6];
   await setStore({ sites: [site("sched.test", { schedule: { days, start: at(-1), end: at(1) } })], insights: { on: false } });
   await waitFor(async () => (await rules()).length === 1, "blocked during its hours");
   const p = await ctx.newPage();
+  if (slow) await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 20 });
   await visit(p, `http://sched.test:${PORT}/page?x=1`);
-  await waitFor(() => isBlockedPage(p, "sched.test"), "blocked page");
+  await waitFor(() => isBlockedPage(p, "sched.test"), "blocked page", 8000, 5);
   // The hours are over (here: moved away from now, which is what the clock does by itself).
+  const ready = await p.evaluate(() => document.body.dataset.ready || "").catch(() => "?"), headline = await p.textContent("#headline").catch(() => "?");
   await setStore({ sites: [site("sched.test", { schedule: { days, start: at(2), end: at(3) } })] });
-  await waitFor(async () => (await p.title()) === `OK sched.test:${PORT}` && p.url().endsWith("/page?x=1"), "back on the page it came from", 8000);
+  try {
+    await waitFor(async () => (await p.title()) === `OK sched.test:${PORT}` && p.url().endsWith("/page?x=1"), "back on the page it came from", 8000);
+  } catch (e) {
+    const now = await p.evaluate(() => ({ ready: document.body.dataset.ready || "", headline: document.getElementById("headline")?.textContent, url: location.href })).catch((x) => x.message);
+    throw new Error(`${e.message} | before the change: ready="${ready}" headline="${headline}" | after: ${JSON.stringify(now)} | rules: ${(await rules()).length}`);
+  }
   await p.close();
-});
+};
+await test("blocked page: when a schedule ends while the page is open, the tab goes back to the site", scheduleEnds(false));
+await test("blocked page: when a schedule ends just as the page opens, the tab still goes back to the site", scheduleEnds(true));
 
 await test("wheel: all the addresses of one site share one guaranteed spin and one cooldown", async () => {
   // amazon.com and amazon.de are one Quick add site. The first spin of the day was used on amazon.com.
@@ -1645,6 +1818,22 @@ await test("blocked page charts: time, tries and hours, by mouse, keyboard and a
   eq([await txt(p, "#chart-big"), await p.locator(".col").count()], ["20:00 to 22:00", 24], "hours");
   await p.click("#chart-numbers");
   eq(await p.locator("#chart-view tr").count(), 24, "table");
+  ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), "fits a 1280x720 window without scrolling");
+});
+
+await test("blocked page charts: with nothing saved yet, faint outlines and a line of text stand in for the bars", async () => {
+  const p = await blockedWith({ sites: [site("blockme.test")], insights: { on: true, since: Date.now() } });
+  eq(await txt(p, "#chart-big"), "0m", "no time yet");
+  eq([await p.locator(".plot.ghost .col").count(), await p.locator(".plot.ghost button").count()], [7, 0], "seven outlines, none of them a control");
+  eq(await txt(p, ".plot.ghost .none"), "Nothing to show yetYour week will show here.", "says why it is empty");
+  ok(await p.isHidden("#chart-numbers"), "no table of zeros to switch to");
+  await p.click('[data-tab="tries"]');
+  eq([await p.locator(".plot.ghost").count(), await p.locator("button.col").count()], [0, 7], "tries has this visit, so it is a real chart");
+  ok(await p.isVisible("#chart-numbers"), "and its numbers can be shown");
+  await p.click('[data-tab="hours"]');
+  eq([await p.locator(".plot.ghost .col").count(), await txt(p, ".plot.ghost .none")], [24, "Your busiest hours will show here."], "hours");
+  const frame = await p.evaluate(() => { const c = getComputedStyle(document.querySelector("main")); return [c.borderTopWidth, c.borderInlineStartWidth, parseFloat(c.borderTopLeftRadius) > 0]; });
+  eq(frame, ["1px", "1px", true], "the whole view sits in one framed card");
   ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), "fits a 1280x720 window without scrolling");
 });
 

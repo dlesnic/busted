@@ -78,6 +78,8 @@ Three things open a web page in your browser, and only when you do them. Removin
 
 **Insights.** See your time per site, work against distractions, day by day, and the hours when you drift. Busted also suggests blocks, and the blocked page shows your time, tries and busiest hours. Insights is on for new installs. It keeps site names, when, how long and how often you use them, and your tries to open blocked sites, only in your browser and for 90 days. It never saves anything from incognito windows. You can turn it off or delete the data in Settings.
 
+**Groups.** One rule for several sites. Make a group such as "Work hours", give it hours, and add sites to it. A change to the group's hours changes all its sites, and one switch pauses them together. *(Coming in 1.5.0.)*
+
 **Several time windows.** Up to 6 per site, on the same days. For example, 09:00 to 12:00 and 13:00 to 18:00.
 
 **Daily limits during set hours.** For example, 30 minutes of YouTube while you work. Outside those hours, the site is open and no time is counted.

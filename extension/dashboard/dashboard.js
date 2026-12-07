@@ -6,7 +6,7 @@ import { faviconUrl as browserIcon } from "../lib/browser.js";
 import { dayName, locale, localize, t, tn } from "../lib/i18n.js";
 import { changesLocked } from "../lib/lock.js";
 import { rememberFocus } from "../lib/focus.js";
-import { describeSchedule, focusActive, scheduleWindows, todayKey } from "../lib/shared.js";
+import { applyGroups, describeSchedule, focusActive, scheduleWindows, todayKey } from "../lib/shared.js";
 
 localize();
 const $ = (sel) => document.querySelector(sel);
@@ -23,7 +23,7 @@ async function load() {
     days: Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(DAY_PREFIX)).map(([k, v]) => [k.slice(DAY_PREFIX.length), v])),
     kinds: all.siteKinds || {},
     settings: all.insights || {},
-    sites: all.sites || [],
+    sites: applyGroups(all.sites || [], all.groups || []), // each with its group's hours
     focus: all.focus || null,
     lock: all.lock || null,
   };
@@ -262,6 +262,7 @@ async function apply(action) {
   if (site && whyLocked({ focus, lock })) return load();
   if (!site) { site = { id: crypto.randomUUID(), domain: action.site, enabled: true, schedule: null }; sites.unshift(site); }
   site.enabled = true;
+  delete site.group; // a rule picked here is the site's own
   if (action.type === "limit") { site.limit = action.minutes; site.schedule = null; }
   else if (action.type === "block") { delete site.limit; site.schedule = null; }
   else { delete site.limit; site.schedule = { days: [0, 1, 2, 3, 4, 5, 6], start: action.start, end: action.end }; }
@@ -285,7 +286,7 @@ $("#settings-link").addEventListener("click", () => chrome.runtime.openOptionsPa
 
 // Today's record changes about once a minute while the page is open: redraw from fresh data.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && Object.keys(changes).some((k) => k.startsWith(DAY_PREFIX) || ["insights", "siteKinds", "sites", "focus", "lock"].includes(k))) load();
+  if (area === "local" && Object.keys(changes).some((k) => k.startsWith(DAY_PREFIX) || ["insights", "siteKinds", "sites", "groups", "focus", "lock"].includes(k))) load();
 });
 
 load();

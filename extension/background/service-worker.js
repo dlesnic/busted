@@ -317,6 +317,6 @@ chrome.alarms.onAlarm.addListener((a) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.sites || changes.passes || changes.focus || changes.focusAllow) sync();
+  if (changes.sites || changes.groups || changes.passes || changes.focus || changes.focusAllow) sync();
   else if (changes.insights || changes.siteKinds) count();
 });
