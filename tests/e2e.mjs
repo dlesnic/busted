@@ -533,7 +533,7 @@ await test("groups: the state every page reads has each site with its group's ru
   eq(st, { hit: "reddit.com", schedule: true }, "every page that reads the state sees the site with its group's hours");
 });
 
-await test("popup: the site in the tab behind the popup is offered as the first row of the list, until it is blocked", async () => {
+await test("popup: the site in the tab behind the popup waits in the box as a tag, and Block adds it", async () => {
   // In these tests the popup is a tab itself, so the tab "behind" it is put in by hand.
   const onSite = async (url) => {
     const p = await ctx.newPage();
@@ -541,19 +541,47 @@ await test("popup: the site in the tab behind the popup is offered as the first 
     await p.goto(ext("popup/popup.html"));
     return p;
   };
+  const tag = "#add-form #tab-tag";
   await setStore({ sites: [site("youtube.com")] });
   const p = await onSite("https://www.linkedin.com/feed/");
-  await waitFor(() => p.locator("#block-current").isVisible(), "the offer shows");
-  eq((await p.locator("#block-current").textContent()).trim(), "＋ Block linkedin.com", "it names the site");
-  eq(await p.evaluate(() => document.querySelector("#list").firstElementChild.querySelector("#block-current") !== null), true, "as the first row");
-  await p.locator("#block-current").click();
-  await waitFor(async () => (await store("sites")).sites.some((x) => x.domain === "linkedin.com"), "blocked with one click");
-  await waitFor(async () => (await p.locator("#block-current").count()) === 0, "the offer is gone once the site is on the list");
+  await waitFor(() => p.locator(tag).isVisible(), "the tag shows");
+  eq([(await p.locator(`${tag} .tag-name`).textContent()).trim(), await p.getAttribute("#domain", "placeholder")], ["linkedin.com", ""], "it names the site, in place of the example text");
+  eq(await p.locator("#block-current").count(), 0, "no separate row in the list any more");
+  // Typing something else puts the tag away; emptying the box brings it back.
+  await p.fill("#domain", "red");
+  ok(await p.locator(tag).isHidden(), "gone while typing");
+  await p.fill("#domain", "");
+  ok(await p.locator(tag).isVisible(), "back when the box is empty");
+  await p.click("#add-form button[type=submit]");
+  await waitFor(async () => (await store("sites")).sites.some((x) => x.domain === "linkedin.com"), "Block adds the site in the tag");
+  await waitFor(() => p.locator(tag).isHidden(), "no tag once the site is on the list");
+  ok(await p.locator("#chips .chip.sel", { hasText: /^LinkedIn$/ }).count() === 1, "and its Quick add chip is marked");
   await p.close();
-  // No offer on a page that isn't a website.
+
+  // A site that is a Quick add chip is blocked the way its chip blocks it: X is x.com and twitter.com.
+  await setStore({ sites: [] });
+  const x = await onSite("https://x.com/home");
+  await waitFor(() => x.locator(tag).isVisible(), "tag for x.com");
+  await x.press("#domain", "Enter");
+  await waitFor(async () => { const d = (await store("sites")).sites.map((s) => s.domain).sort().join(); return d === "twitter.com,x.com"; }, "both addresses of X");
+  ok(await x.locator("#chips .chip.sel", { hasText: /^X$/ }).count() === 1, "the X chip is marked");
+  await x.close();
+
+  // The small ✕ puts the tag away for good, and the box is an ordinary box again.
+  await setStore({ sites: [] });
+  const r = await onSite("https://www.reddit.com/");
+  await waitFor(() => r.locator(tag).isVisible(), "tag for reddit.com");
+  await r.click("#tab-tag .tag-x");
+  ok(await r.locator(tag).isHidden() && (await r.getAttribute("#domain", "placeholder")).includes("youtube.com"), "the example text is back");
+  await r.click("#add-form button[type=submit]");
+  await sleep(300);
+  eq((await store("sites")).sites.length, 0, "Block on an empty box adds nothing");
+  await r.close();
+
+  // No tag on a page that isn't a website.
   const q = await onSite("chrome://newtab/");
   await sleep(300);
-  eq(await q.locator("#block-current").count(), 0, "nothing to offer on a browser page");
+  ok(await q.locator(tag).isHidden(), "nothing to offer on a browser page");
   await q.close();
 });
 

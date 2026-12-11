@@ -3,7 +3,7 @@
     "message": "en"
   },
   "extName": {
-    "message": "Busted: Website Blocker & Focus Mode"
+    "message": "Site Blocker: Block Websites & Focus Mode - Busted"
   },
   "extDescription": {
     "message": "Website blocker and screen time tracker. Block sites on a schedule or with daily limits, block YouTube Shorts. Free, private."
@@ -1038,6 +1038,6 @@
     "message": "Take out of the group"
   },
   "blockNamed": {
-    "message": "＋ Block $1"
+    "message": "Block $1"
   }
 }

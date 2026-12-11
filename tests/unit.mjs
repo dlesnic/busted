@@ -571,7 +571,7 @@ test("backup: the review request's own data is never part of it", () => {
 
 // ---- the store name ----
 const STORE_WORDS = { de: "Webseiten blockieren", es: "Bloqueador de páginas web", he: "חוסם אתרים", it: "Blocca siti web", pt_BR: "Bloqueador de sites", ro: "Blocare site-uri", ru: "Блокировщик сайтов", sv: "Blockera hemsidor", vi: "Chặn trang web", zh_CN: "网站屏蔽" };
-test("store name: English stays the same, so the other languages can be compared with it", () => eq(messagesOf("en").extName.message, "Busted: Website Blocker & Focus Mode"));
+test("store name: English starts with the words people search for, ends with Busted, and has no long dash", () => eq(messagesOf("en").extName.message, "Site Blocker: Block Websites & Focus Mode - Busted"));
 for (const [l, words] of Object.entries(STORE_WORDS)) test(`store name: ${l} starts with the search words and ends with Busted`, () => {
   const name = messagesOf(l).extName.message;
   ok(name.startsWith(words), `starts with "${words}": ${name}`);

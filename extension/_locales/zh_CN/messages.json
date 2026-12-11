@@ -999,6 +999,6 @@
     "message": "移出分组"
   },
   "blockNamed": {
-    "message": "＋ 屏蔽 $1"
+    "message": "屏蔽 $1"
   }
 }

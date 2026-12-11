@@ -66,7 +66,10 @@
   </section>
 
   <form id="add-form" autocomplete="off">
-    <input id="domain" type="text" placeholder="youtube.com or youtube.com/shorts" data-i18n-placeholder="domainHint" spellcheck="false" />
+    <div class="domain-box">
+      <span id="tab-tag" class="tag" hidden><img alt="" /><span class="tag-name"></span><button class="tag-x" type="button" title="Remove" data-i18n-title="remove" aria-label="Remove" data-i18n-label="remove">✕</button></span>
+      <input id="domain" type="text" placeholder="youtube.com or youtube.com/shorts" spellcheck="false" />
+    </div>
     <button data-i18n="block" type="submit" class="primary">Block</button>
   </form>
   <p id="error" class="error" hidden></p>

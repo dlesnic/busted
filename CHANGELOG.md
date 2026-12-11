@@ -2,7 +2,12 @@
 
 Dates are the day each version was built.
 
-## 1.5.0 (not released yet)
+## 1.5.1 (2026-12-08)
+
+### Changed
+- The English store name is now "Site Blocker: Block Websites & Focus Mode - Busted", the words people search for. Other languages keep their names.
+
+## 1.5.0 (2026-12-07)
 
 ### Added
 
@@ -13,6 +18,9 @@ Dates are the day each version was built.
 
 ### Changed
 
+- The site in the tab behind the popup waits in the box as a tag with its logo. Block, or Enter, adds it. Typing something else puts the tag away. This takes the place of the "Block current site" button.
+- A site that has a Quick add chip is blocked the way its chip blocks it: from x.com, both x.com and twitter.com are added.
+- The popup with no sites no longer shows the lotus picture.
 - The blocked page sits in one framed card. A chart with nothing saved yet shows faint outlines and a line of text, not an empty grid.
 - The numbers table on the blocked page has a thin scrollbar in the page's colours.
 

@@ -175,8 +175,7 @@ function draw() {
   const addGroup = $("#add-group");
   addGroup.hidden = st.groups.length >= MAX_GROUPS || focusOn();
   if (st.groups.length) $("#groups").after(addGroup); else $("#list-end").append(addGroup);
-  // The site in this tab, offered as the first row of the list until it is on it.
-  if (currentHost && !st.sites.some((site) => siteKey(site) === currentHost)) list.appendChild(offerCurrent());
+  drawTag();
   for (const site of st.sites.filter((x) => !groupOf(x))) list.appendChild(renderItem(site, now));
   renderChips();
   renderFocus();
@@ -716,39 +715,49 @@ function renderGroupView() {
   back();
 }
 
-$("#add-form").addEventListener("submit", (e) => {
+$("#add-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const input = $("#domain");
-  addDomain(input.value).then(() => { if ($("#error").hidden) input.value = ""; });
+  if (!input.value.trim() && tagShown()) return blockCurrent();
+  await addDomain(input.value);
+  if ($("#error").hidden) { input.value = ""; drawTag(); }
 });
 
-/** The site in the tab behind the popup, when it is a website. */
-let currentHost = "";
+// --- the site in the tab behind the popup, when it is a website ---
+// It waits in the box as a tag, so Block (or Enter) adds it with nothing typed. Typing something else puts it away.
+let currentHost = "", tagOff = false;
 chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
   if (!tab?.url || !/^https?:/.test(tab.url)) return;
   currentHost = normalizeDomain(new URL(tab.url).hostname);
-  if (currentHost) render();
+  if (currentHost) drawTag();
 });
+const tagShown = () => !!currentHost && !tagOff && !onList(currentHost) && !$("#domain").value;
 
-/** A dashed row that blocks the site in this tab with one click. */
-function offerCurrent() {
-  const li = document.createElement("li");
-  li.className = "add-item";
-  const b = document.createElement("button");
-  b.type = "button";
-  b.id = "block-current";
-  b.className = "add-row";
-  const img = document.createElement("img");
+function drawTag() {
+  const tag = $("#tab-tag"), on = tagShown();
+  tag.hidden = !on;
+  $("#domain").placeholder = on ? "" : t("domainHint");
+  $("#add-form button[type=submit]").title = on ? t("blockNamed", currentHost) : "";
+  if (!on || tag.dataset.host === currentHost) return;
+  tag.dataset.host = currentHost;
+  const img = tag.querySelector("img");
+  img.hidden = false;
+  img.onerror = () => { img.hidden = true; };
   img.src = faviconUrl(currentHost);
-  img.alt = "";
-  img.onerror = () => img.remove();
-  const text = document.createElement("span");
-  text.textContent = t("blockNamed", currentHost);
-  b.append(img, text);
-  b.addEventListener("click", () => addDomain(currentHost));
-  li.append(b);
-  return li;
+  tag.querySelector(".tag-name").textContent = currentHost;
 }
+
+/** A site with a Quick add chip is blocked the way its chip blocks it (X is x.com and twitter.com). */
+async function blockCurrent() {
+  const chip = PRESET_GROUPS[0].items.find((p) => p.domains.includes(currentHost));
+  if (chip && !presetSelected(chip)) return togglePreset(chip);
+  return addDomain(currentHost);
+}
+
+$("#domain").addEventListener("input", drawTag);
+// Backspace in the empty box takes the tag out, as it would the last thing typed.
+$("#domain").addEventListener("keydown", (e) => { if (e.key === "Backspace" && tagShown()) { tagOff = true; drawTag(); } });
+$("#tab-tag .tag-x").addEventListener("click", () => { tagOff = true; drawTag(); $("#domain").focus(); });
 
 $("#more").addEventListener("click", () => {
   showAllPresets = !showAllPresets;

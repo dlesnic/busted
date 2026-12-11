@@ -95,13 +95,20 @@ button:active { transform: scale(0.97); }
 .wide { width: 100%; margin-top: 8px; }
 
 #add-form { display: flex; gap: 8px; }
-#domain {
-  flex: 1; min-width: 0;
-  font: inherit; color: var(--text);
+/* The box. It can hold a tag for the site in this tab, so the frame is drawn around both. */
+.domain-box {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
   background: var(--card); border: 1px solid var(--line);
-  border-radius: 10px; padding: 8px 12px; outline: none;
+  border-radius: 10px; padding: 0 6px 0 12px;
 }
-#domain:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2); }
+.domain-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2); }
+#domain { flex: 1; min-width: 40px; font: inherit; color: var(--text); background: transparent; border: 0; padding: 8px 0; outline: none; }
+.tag { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-inline-start: -6px; padding: 2px 2px 2px 6px; border-radius: 7px; background: var(--card2); border: 1px solid var(--line); }
+.tag[hidden] { display: none; }
+.tag img { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+.tag-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag-x { padding: 2px 5px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.tag-x:hover { color: var(--text); background: var(--line); }
 
 .error { color: var(--red); margin: 8px 2px 0; font-size: 12px; }
 
@@ -238,7 +245,6 @@ button:active { transform: scale(0.97); }
 .add-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .add-row[hidden] { display: none; }
 #groups + .add-row, #list-end .add-row { margin-top: 8px; }
-.add-item { list-style: none; }
 .groups { margin-top: 14px; }
 .groups[hidden] { display: none; }
 .sec-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 10px 2px 5px; }
