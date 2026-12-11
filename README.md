@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/blocked.png" width="800" alt="The page you get when youtube.com reaches its daily limit: the reason, a Back to work button, a 5 minute pass button, a chart of the time spent there in the last 7 days, and Hoot the owl saying: Bold move. Rejected.">
+  <img src="docs/blocked.png" width="800" alt="The page you get when youtube.com reaches its daily limit: the reason, a Back to work button, a 5 minute pass button, a chart of the time spent there in the last 7 days, and Hoot the owl saying: You typed that faster than anything useful today.">
 </p>
 
 <p align="center"><i>Go on, try for a 5 minute pass.</i></p>
@@ -79,6 +79,10 @@ Three things open a web page in your browser, and only when you do them. Removin
 **Insights.** See your time per site, work against distractions, day by day, and the hours when you drift. Busted also suggests blocks, and the blocked page shows your time, tries and busiest hours. Insights is on for new installs. It keeps site names, when, how long and how often you use them, and your tries to open blocked sites, only in your browser and for 90 days. It never saves anything from incognito windows. You can turn it off or delete the data in Settings.
 
 **Groups.** One rule for several sites. Make a group such as "Work hours", give it hours, and add sites to it. A change to the group's hours changes all its sites, and one switch pauses them together.
+
+<p align="center">
+  <img src="docs/groups.png" width="800" alt="Two views of the popup. On the left, a group called Work hours, blocked on weekdays from 09:00 to 18:00, with three sites and one switch, above Quick add and the list of sites. On the right, the group's own screen: its days and hours, and its sites reddit.com, youtube.com/shorts and news.ycombinator.com.">
+</p>
 
 **Several time windows.** Up to 6 per site, on the same days. For example, 09:00 to 12:00 and 13:00 to 18:00.
 
