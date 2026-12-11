@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="docs/private.png" width="800" alt="Private by design: the blocker that can't read your pages. It can't read or change what's on them. No account, no ads. Open source. Next to it, the popup: a group called Work hours, blocked on weekdays from 09:00 to 18:00, with reddit.com, linkedin.com and news.ycombinator.com, above Quick add and the sites tiktok.com, youtube.com and instagram.com.">
+</p>
+
+<p align="center">
   <img src="docs/dashboard.png" width="800" alt="The Insights page for 7 days: 35h 4m on sites, 24h 41m of work and 10h 23m of distractions, a day by day chart, and the hours when distractions happen.">
 </p>
 
