@@ -239,28 +239,47 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rad = (d) => (d * Math.PI) / 180;
 const pt = (deg, r) => [Math.sin(rad(deg)) * r, -Math.cos(rad(deg)) * r];
 
+// Builds an SVG element without parsing markup.
+function svg(tag, attrs = {}, kids = []) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.append(...kids);
+  return el;
+}
+
 function drawWheel() {
-  let a = 0, defs = "", body = "", pegs = "";
+  let a = 0;
+  const grads = [], body = [], pegs = [];
   SLICES.forEach((s, i) => {
     const [x1, y1] = pt(a, 100), [x2, y2] = pt(a + s.deg, 100), mid = a + s.deg / 2;
-    defs += `<radialGradient id="sg${i}" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse"><stop offset="0.25" stop-color="${s.c[0]}"/><stop offset="1" stop-color="${s.c[1]}"/></radialGradient>`;
-    body += `<path class="slice" data-i="${i}" d="M0 0 L${x1} ${y1} A100 100 0 0 1 ${x2} ${y2} Z" fill="url(#sg${i})" stroke="#ffd36b" stroke-opacity=".55" stroke-width=".8"/>`;
+    grads.push(svg("radialGradient", { id: `sg${i}`, cx: 0, cy: 0, r: 100, gradientUnits: "userSpaceOnUse" }, [
+      svg("stop", { offset: "0.25", "stop-color": s.c[0] }),
+      svg("stop", { offset: "1", "stop-color": s.c[1] }),
+    ]));
+    body.push(svg("path", { class: "slice", "data-i": i, d: `M0 0 L${x1} ${y1} A100 100 0 0 1 ${x2} ${y2} Z`, fill: `url(#sg${i})`, stroke: "#ffd36b", "stroke-opacity": ".55", "stroke-width": ".8" }));
     const flip = mid > 180 ? 90 : -90, [ix, iy] = pt(mid, 88), [tx, ty] = pt(mid, 51);
-    body += `<text class="ico" x="${ix}" y="${iy}" transform="rotate(${mid} ${ix} ${iy})">${s.icon}</text>`;
-    body += `<text class="lbl${s.win ? " jackpot" : ""}" x="${tx}" y="${ty}" transform="rotate(${mid + flip} ${tx} ${ty})"></text>`;
+    body.push(svg("text", { class: "ico", x: ix, y: iy, transform: `rotate(${mid} ${ix} ${iy})` }, [s.icon]));
+    body.push(svg("text", { class: `lbl${s.win ? " jackpot" : ""}`, x: tx, y: ty, transform: `rotate(${mid + flip} ${tx} ${ty})` }, [t(s.label)]));
     const [px, py] = pt(a, 96);
-    pegs += `<circle cx="${px}" cy="${py}" r="2.6" fill="url(#gold)" stroke="#5a3a00" stroke-width=".4"/>`;
+    pegs.push(svg("circle", { cx: px, cy: py, r: "2.6", fill: "url(#gold)", stroke: "#5a3a00", "stroke-width": ".4" }));
     a += s.deg;
   });
-  let bulbs = "";
-  for (let i = 0; i < 24; i++) { const [bx, by] = pt(i * 15, 111); bulbs += `<circle class="bulb" style="--i:${i}" cx="${bx}" cy="${by}" r="3.4"/>`; }
-  wheel.innerHTML = `<defs>${defs}
-      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#ffcc4d"/><stop offset="1" stop-color="#a86b00"/></linearGradient></defs>
-    <circle r="118" fill="#2a0f3a"/><circle r="116" fill="none" stroke="url(#gold)" stroke-width="8"/>
-    <g class="bulbs">${bulbs}</g>
-    <g id="rotor">${body}${pegs}<circle r="101" fill="none" stroke="url(#gold)" stroke-width="3"/></g>
-    <circle r="22" fill="url(#gold)"/><circle r="18" fill="#1b0f2e"/>`;
-  wheel.querySelectorAll(".lbl").forEach((label, i) => { label.textContent = t(SLICES[i].label); });
+  const bulbs = [];
+  for (let i = 0; i < 24; i++) { const [bx, by] = pt(i * 15, 111); bulbs.push(svg("circle", { class: "bulb", style: `--i:${i}`, cx: bx, cy: by, r: "3.4" })); }
+  wheel.replaceChildren(
+    svg("defs", {}, [...grads,
+      svg("linearGradient", { id: "gold", x1: 0, y1: 0, x2: 1, y2: 1 }, [
+        svg("stop", { offset: "0", "stop-color": "#fff2b0" }),
+        svg("stop", { offset: ".45", "stop-color": "#ffcc4d" }),
+        svg("stop", { offset: "1", "stop-color": "#a86b00" }),
+      ])]),
+    svg("circle", { r: 118, fill: "#2a0f3a" }),
+    svg("circle", { r: 116, fill: "none", stroke: "url(#gold)", "stroke-width": 8 }),
+    svg("g", { class: "bulbs" }, bulbs),
+    svg("g", { id: "rotor" }, [...body, ...pegs, svg("circle", { r: 101, fill: "none", stroke: "url(#gold)", "stroke-width": 3 })]),
+    svg("circle", { r: 22, fill: "url(#gold)" }),
+    svg("circle", { r: 18, fill: "#1b0f2e" }),
+  );
 }
 
 // --- tiny synth (no sound files) ---
