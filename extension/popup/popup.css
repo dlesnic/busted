@@ -165,7 +165,7 @@ button:active { transform: scale(0.97); }
 .editor { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .seg { display: flex; background: var(--card2); border-radius: 10px; padding: 3px; gap: 3px; }
 .seg button { flex: 1; border: none; background: transparent; padding: 6px; color: var(--muted); }
-.seg button.sel { background: var(--accent); color: #fff; }
+.seg button.sel { background: #6a46ff; color: #fff; }
 
 .sched-fields { margin-top: 10px; }
 .days { display: flex; gap: 4px; }
@@ -191,7 +191,7 @@ button:active { transform: scale(0.97); }
 /* quick add */
 .quick { margin-top: 14px; }
 .quick-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
-.link { padding: 2px 4px; border: none; background: transparent; color: var(--accent); font-size: 12px; }
+.link { padding: 2px 4px; border: none; background: transparent; color: #b8a8ff; font-size: 12px; }
 .link:hover { color: var(--text); }
 .group-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 10px 0 5px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -302,6 +302,7 @@ async function cooldownLeft() {
 async function openWheel() {
   drawWheel();
   $("wheel-modal").hidden = false;
+  document.querySelector("main").inert = true; // keyboard and screen readers stay inside the wheel
   $("cutscene").hidden = true; wheel.parentElement.hidden = false;
   if (FORCE_WIN) { // TEST ONLY (remove before publishing)
     await chrome.storage.local.remove("spins");
@@ -404,6 +405,7 @@ $("wheel-open").addEventListener("click", async () => { await openWheel(); spinB
 function closeWheel() {
   if (spinning || $("wheel-modal").hidden) return;
   $("wheel-modal").hidden = true;
+  document.querySelector("main").inert = false;
   $("wheel-open").focus();
 }
 $("wheel-close").addEventListener("click", closeWheel);
