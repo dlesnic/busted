@@ -3,10 +3,10 @@
     "message": "en"
   },
   "extName": {
-    "message": "Site Blocker: Block Websites & Focus Mode - Busted"
+    "message": "Site Blocker: Daily Time Limits & Block YouTube Shorts - Busted"
   },
   "extDescription": {
-    "message": "Website blocker and screen time tracker. Block sites on a schedule or with daily limits, block YouTube Shorts. Free, private."
+    "message": "Block sites always, on a schedule or after a daily time limit. Block only YouTube Shorts. Private screen time tracker. Open source."
   },
   "days3": {
     "message": "Sun,Mon,Tue,Wed,Thu,Fri,Sat"

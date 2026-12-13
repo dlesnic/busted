@@ -2,6 +2,21 @@
 
 Dates are the day each version was built.
 
+## 1.5.2 (2026-12-13)
+
+### Changed
+- The English store name is now "Site Blocker: Daily Time Limits & Block YouTube Shorts - Busted", and the short description names each way to block.
+- A schedule no longer wakes Busted every minute. It wakes up once, when the schedule starts or ends. Daily limits, focus sessions and passes still check every minute.
+- The Insights page takes only what changed instead of reading all its data again, and redraws only while it can be seen.
+- The popup no longer redraws its list when only daily-limit time changed and no site has a limit.
+- The wheel on the blocked page is drawn without innerHTML.
+
+### Fixed
+- A backup could not be loaded back if it held a name the list can't take, such as "localhost", added from Insights. Such names get no Block or Limit button in Insights, and backups leave them out.
+
+### Removed
+- Two unused image files.
+
 ## 1.5.1 (2026-12-08)
 
 ### Changed

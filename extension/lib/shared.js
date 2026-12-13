@@ -204,16 +204,34 @@ export const focusOpenHosts = (st, now = new Date()) =>
   [...new Set([...st.allow, ...Object.keys(st.passes).filter((k) => st.passes[k] > now.getTime() && !k.includes("/"))])];
 
 /**
- * Does anything have to start or end on time? An enabled schedule or daily limit, a focus session or a running pass.
- * Sites that are always blocked don't: Chrome's own rules block them without waking the extension.
+ * Does anything need a check every minute? An enabled daily limit (its time is counted in steps of a minute),
+ * a focus session or a running pass. Schedules don't: an alarm wakes the worker when one starts or ends
+ * (see nextScheduleChange). Sites that are always blocked don't either: Chrome's own rules block them.
  */
 export const needsTick = (st, now = new Date()) =>
   focusActive(st.focus, now) ||
   Object.values(st.passes).some((t) => t > now.getTime()) ||
-  st.sites.some((s) => s.enabled && !!(s.schedule || s.limit));
+  st.sites.some((s) => s.enabled && !!s.limit);
+
+/** When the next schedule on the list starts or ends (a Date), or null if none will. Limit entries are left out: they tick anyway. */
+export function nextScheduleChange(st, now = new Date()) {
+  let next = null;
+  for (const site of st.sites) {
+    if (!site.enabled || !site.schedule || site.limit) continue;
+    const was = isActive(site, now);
+    const times = [...new Set([0, ...scheduleWindows(site.schedule).flatMap((w) => [toMinutes(w.start), toMinutes(w.end)])])].sort((a, b) => a - b);
+    search: for (let d = 0; d <= 8; d++) {
+      for (const m of times) {
+        const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 0, m);
+        if (t > now && isActive(site, t) !== was) { if (!next || t < next) next = t; break search; }
+      }
+    }
+  }
+  return next;
+}
 
 /**
- * Minutes between checks: 1 while something has to start or end on time, 5 while only Insights is `counting` a page someone is looking at, 0 for none.
+ * Minutes between checks: 1 while a limit, focus session or pass needs it, 5 while only Insights is `counting` a page someone is looking at, 0 for none.
  * Changing site, tab or window always counts at once, so this is only for long stays on one page.
  */
 export const tickMinutes = (st, counting, now = new Date()) => (needsTick(st, now) ? 1 : counting ? 5 : 0);

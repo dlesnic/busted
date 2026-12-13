@@ -6,7 +6,7 @@ import { faviconUrl as browserIcon } from "../lib/browser.js";
 import { dayName, locale, localize, t, tn } from "../lib/i18n.js";
 import { changesLocked } from "../lib/lock.js";
 import { rememberFocus } from "../lib/focus.js";
-import { applyGroups, describeSchedule, focusActive, scheduleWindows, todayKey } from "../lib/shared.js";
+import { applyGroups, describeSchedule, focusActive, parseTarget, scheduleWindows, todayKey } from "../lib/shared.js";
 
 localize();
 const $ = (sel) => document.querySelector(sel);
@@ -235,6 +235,8 @@ function siteActions(site, locked) {
     }
     return box;
   }
+  // Names the list can't take (localhost, intranet names) get no Block or Limit.
+  if (!parseTarget(site)) return box;
   const block = el("button", "do-block", t("block"));
   block.type = "button";
   block.title = t("blockTitle", site);
@@ -257,6 +259,7 @@ async function setKind(site, kind) {
 
 /** Turn a suggestion into a real rule on the block list. */
 async function apply(action) {
+  if (!parseTarget(action.site)) return;
   const { sites = [], focus, lock } = await chrome.storage.local.get(["sites", "focus", "lock"]);
   let site = sites.find((s) => s.domain === action.site && !s.path);
   if (site && whyLocked({ focus, lock })) return load();
@@ -284,9 +287,32 @@ $("#more").addEventListener("click", () => { showAll = true; render(); });
 $("#turn-on").addEventListener("click", () => chrome.storage.local.set({ insights: turnOn() }));
 $("#settings-link").addEventListener("click", () => chrome.runtime.openOptionsPage());
 
-// Today's record changes about once a minute while the page is open: redraw from fresh data.
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && Object.keys(changes).some((k) => k.startsWith(DAY_PREFIX) || ["insights", "siteKinds", "sites", "groups", "focus", "lock"].includes(k))) load();
+// Today's record changes with every page visited while this page is open. Take only what changed
+// instead of reading everything again, and redraw only when the page can be seen.
+let stale = false;
+function redraw() {
+  if (document.hidden) stale = true;
+  else { stale = false; render(); }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && stale) redraw(); });
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== "local") return;
+  let hit = false;
+  for (const [k, { newValue }] of Object.entries(changes)) {
+    if (k.startsWith(DAY_PREFIX)) {
+      const day = k.slice(DAY_PREFIX.length);
+      if (newValue === undefined) delete data.days[day]; else data.days[day] = newValue;
+      hit = true;
+    } else if (k === "insights") { data.settings = newValue || {}; hit = true; }
+    else if (k === "siteKinds") { data.kinds = newValue || {}; hit = true; }
+    else if (k === "focus" || k === "lock") { data[k] = newValue || null; hit = true; }
+  }
+  if (changes.sites || changes.groups) {
+    const { sites = [], groups = [] } = await chrome.storage.local.get(["sites", "groups"]);
+    data.sites = applyGroups(sites, groups);
+    hit = true;
+  }
+  if (hit) redraw();
 });
 
 load();

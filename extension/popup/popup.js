@@ -768,6 +768,9 @@ $("#more").addEventListener("click", () => {
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area === "local" && Object.keys(changes).some((k) => k === "insights" || k.startsWith(DAY_PREFIX))) renderInsights();
   if (area !== "local" || !STATE_KEYS.some((k) => changes[k])) return;
+  // Daily-limit time is written about once a minute. Only a list with a limit on it shows that time.
+  const onlyUsage = STATE_KEYS.every((k) => k === "usage" || !changes[k]);
+  if (onlyUsage && !st.sites.some((s) => s.limit)) { st.usage = changes.usage.newValue || {}; return; }
   const fresh = await loadState(true);
   // Don't redraw the list under someone typing in it; the next change will catch up.
   const at = document.activeElement;

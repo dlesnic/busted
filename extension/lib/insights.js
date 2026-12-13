@@ -7,7 +7,7 @@
 
 import { kindOf } from "./categories.js";
 import { locale, t, tn } from "./i18n.js";
-import { todayKey } from "./shared.js";
+import { parseTarget, todayKey } from "./shared.js";
 
 export const DAY_PREFIX = "act:";
 export const KEEP_DAYS = 90;
@@ -272,7 +272,7 @@ export function suggestBlocks(cur, hours, managed = []) {
   const days = Math.max(1, cur.days);
   const out = [];
   for (const s of cur.sites) {
-    if (s.kind !== "distraction" || managed.includes(s.site)) continue;
+    if (s.kind !== "distraction" || managed.includes(s.site) || !parseTarget(s.site)) continue;
     const perDay = s.secs / days;
     const opens = s.visits / days;
     const block = { type: "block", site: s.site };

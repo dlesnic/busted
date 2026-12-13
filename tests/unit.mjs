@@ -274,7 +274,24 @@ test("needsTick: not needed with an empty list or sites that are always blocked"
   eq(ticks(), false);
   eq(ticks({ sites: [entry()] }), false);
 });
-test("needsTick: needed for an enabled schedule", () => eq(ticks({ sites: [entry({ schedule: hours })] }), true));
+test("needsTick: a schedule alone doesn't need it: an alarm wakes the worker when it starts or ends", () => eq(ticks({ sites: [entry({ schedule: hours })] }), false));
+// Dates built from parts, so the test runs the same in every time zone. June 2026: the 1st is a Monday.
+const jun = (d, h, m = 0) => new Date(2026, 5, d, h, m);
+const change = (sites, now) => shared.nextScheduleChange({ sites, passes: {}, focus: null }, now);
+test("nextScheduleChange: the start of the next window, then its end", () => {
+  eq(change([entry({ schedule: hours })], jun(1, 8, 30)), jun(1, 9), "before it starts");
+  eq(change([entry({ schedule: hours })], jun(1, 12)), jun(1, 17), "while it runs");
+  eq(change([entry({ schedule: hours })], jun(1, 17, 30)), jun(8, 9), "after it: next Monday");
+});
+test("nextScheduleChange: the earliest of several sites, overnight windows and extra windows", () => {
+  const night = entry({ schedule: { days: [1], start: "22:00", end: "06:00" } });
+  const two = entry({ schedule: { days: [1], start: "09:00", end: "10:00", more: [{ start: "14:00", end: "15:00" }] } });
+  eq(change([night, two], jun(1, 10, 30)), jun(1, 14), "the extra window comes first");
+  eq(change([night], jun(2, 1)), jun(2, 6), "an overnight window ends the next morning");
+});
+test("nextScheduleChange: none for paused entries, limits or a list without schedules", () => {
+  eq(change([entry({ schedule: hours, enabled: false }), entry({ schedule: hours, limit: 30 }), entry()], jun(1, 8)), null);
+});
 test("needsTick: needed for an enabled daily limit, so it can count and reset at midnight", () => eq(ticks({ sites: [entry({ limit: 30 })] }), true));
 test("needsTick: a paused schedule or limit does not need it", () => eq(ticks({ sites: [entry({ schedule: hours, enabled: false }), entry({ limit: 30, enabled: false })] }), false));
 test("needsTick: needed during a focus session, not after it", () => {
@@ -291,10 +308,11 @@ test("needsTick: needed while a pass is running, not after it", () => {
 const every = (st = {}, counting = false, now = new Date()) => shared.tickMinutes({ sites: [], passes: {}, focus: null, ...st }, counting, now);
 test("tickMinutes: 0 when nothing needs a check", () => eq(every({ sites: [entry()] }), 0));
 test("tickMinutes: 5 when only Insights is counting", () => eq(every({ sites: [entry()] }, true), 5));
-test("tickMinutes: 1 for schedules, limits, focus sessions and passes, also while Insights is counting", () => {
+test("tickMinutes: 1 for limits, focus sessions and passes, also while Insights is counting; a schedule alone doesn't change it", () => {
   const now = new Date(), later = now.getTime() + 1000;
+  eq(every({ sites: [entry({ schedule: hours })] }, false), 0, "schedule, nothing counting");
+  eq(every({ sites: [entry({ schedule: hours })] }, true), 5, "schedule, Insights counting");
   for (const counting of [false, true]) {
-    eq(every({ sites: [entry({ schedule: hours })] }, counting), 1, "schedule");
     eq(every({ sites: [entry({ limit: 30 })] }, counting), 1, "limit");
     eq(every({ focus: { until: later, mode: "all" } }, counting, now), 1, "focus");
     eq(every({ passes: { "a.com": later } }, counting, now), 1, "pass");
@@ -564,6 +582,15 @@ test("rate: a focus session counts only if it ran to its end", () => {
   eq(rateLib.ranToEnd({ until: 1000, exitAt: 400 }), false, "ended early");
   eq(rateLib.ranToEnd({ until: 1000, exitAt: 1500 }), true, "the exit came after the end");
 });
+test("backup: an entry the list can't take is left out, so the file still loads", () => {
+  const all = { sites: [{ id: "a", domain: "localhost", enabled: true, schedule: null }, { id: "b", domain: "reddit.com", enabled: true, schedule: null }] };
+  const got = backup.readBackup(backup.makeBackup(all));
+  eq(got.sites.map((s) => s.domain), ["reddit.com"]);
+});
+test("insights: no block suggestion for a name the list can't take", () => {
+  const cur = { days: 1, sites: [{ site: "localhost", kind: "distraction", secs: 7200, visits: 40 }, { site: "reddit.com", kind: "distraction", secs: 7200, visits: 40 }] };
+  eq(suggestBlocks(cur, {}, []).map((s) => s.site), ["reddit.com"]);
+});
 test("backup: the review request's own data is never part of it", () => {
   const all = { sites: [], rate: { since: 1 }, helpedBlocks: 5, helpedFocus: true };
   eq(Object.keys(JSON.parse(backup.makeBackup(all))).sort(), ["app", "sites", "version"]);
@@ -571,7 +598,7 @@ test("backup: the review request's own data is never part of it", () => {
 
 // ---- the store name ----
 const STORE_WORDS = { de: "Webseiten blockieren", es: "Bloqueador de páginas web", he: "חוסם אתרים", it: "Blocca siti web", pt_BR: "Bloqueador de sites", ro: "Blocare site-uri", ru: "Блокировщик сайтов", sv: "Blockera hemsidor", vi: "Chặn trang web", zh_CN: "网站屏蔽" };
-test("store name: English starts with the words people search for, ends with Busted, and has no long dash", () => eq(messagesOf("en").extName.message, "Site Blocker: Block Websites & Focus Mode - Busted"));
+test("store name: English starts with the words people search for, ends with Busted, and has no long dash", () => eq(messagesOf("en").extName.message, "Site Blocker: Daily Time Limits & Block YouTube Shorts - Busted"));
 for (const [l, words] of Object.entries(STORE_WORDS)) test(`store name: ${l} starts with the search words and ends with Busted`, () => {
   const name = messagesOf(l).extName.message;
   ok(name.startsWith(words), `starts with "${words}": ${name}`);

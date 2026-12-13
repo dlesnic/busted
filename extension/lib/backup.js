@@ -16,7 +16,8 @@ export function makeBackup(all) {
   // A site names its group by the group's place in the `groups` list: ids are made new when a file is loaded.
   const ids = (all.groups || []).map((g) => g.id);
   const groups = (all.groups || []).map((g) => ({ name: g.name, enabled: g.enabled !== false, schedule: g.schedule ? pickSchedule(g.schedule) : null }));
-  const sites = (all.sites || []).map((s) => ({
+  // An entry the list could not take (an old one such as "localhost") is left out, so the file can always be loaded back.
+  const sites = (all.sites || []).filter((s) => parseTarget(siteKey(s))).map((s) => ({
     domain: s.domain, ...(s.path ? { path: s.path } : {}), enabled: s.enabled,
     schedule: s.schedule ? pickSchedule(s.schedule) : null, ...(s.limit ? { limit: s.limit } : {}),
     ...(ids.includes(s.group) ? { group: ids.indexOf(s.group) } : {}),

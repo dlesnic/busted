@@ -117,7 +117,8 @@ await test("install: Insights is on from the start", async () => {
 });
 
 const tickAlarm = () => api(() => chrome.alarms.get("focus-tick").then((a) => a || null));
-const weekdays = { days: [0, 1, 2, 3, 4, 5, 6], start: "00:00", end: "00:00" };
+const scheduleAlarm = () => api(() => chrome.alarms.get("schedule-change").then((a) => a || null));
+const hhmm = (d) => [d.getHours(), d.getMinutes()].map((n) => String(n).padStart(2, "0")).join(":");
 
 await test("tick: off while nothing needs it, even with a site always blocked", async () => {
   await waitFor(async () => !(await tickAlarm()), "no tick alarm with an empty list");
@@ -127,11 +128,25 @@ await test("tick: off while nothing needs it, even with a site always blocked", 
   eq(await tickAlarm(), null, "no tick alarm for an always-blocked site");
 });
 
-await test("tick: a schedule turns it on every minute, pausing the schedule turns it off", async () => {
-  await setStore({ sites: [site("s.test", { schedule: weekdays })] });
-  eq((await waitFor(tickAlarm, "tick alarm on")).periodInMinutes, 1, "period");
-  await setStore({ sites: [site("s.test", { schedule: weekdays, enabled: false })] });
-  await waitFor(async () => !(await tickAlarm()), "tick alarm off");
+await test("tick: a schedule wakes the worker when it starts, not every minute; pausing it clears the alarm", async () => {
+  const start = new Date(Math.ceil((Date.now() + 2 * 3600000) / 60000) * 60000), end = new Date(start.getTime() + 3600000);
+  await setStore({ sites: [site("s.test", { schedule: { days: [0, 1, 2, 3, 4, 5, 6], start: hhmm(start), end: hhmm(end) } })] });
+  const a = await waitFor(scheduleAlarm, "schedule alarm on");
+  ok(Math.abs(a.scheduledTime - start.getTime() - 300) < 50, `set for the start (${Math.round(a.scheduledTime - start.getTime())} ms off)`);
+  eq(await tickAlarm(), null, "no minute tick for a schedule");
+  await setStore({ sites: [site("s.test", { schedule: { days: [0, 1, 2, 3, 4, 5, 6], start: hhmm(start), end: hhmm(end) }, enabled: false })] });
+  await waitFor(async () => !(await scheduleAlarm()), "schedule alarm off");
+});
+
+await test("tick: a schedule that starts soon blocks the site on time, with no minute tick", async () => {
+  // Chrome won't fire an alarm sooner than 30 s away: start on the first whole minute at least 40 s from now.
+  const start = new Date(Math.ceil((Date.now() + 40000) / 60000) * 60000), end = new Date(start.getTime() + 3600000);
+  await setStore({ sites: [site("soon.test", { schedule: { days: [0, 1, 2, 3, 4, 5, 6], start: hhmm(start), end: hhmm(end) } })] });
+  await waitFor(scheduleAlarm, "schedule alarm on");
+  eq((await rules()).length, 0, "not blocked before it starts");
+  await waitFor(async () => (await rules()).length === 1, "blocked once it starts", start.getTime() - Date.now() + 15000, 250);
+  ok(Date.now() - start.getTime() < 5000, `blocked ${Math.round((Date.now() - start.getTime()) / 1000)} s after the start`);
+  eq(await tickAlarm(), null, "still no minute tick");
 });
 
 await test("tick: a daily limit turns it on, removing the site turns it off", async () => {
@@ -169,7 +184,7 @@ async function endStep(secsAgo, every) {
   await a.bringToFront();
   return waitFor(async () => { const k = "act:" + todayKey(); return (await store(k))[k]?.s?.["long.test"]; }, "the step is saved");
 }
-await test("tick: every 5 minutes while only Insights needs it, every minute as soon as a schedule does", async () => {
+await test("tick: every 5 minutes while only Insights needs it, every minute as soon as a daily limit does", async () => {
   await setStore({ insights: { on: true, since: Date.now() } });
   const p = await ctx.newPage();
   await visit(p, `http://fine.test:${PORT}/`);
@@ -178,9 +193,9 @@ await test("tick: every 5 minutes while only Insights needs it, every minute as 
   const off = a.scheduledTime % 300000;
   ok(off < 50 || off > 299950, `on a whole 5 minutes (${Math.round(off)} ms off)`);
   eq((await track()).every, 5, "the step knows its period");
-  await setStore({ sites: [site("s.test", { schedule: weekdays })] });
-  await waitFor(async () => (await tickAlarm())?.periodInMinutes === 1 && (await track()).every === 1, "every minute with a schedule");
-  await setStore({ sites: [site("s.test", { schedule: weekdays, enabled: false })] });
+  await setStore({ sites: [site("s.test", { limit: 30 })] });
+  await waitFor(async () => (await tickAlarm())?.periodInMinutes === 1 && (await track()).every === 1, "every minute with a limit");
+  await setStore({ sites: [site("s.test", { limit: 30, enabled: false })] });
   await waitFor(async () => (await tickAlarm())?.periodInMinutes === 5 && (await track()).every === 5, "every 5 minutes again");
 });
 
@@ -298,7 +313,7 @@ await test("tick: a focus session turns it on until the session ends", async () 
 });
 
 await test("bug3: tick alarm is aligned to whole minutes", async () => {
-  await setStore({ sites: [site("s.test", { schedule: weekdays })] });
+  await setStore({ sites: [site("s.test", { limit: 30 })] });
   const a = await waitFor(tickAlarm, "tick alarm on");
   const off = a.scheduledTime % 60000;
   ok(off < 50 || off > 59950, `alarm fires ${Math.round(off)} ms past the minute`);

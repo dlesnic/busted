@@ -1,4 +1,4 @@
-import { blockedNow, findBlock, focusActive, focusEnd, focusOpenHosts, isActive, limitLeft, loadState, siteBlocked, siteKey, tickMinutes, todayKey, urlMatches } from "../lib/shared.js";
+import { blockedNow, findBlock, focusActive, focusEnd, focusOpenHosts, isActive, limitLeft, loadState, nextScheduleChange, siteBlocked, siteKey, tickMinutes, todayKey, urlMatches } from "../lib/shared.js";
 import { kindOf, siteOf } from "../lib/categories.js";
 import { addSpan, addTime, addVisit, BADGE_COLOR, cleanup, badgeText, countable, DAY_PREFIX, hostOf, KEEP_DAYS, lastDays, mood, stepSeconds, stepStart, summarize, turnOn } from "../lib/insights.js";
 import { ranToEnd } from "../lib/rate.js";
@@ -8,6 +8,7 @@ const ALARM = "focus-tick";
 const PASS_ALARM = "pass-end";
 const FOCUS_ALARM = "focus-end";
 const LIMIT_ALARM = "limit-end";
+const SCHEDULE_ALARM = "schedule-change";
 
 // Opened by Chrome after the extension is removed, with only the extension's version attached.
 const UNINSTALL_URL = "https://gotbusted.app/uninstall/";
@@ -45,6 +46,10 @@ async function doSync() {
   await schedulePassEnd();
   await updateTick();
   const st = await loadState();
+  // Wake up exactly when a schedule starts or ends, instead of checking every minute.
+  const change = nextScheduleChange(st);
+  if (change) chrome.alarms.create(SCHEDULE_ALARM, { when: change.getTime() + 300 });
+  else chrome.alarms.clear(SCHEDULE_ALARM);
   const active = blockedNow(st);
   const everything = focusActive(st.focus) && st.focus.mode === "all";
 
@@ -312,7 +317,7 @@ chrome.runtime.onStartup.addListener(boot);
 run(updateTick);
 
 chrome.alarms.onAlarm.addListener((a) => {
-  if ([ALARM, PASS_ALARM, FOCUS_ALARM, LIMIT_ALARM].includes(a.name)) sync();
+  if ([ALARM, PASS_ALARM, FOCUS_ALARM, LIMIT_ALARM, SCHEDULE_ALARM].includes(a.name)) sync();
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
