@@ -887,9 +887,10 @@ await test("insights: old days are dropped even while Insights is off", async ()
 await test("keyboard: the popup's row controls have names, and the focused one can be seen", async () => {
   await setStore({ sites: [site("youtube.com")] });
   const p = await ctx.newPage(); await p.goto(ext("popup/popup.html"));
-  eq(await p.locator(".item .enabled").getAttribute("aria-label"), "Enable / pause", "the switch");
-  eq(await p.locator(".item .toggle-edit").getAttribute("aria-label"), "Schedule or daily limit", "the clock button");
-  eq(await p.locator(".item .remove").getAttribute("aria-label"), "Remove", "the remove button");
+  eq(await p.locator(".item .enabled").getAttribute("aria-label"), "Enable / pause: youtube.com", "the switch, with the site it belongs to");
+  eq(await p.locator(".item .toggle-edit").getAttribute("aria-label"), "Schedule or daily limit: youtube.com", "the clock button");
+  eq(await p.locator(".item .toggle-edit").getAttribute("aria-expanded"), "false", "the clock button says its editor is closed");
+  eq(await p.locator(".item .remove").getAttribute("aria-label"), "Remove: youtube.com", "the remove button");
   const ring = (sel) => p.locator(sel).evaluate((el) => { const c = getComputedStyle(el); return c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0; });
   await p.locator(".item .toggle-edit").focus();
   await p.keyboard.press("Tab");
@@ -897,6 +898,8 @@ await test("keyboard: the popup's row controls have names, and the focused one c
   ok(await ring(".item .switch span"), "the switch shows where the keyboard is");
   await p.click("#focus-btn");
   await p.locator("#focus-mode button[data-mode=all]").click();
+  eq(await p.locator("#focus-mode button[data-mode=all]").getAttribute("aria-pressed"), "true", "a chosen button says it is chosen");
+  eq(await p.locator("#focus-mode button[data-mode=list]").getAttribute("aria-pressed"), "false", "and the other one says it is not");
   await p.locator("#allow-form button").focus();
   await p.keyboard.press("Shift+Tab");
   ok(await ring("#allow-input"), "so does the allowed-sites field");

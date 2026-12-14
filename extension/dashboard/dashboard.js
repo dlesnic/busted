@@ -6,6 +6,8 @@ import { faviconUrl as browserIcon } from "../lib/browser.js";
 import { dayName, locale, localize, t, tn } from "../lib/i18n.js";
 import { changesLocked } from "../lib/lock.js";
 import { rememberFocus } from "../lib/focus.js";
+import { mirrorPressed } from "../lib/pressed.js";
+mirrorPressed();
 import { applyGroups, describeSchedule, focusActive, parseTarget, scheduleWindows, todayKey } from "../lib/shared.js";
 
 localize();
@@ -230,6 +232,7 @@ function siteActions(site, locked) {
       const rm = el("button", "do-remove", t("remove"));
       rm.type = "button";
       rm.title = t("removeTitle", site);
+      rm.setAttribute("aria-label", rm.title);
       rm.addEventListener("click", () => removeRule(site));
       box.appendChild(rm);
     }
@@ -240,6 +243,7 @@ function siteActions(site, locked) {
   const block = el("button", "do-block", t("block"));
   block.type = "button";
   block.title = t("blockTitle", site);
+  block.setAttribute("aria-label", block.title);
   block.addEventListener("click", () => apply({ type: "block", site }));
   const lim = el("select", "do-limit");
   lim.title = t("limitTitle", site);

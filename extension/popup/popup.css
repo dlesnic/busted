@@ -202,7 +202,7 @@ button:active { transform: scale(0.97); }
 }
 .chip img { width: 14px; height: 14px; border-radius: 3px; }
 .chip.sel { background: rgba(255, 92, 108, 0.14); border-color: rgba(255, 92, 108, 0.6); }
-.chip.sel::after { content: "✓"; color: var(--red); font-weight: 700; margin-inline-start: 2px; }
+.chip.sel::after { content: "✓" / ""; color: var(--red); font-weight: 700; margin-inline-start: 2px; }
 
 .rate { margin-top: 12px; padding: 12px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); text-align: center; }
 .rate p { margin: 0 0 10px; }

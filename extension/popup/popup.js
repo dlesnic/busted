@@ -13,6 +13,8 @@ import { todayKey } from "../lib/shared.js";
 import { readyToAsk, reviewUrl } from "../lib/rate.js";
 import { faviconUrl as browserIcon } from "../lib/browser.js";
 import { rememberFocus } from "../lib/focus.js";
+import { mirrorPressed } from "../lib/pressed.js";
+mirrorPressed();
 
 localize();
 const $ = (sel) => document.querySelector(sel);
@@ -237,6 +239,7 @@ function renderFocus() {
   btn.classList.toggle("on", on);
   btn.classList.toggle("open", focusOpen && !on);
   btn.textContent = on ? `🎯 ${clock(st.focus.until - Date.now())}` : t("focusBtn");
+  btn.setAttribute("aria-label", on ? `${t("focusSession")} ${clock(st.focus.until - Date.now())}` : t("focusSession"));
   $("#focus-panel").hidden = !(focusOpen || on);
   if (on) confirming = false;
   $("#focus-setup").hidden = on || confirming;
@@ -389,6 +392,10 @@ function renderItem(site, now) {
     save();
   });
 
+  // Screen readers hear each row's buttons on their own, so the names say which site they belong to.
+  const name = siteKey(site);
+  enabled.setAttribute("aria-label", `${t("switchTitle")}: ${name}`);
+  q(".remove").setAttribute("aria-label", `${t("remove")}: ${name}`);
   q(".remove").addEventListener("click", () => {
     change(() => { st.sites = st.sites.filter((s) => s.id !== site.id); });
   });
@@ -397,6 +404,8 @@ function renderItem(site, now) {
   const toggle = q(".toggle-edit");
   editor.hidden = openId !== site.id || !canChange();
   toggle.classList.toggle("active", !editor.hidden);
+  toggle.setAttribute("aria-label", `${t("editTitle")}: ${name}`);
+  toggle.setAttribute("aria-expanded", String(!editor.hidden));
   toggle.addEventListener("click", () => {
     if (!canChange()) return;
     openId = openId === site.id ? null : site.id;
