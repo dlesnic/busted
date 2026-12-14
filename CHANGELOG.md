@@ -2,6 +2,15 @@
 
 Dates are the day each version was built.
 
+## 1.5.3 (2026-12-14)
+
+### Changed
+- Screen readers: buttons that stay chosen (Always, Schedule, 25 min, days, quick-add sites, 7 days) say whether they are chosen.
+- Screen readers: each site's buttons name the site, such as "Remove: youtube.com", and the schedule button says whether its editor is open.
+- Screen readers: daily limit buttons say "min a day", and the Focus button says whether its panel is open.
+- With the wheel open, the Tab key stays inside it.
+- Selected buttons and the "+ Add hours" link have more contrast.
+
 ## 1.5.2 (2026-12-13)
 
 ### Changed
