@@ -409,5 +409,15 @@ function closeWheel() {
   $("wheel-open").focus();
 }
 $("wheel-close").addEventListener("click", closeWheel);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWheel(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeWheel();
+  // Tab goes round the wheel's buttons instead of leaving the page for the browser's toolbar.
+  if (e.key === "Tab" && !$("wheel-modal").hidden) {
+    const stops = [...$("wheel-modal").querySelectorAll("button")].filter((b) => !b.disabled && !b.hidden && b.offsetParent);
+    if (!stops.length) return;
+    const i = stops.indexOf(document.activeElement), n = stops.length;
+    e.preventDefault();
+    stops[i < 0 ? 0 : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
+  }
+});
 spinBtn.addEventListener("click", spin);

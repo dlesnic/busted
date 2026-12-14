@@ -1,7 +1,7 @@
-// Buttons that stay chosen (Always / Schedule, 25 min, days, quick-add chips, 7 days) show it with a class.
+// Buttons that stay chosen (Always / Schedule, 25 min, days, daily limit, quick-add chips, 7 days) show it with a class.
 // Screen readers can't see a class, so mirror it into aria-pressed whenever it changes.
 
-const TOGGLES = ".seg button, .days button, button.chip";
+const TOGGLES = ".seg button, .days button, .limit-row button, button.chip";
 const sync = (b) => {
   if (!b.matches(TOGGLES) || b.classList.contains("allowed")) return;
   b.setAttribute("aria-pressed", String(b.classList.contains("sel") || b.classList.contains("on")));

@@ -896,7 +896,9 @@ await test("keyboard: the popup's row controls have names, and the focused one c
   await p.keyboard.press("Tab");
   ok(await p.evaluate(() => document.activeElement.classList.contains("enabled")), "Tab reaches the switch");
   ok(await ring(".item .switch span"), "the switch shows where the keyboard is");
+  eq(await p.locator("#focus-btn").getAttribute("aria-expanded"), "false", "the Focus button says its panel is closed");
   await p.click("#focus-btn");
+  eq(await p.locator("#focus-btn").getAttribute("aria-expanded"), "true", "and open");
   await p.locator("#focus-mode button[data-mode=all]").click();
   eq(await p.locator("#focus-mode button[data-mode=all]").getAttribute("aria-pressed"), "true", "a chosen button says it is chosen");
   eq(await p.locator("#focus-mode button[data-mode=list]").getAttribute("aria-pressed"), "false", "and the other one says it is not");
@@ -906,6 +908,13 @@ await test("keyboard: the popup's row controls have names, and the focused one c
   await p.locator("#focus-mins button[data-min='50']").focus();
   await p.keyboard.press("Tab");
   ok(await ring("#focus-custom"), "and the custom minutes field");
+  await p.locator(".item .toggle-edit").first().click();
+  await p.locator(".item .editor [data-mode=limit]").first().click();
+  await p.locator(".item .limit-row button[data-limit='15']").first().click();
+  eq(await p.locator(".item .limit-row button[data-limit='15']").first().getAttribute("aria-pressed"), "true", "the chosen daily limit says it is chosen");
+  eq(await p.locator(".item .limit-row button[data-limit='60']").first().getAttribute("aria-pressed"), "false", "the others say they are not");
+  eq(await p.locator(".item .limit-row").first().getAttribute("aria-label"), "min a day", "the limit buttons say what their numbers are");
+  eq(await p.locator(".item .limit-min").first().getAttribute("aria-label"), "min a day", "and so does the minutes field");
   await p.close();
 });
 
@@ -920,6 +929,10 @@ await test("keyboard: the wheel opens as a dialog, takes the focus, closes with 
   await p.locator("#wheel-open").focus();
   await p.keyboard.press("Enter");
   await waitFor(() => p.evaluate(() => document.activeElement?.id === "wheel-spin"), "the focus moves into the wheel");
+  await p.keyboard.press("Tab");
+  eq(await p.evaluate(() => document.activeElement?.id), "wheel-close", "Tab from the last button goes round to Close, not out to the browser");
+  await p.keyboard.press("Shift+Tab");
+  eq(await p.evaluate(() => document.activeElement?.id), "wheel-spin", "Shift+Tab from Close goes round to SPIN");
   await p.keyboard.press("Escape");
   await waitFor(() => p.locator("#wheel-modal").isHidden(), "Escape closes it");
   ok(await p.evaluate(() => document.activeElement?.id === "wheel-open"), "and the focus goes back to the button that opened it");

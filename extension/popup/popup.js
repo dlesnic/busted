@@ -241,6 +241,8 @@ function renderFocus() {
   btn.textContent = on ? `🎯 ${clock(st.focus.until - Date.now())}` : t("focusBtn");
   btn.setAttribute("aria-label", on ? `${t("focusSession")} ${clock(st.focus.until - Date.now())}` : t("focusSession"));
   $("#focus-panel").hidden = !(focusOpen || on);
+  // While a session runs the panel always shows, so there is nothing to open or close.
+  if (on) btn.removeAttribute("aria-expanded"); else btn.setAttribute("aria-expanded", String(focusOpen));
   if (on) confirming = false;
   $("#focus-setup").hidden = on || confirming;
   $("#focus-confirm").hidden = on || !confirming;
