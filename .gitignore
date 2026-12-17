@@ -11,6 +11,10 @@
 !/package.json
 !/package-lock.json
 !/CHANGELOG.md
+!/ACCESSIBILITY.md
+!/CODE_OF_CONDUCT.md
+!/CONTRIBUTING.md
+!/SECURITY.md
 /tools/build_guides.py
 .DS_Store
 node_modules/
