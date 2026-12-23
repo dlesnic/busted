@@ -16,7 +16,8 @@
 
 <p align="center">
   A website blocker and time tracker for Chrome and Firefox, small enough to read before you trust it.<br>
-  Block sites always, on a schedule, or after a daily limit. See the time you spend on each website, saved only on your computer.<br>
+  Block sites always, on a schedule, or after a daily limit.<br>
+  See the time you spend on each website, saved only on your computer.<br>
   Open a blocked site anyway and an owl catches you.
 </p>
 
