@@ -15,12 +15,14 @@
 </p>
 
 <p align="center">
-  A website blocker for Chrome, small enough to read before you trust it.<br>
-  Block sites always, on a schedule, or after a daily limit. Open one anyway and an owl catches you.
+  A website blocker and time tracker for Chrome and Firefox, small enough to read before you trust it.<br>
+  Block sites always, on a schedule, or after a daily limit. See the time you spend on each website, saved only on your computer.<br>
+  Open a blocked site anyway and an owl catches you.
 </p>
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/hboldmfdfgijnjjndagdnalehfjngphg"><img src="https://img.shields.io/badge/Add%20to%20Chrome-free-7c5cff?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Add to Chrome, free"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/busted-website-blocker/"><img src="https://img.shields.io/badge/Add%20to%20Firefox-free-7c5cff?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Add to Firefox, free"></a>
 </p>
 
 <p align="center">
