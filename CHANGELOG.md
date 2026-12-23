@@ -2,6 +2,11 @@
 
 Dates are the day each version was built.
 
+## 1.5.4 (2026-12-23)
+
+### Changed
+- The Spanish, Portuguese, German and Russian store names now start with screen time and also name site blocking and the time limit.
+
 ## 1.5.3 (2026-12-14)
 
 ### Changed
